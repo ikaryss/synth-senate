@@ -5,7 +5,7 @@ This file is the contract between the three data owners. Every table in
 match it. Change it only through a pull request that the other owners review,
 and log the reason in [`decisions.md`](decisions.md).
 
-Status: **v0.2 draft (2026-11-23)**, minimal core. It holds only what post-training
+Status: **v0.2 (2026-11-23)**, minimal core; the votes part is implemented (`src/synth_senate/`). It holds only what post-training
 and first evaluations need. Raw downloads are kept unchanged (D10), so a column
 can be added later without downloading again.
 
@@ -42,11 +42,11 @@ enforces it, and tests check it.
 | Senator key | `bioguide_id`, e.g. `S000148`. Names are never keys. |
 | Vote key | `vote_id = s{congress}-{session}-{roll:05d}`, e.g. `s119-1-00001`. |
 | Measure key | `measure_id = {congress}-{type}-{number}`, lowercase Congress.gov type codes (table below). |
-| Dates | ISO `YYYY-MM-DD`. Vote times in US Eastern time as published: `YYYY-MM-DD HH:MM`. |
+| Dates | Stored as ISO strings `YYYY-MM-DD` (type `date` below means this). They sort and compare correctly as text. Vote times in US Eastern time as published: `YYYY-MM-DD HH:MM`. |
 | Intervals | `[valid_from, valid_to)`: start inclusive, end exclusive. |
 | Missing values | Real nulls, never `""`, `"N/A"` or a guess. |
 | Provenance | Recorded once per downloaded file in the raw `manifest.jsonl` (URL, `retrieved_at`, SHA-256), not repeated on every processed row. Exception: `bios` mixes sources, so it has a `source` column. |
-| Format | Parquet. Large tables are split per Congress (`votes/congress=119/part-0.parquet`). |
+| Format | One Parquet file per table, with a fixed name (`processed/votes/votes.parquet`), so a rebuild replaces the file. Split a table only if it grows past ~100 MB. |
 
 `measure_id` types:
 
@@ -58,14 +58,18 @@ enforces it, and tests check it.
 | `S.Con.Res.` / `H.Con.Res.` | `sconres` / `hconres` | `119-sconres-7` |
 | `PN` (nomination) | `pn` | `119-pn-11`; a part of a partitioned nomination keeps its part: `119-pn-11-13` |
 | `S.Amdt.` | `samdt` | `118-samdt-1384` |
-| `Treaty Doc.` | `treatydoc` | `118-treatydoc-5` |
+| `Treaty Doc.` | `treatydoc` | `114-treatydoc-12`; senate.gov prints `Treaty Doc. 114-12`, where `114` is the Congress that **received** the treaty (it was voted on in the 115th), so that Congress goes first, as in Congress.gov's `treaty/114/12` |
 
-These are the types that can appear inside a `measure_id`. A vote **without a
-document** has no measure, so it gets `measure_id = null` rather than a "null type".
-Examples are motions to adjourn and some points of order. The rule is:
-- senate.gov `document_type` is empty → `measure_id` is null;
-- a `document_type` that is not in this table → **the build fails**, and we add
-  the type here (so a new type is never silently turned into null).
+These are the types that can appear inside a `measure_id`. There is no "null
+type": a vote that isn't about exactly one measure gets `measure_id = null`. The rule
+(implemented in `votes/parse.py`) is:
+- amendment vote → `measure_id` = the amended bill, `amendment_id` = the amendment (D7);
+- exactly one document → that document;
+- no document (e.g. the Mayorkas impeachment points of order) or **several documents**
+  (en bloc nominations: `s119-1-00655` confirms ~100 nominees in one vote) → null.
+  The vote's description is still in `document_text`;
+- a document type that is not in this table → **the build fails**, and we add the
+  type here (so a new type is never silently turned into null).
 
 ## Tables and owners
 
@@ -117,7 +121,15 @@ Key: `bioguide_id` + `valid_from`. A term is split where the party changes mid-t
 | `caucus` | string | no | `D` or `R`; for independents taken from the source. Party-line logic uses `caucus`. |
 
 Lookup: "party of X on date d" = the row with `valid_from <= d < valid_to`.
-Exactly one row must match every vote.
+Exactly one row must match every vote. Rows cover each in-scope person's whole
+Senate career, including terms before 2013.
+
+Build rules (`senators/build.py`): a party switch ends one row where the next one
+starts (the source writes the switch day two ways: Manchin's D period ends on
+2024-05-31 and his I period starts 2024-05-31; Sinema's D period ends 2022-12-08
+and her I period starts 2022-12-09). When two terms overlap by a day, the earlier one
+is cut at the next one's start (Ricketts' appointment ends 2024-11-05, the day his
+elected term starts).
 
 ## `rollcalls`: one row per Senate roll-call vote
 
@@ -133,10 +145,10 @@ the time of the vote.
 | `question` | string | no | e.g. `On the Cloture Motion`. |
 | `question_text` | string | no | Full question, whitespace-normalized, e.g. `On Cloture on the Motion to Proceed S. 5`. |
 | `vote_title` | string | yes | e.g. `Motion to Invoke Cloture: Motion to Proceed to S. 5`. |
-| `document_title` | string | yes | Title of the measure as printed on the vote. |
+| `document_text` | string | yes | What is voted on, as printed on the vote (`vote_document_text`): bill title, nominee and office, or amendment purpose. |
 | `amendment_purpose` | string | yes | Null when senate.gov says `No Statement of Purpose on File.` |
 | `majority_requirement` | string | no | `1/2`, `3/5`, `2/3`. |
-| `measure_id` | string | yes | What is voted on. For amendment votes, the bill being amended (D7). Null for purely procedural votes. |
+| `measure_id` | string | yes | What is voted on (rules above). For amendment votes, the bill being amended (D7). |
 | `amendment_id` | string | yes | e.g. `118-samdt-1384`. |
 
 Not stored, because the raw XML has them and they can be recomputed: the result,
@@ -150,7 +162,7 @@ Key: `vote_id` + `bioguide_id`. Its date comes from `rollcalls`.
 |---|---|---|---|
 | `vote_id` | string | no | → `rollcalls`. |
 | `bioguide_id` | string | no | → `senators` (translated from `lis_member_id`). |
-| `position` | string | no | As published: `Yea`, `Nay`, `Not Voting`, `Present`, `Guilty`, `Not Guilty` (D8). |
+| `position` | string | no | As published: `Yea`, `Nay`, `Not Voting`, `Present`, `Present, Giving Live Pair` (a present senator pairs with an absent one; neither yea nor nay), `Guilty`, `Not Guilty` (D8). Any other value fails the build. |
 
 ## `bios`: one row per dated version of a biography (minimum columns; owner may add)
 

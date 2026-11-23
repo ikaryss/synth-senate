@@ -69,6 +69,10 @@ version is in git history.
 - Decision: for amendment votes, `measure_id` = the amended bill
   (`amendment_to_document_number`), and `amendment_id` = the amendment.
 - Why: otherwise amendment votes have no link to their bill.
+- Added 2026-11-23: a vote with no document, or with **several** documents (en bloc
+  nominations, e.g. `s119-1-00655` with ~100 nominees), gets `measure_id = null`;
+  its description stays in `document_text`. A document type we don't know fails
+  the build instead of becoming null.
 
 ## D8. Positions are stored exactly as published
 - 2026-11-22 · votes owner · **Proposed**
@@ -94,11 +98,14 @@ version is in git history.
 ## D10. Raw downloads are kept and shared
 - 2026-11-22 · votes owner · **Proposed**
 - Decision: raw files are stored unchanged in the Hugging Face dataset repo under
-  `raw/{part}/{source}/{snapshot-date}/`, bundled into one archive per session or
-  year, each with a `manifest.jsonl` (URL without the key, status, SHA-256,
-  `retrieved_at`).
-- Why: nobody needs to download again, results are reproducible, and dropped
-  columns can be rebuilt later.
+  `raw/{part}/{source}/…` as plain files (no archives, no date folders), each folder
+  with a `manifest.jsonl` (URL without the key, status, SHA-256, `retrieved_at`).
+  For votes: one folder per session, `raw/votes/senate-xml/{congress}-{session}/`.
+- Why: nobody needs to download again (collecting all votes takes over an hour at a
+  polite rate; downloading them from Hugging Face takes about 7 minutes), results are
+  reproducible, and dropped columns can be rebuilt later. The repo's git history
+  keeps earlier versions, so date folders are unnecessary. ~5,000 vote files are
+  well within Hugging Face limits; a part with far more files can bundle them.
 
 ## D11. Minimal core schema
 - 2026-11-23 · votes owner · **Proposed**
@@ -132,6 +139,21 @@ version is in git history.
   folder mirrors the repo layout. Each owner uploads only their own folders.
 - Why: one way to authenticate, and no custom sync code: the CLI already resumes
   interrupted uploads and splits large folders into several commits.
+
+## D14. Current members whose new term isn't recorded yet
+- 2026-11-23 · votes owner · **Proposed**
+- Decision: if a person is in `legislators-current.json`, their latest term is a
+  Senate term, and that term ends before the file's download date, `build senators`
+  extends their last `affiliations` period through the download date (same party)
+  and prints a warning.
+- Why: congress-legislators lags behind events. On 2026-11-23 it still ended the
+  appointed terms of Husted (OH) and Moody (FL) on 2026-11-03 (special-election
+  day) while listing both as current, and senate.gov shows both voting after that.
+  Without the rule, the vote build fails on 46 senator-votes. The rule uses only
+  what the source states (the person is current) and disappears once the source adds
+  the new term.
+- Consequences: re-run `collect senators` + `build senators` before building votes
+  cast after the senators download; the build fails otherwise (by design).
 
 ## Open questions
 - Training and test windows: set later, in dataset configs.

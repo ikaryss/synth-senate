@@ -1,16 +1,18 @@
 # Data sources
 
 One section per source: what we take from it, how to access it, and the quirks
-we found. The quirks were seen in a throwaway prototype on 2026-11-22. Each owner
-re-checks them during implementation and records the date of their snapshot here
-(these dates go into the "Accessed …" notes of the bibliography).
+we found. The votes-part sources (congress-legislators, senate.gov) are verified on
+the full 2026-11-23 snapshot. Notes on the other sources come from a throwaway
+prototype (2026-11-22); each owner re-checks them during implementation and records
+the date of their snapshot here (these dates go into the "Accessed …" notes of the
+bibliography).
 
 Quick map:
 
 | Need | Source | Owner | Status |
 |---|---|---|---|
-| Senator IDs, terms, party history, caucus | congress-legislators | votes | core |
-| Senate roll-call votes | senate.gov vote XML | votes | core (only vote source, D3) |
+| Senator IDs, terms, party history, caucus | congress-legislators | votes | ✅ implemented |
+| Senate roll-call votes | senate.gov vote XML | votes | ✅ implemented (only vote source, D3) |
 | Bills, summaries, cosponsors, nominations, amendments | Congress.gov API | votes | deferred (not in core, D11) |
 | Floor speeches | GovInfo Congressional Record API | speeches | ✅ candidate |
 | Biographies | Wikipedia (MediaWiki API), Congress.gov member API | bios | ✅ candidate |
@@ -41,6 +43,7 @@ key, because rate limits are per key.
 - **Access:** static files, no key. ~1.5 MB + ~13 MB.
 - **License:** public domain (CC0).
 - **Builds:** `senators`, `affiliations`.
+- **Snapshot: 2026-11-23.** 176 senators in scope, 485 affiliation periods.
 - **Quirks found:**
   - `id` contains `bioguide`, `lis` (senate.gov XML), `icpsr` (Voteview),
     `govtrack`, `wikipedia`, `wikidata`, and more. This is our ID crosswalk.
@@ -53,8 +56,19 @@ key, because rate limits are per key.
     **except for early departures**, where `end` is the last day served: Vance's term
     ends `2025-01-09` and Rubio's `2025-01-20`, and both voted on those days. Two
     conventions in one field, so the build converts early ends (see D5).
+  - Party switches write the switch day two ways: Manchin's D period ends
+    2024-05-31 and his I period starts 2024-05-31; Sinema's D period ends 2022-12-08
+    and her I period starts 2022-12-09. The build makes each period end where the
+    next starts.
+  - Terms can overlap by a day (Ricketts' appointment ends 2024-11-05, his elected
+    term starts 2024-11-05); the build cuts the earlier one.
+  - The data lags events: on 2026-11-23 Husted and Moody were listed as current but
+    their appointed terms still ended on 2026-11-03 (special-election day). See D14.
 
-## senate.gov roll-call vote XML (primary source for votes)
+## senate.gov roll-call vote XML (the only vote source)
+
+**Snapshot: 2026-11-23** (113th Congress through 2026-11-20: 5,056 roll calls,
+505,567 senator-votes). Code: `src/synth_senate/votes/`.
 
 - **What:** the official record of every Senate roll call: question, full
   question text, document, amendment, counts, result, and each senator's position.
@@ -62,39 +76,52 @@ key, because rate limits are per key.
   - List per session: `https://www.senate.gov/legislative/LIS/roll_call_lists/vote_menu_{congress}_{session}.xml`
   - One vote: `https://www.senate.gov/legislative/LIS/roll_call_votes/vote{congress}{session}/vote_{congress}_{session}_{nnnnn}.xml`
     (e.g. `vote1191/vote_119_1_00001.xml`)
-- **Access:** no key. Be polite: one request at a time with a short delay, a
-  descriptive User-Agent, cache everything. At ~0.4 s delay we got ~25 files/min,
-  so a full session (300–700 votes) takes 15–30 min.
+- **Access:** no key. One request per second with a descriptive User-Agent
+  (`configs/project.yaml`). senate.gov sits behind bot protection: after ~360
+  requests at 0.5 s it answered **HTTP 403** for a short time; at 1 s, 7 requests out
+  of ~4,700 got a 403 and all succeeded on retry. The downloader treats 403 as
+  "pause and retry" and fails if it persists. A full collection takes ~80 minutes.
+- **Missing files** are answered with a redirect (301/302) to an HTML "file not
+  found" page, not a 404. The downloader never follows redirects, so that page is
+  never saved as data.
 - **License:** U.S. government work, public domain.
 - **Builds:** `rollcalls`, `votes`.
-- **Size:** 2023: 352 votes, 2024: 339, 2025: 659.
-- **Quirks found:**
-  - Senators are identified by `lis_member_id` (e.g. `S428`), not bioguide.
+- **Size:** 5,084 files, 159 MB raw. Votes per session: 113: 291/366, 114: 339/163,
+  115: 325/274, 116: 428/292, 117: 528/421, 118: 352/339, 119: 659/279 (2nd session
+  still running).
+- **Quirks (verified on the full snapshot):**
+  - Senators are identified by `lis_member_id` (e.g. `S428`), not bioguide. All
+    176 senators in scope map through congress-legislators' `id.lis`.
   - `vote_date` looks like `January 8, 2024,  05:27 PM` (note the double space).
-  - `question` can be generic (`On the Motion`: 69 of 998 votes in 2024–2025).
-    The real motion (commit, waive, concur, recess…) is only in
-    `vote_question_text`, which can contain double spaces (`Motion to  Waive`), so
-    normalize whitespace before matching.
-  - 20 distinct `question` values in 2024–2025; most common: `On the Cloture
-    Motion` (290), `On the Nomination` (279), `On the Amendment` (98).
-  - Nominations are often **partitioned**: `document_number` = `11-13` means part
-    13 of nomination PN11 (Rubio; PN11 was the batch of cabinet nominations).
-    333 of 585 nomination votes in 2024–2025 were on a part.
-  - Document types seen in 2024–2025: `PN` 585, `S.Amdt.` 127, `H.R.` 113,
-    `S.J.Res.` 65, `S.` 45, `H.J.Res.` 31, `S.Res.` 14, `S.Con.Res.` 4,
-    `H.Con.Res.` 2; 12 votes have no document (adjourn, some points of order).
-  - Positions seen: `Yea`, `Nay`, `Not Voting`, `Present` (8 times in two years).
-    98–100 senators per vote (vacancies after resignations).
-  - For amendment votes, `document_type` is `S.Amdt.` with an **empty**
-    document number; the bill being amended is in `amendment_to_document_number`
-    (e.g. `H.R. 2872`), the amendment in `amendment_number` (`S.Amdt. 1384`).
+    Files also carry a `modify_date`: a vote file can be edited after the vote.
+  - `question` has 26 distinct values and can be generic (`On the Motion`: 368
+    votes); the real motion is only in `vote_question_text`.
+  - `vote_document_text` describes what is voted on (bill title, nominee and
+    office, or amendment purpose); `document_title` is sometimes missing, so we use
+    the former (`rollcalls.document_text`, null for 21 votes).
+  - Document types seen: `PN` 2,734 votes, `H.R.` 959, `S.` 622, `S.Con.Res.` 280,
+    `S.J.Res.` 196, `H.J.Res.` 94, `S.Res.` 59, `H.Con.Res.` 54, `Treaty Doc.` 18,
+    `H.Res.` 3 (counted on `measure_id`, so amendment votes count as their bill).
+  - Nominations are often **partitioned**: `document_number` = `11-13` means part 13
+    of PN11 (Rubio).
+  - **Treaty documents** are numbered by the Congress that received them:
+    `Treaty Doc. 114-12` was voted on in the 115th → `114-treatydoc-12`.
+  - **Amendment votes** (1,062): the amendment is in `amendment_number`, the amended
+    bill in `amendment_to_document_number`. Older files leave `document_type` empty;
+    newer ones put `S.Amdt.` there with an empty number.
+  - **En bloc votes** list many `<document>`s (`s119-1-00655`: ~100 nominations in
+    one vote); 37 votes have no single measure (en bloc or no document).
   - `amendment_purpose` is often the placeholder `No Statement of Purpose on File.`
-  - The party letter printed next to a senator can lag behind reality: Manchin
-    was still printed as `D` on votes up to 2024-06-03, after his 2024-05-31
-    switch. Use `affiliations` for party.
-  - Vice President tie-breaking votes appear under `<tie_breaker>`, not among
-    the members (7 in 2025, e.g. `s119-1-00015`, a nomination, and
-    `s119-1-00372`, passage of H.R. 1).
+  - Positions: `Yea`, `Nay`, `Not Voting`, `Present`, `Guilty`/`Not Guilty`
+    (impeachment trials), and `Present, Giving Live Pair` (4 times: a present senator
+    pairs with an absent one). 98–100 senators per vote.
+  - Per vote, `Yea`+`Guilty` and `Nay`+`Not Guilty` add up to the official counts in
+    all 5,056 votes.
+  - The party letter printed next to a senator can lag behind: Manchin was still
+    printed as `D` on 8 votes (2024-06-03 to 06-05) after his 2024-05-31 switch.
+    We use `affiliations` for party (D4).
+  - Vice President tie-breaking votes appear under `<tie_breaker>`, not among the
+    members (e.g. `s119-1-00015`, Hegseth).
 
 ## Congress.gov API (what was voted on): deferred, not in the core schema
 
