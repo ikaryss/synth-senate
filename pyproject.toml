@@ -1,17 +1,38 @@
 [project]
 name = "synth-senate"
 version = "0.1.0"
-description = "Add your description here"
+description = "Synthetic Senate: data pipeline for simulating U.S. senators' votes with LLMs"
 readme = "README.md"
 authors = [
     { name = "Nikolai Zhitkov", email = "nokolay.zh@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "httpx>=0.28.1",
+    "pandas>=3.1.1",
+    "pyarrow>=26.0.1",
+    "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.4",
+]
 
 [project.scripts]
-synth-senate = "synth_senate:main"
+synth-senate = "synth_senate.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
