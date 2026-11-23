@@ -1,0 +1,17 @@
+# Shared settings for every part of the data pipeline.
+
+# Hugging Face dataset repo that holds raw files, processed tables and datasets.
+hf_repo: synth-senate/data
+
+# Collect senators serving on or after this date (decisions.md D2).
+scope_start: "2013-01-03"
+
+# Range of Congresses to collect votes for, inclusive.
+congresses: [113, 119]
+
+http:
+  # Sent with every request so source sites know who is downloading.
+  user_agent: "synth-senate-data/0.1 (+https://github.com/ikaryss/synth-senate)"
+  # Pause between two requests (seconds). senate.gov blocked us for a while (HTTP 403)
+  # after ~360 requests at 0.5 s, so we use 1 s.
+  delay_seconds: 1.0
