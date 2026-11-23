@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from synth-senate!")
+"""Synthetic Senate: data pipeline. Run `synth-senate --help`."""
