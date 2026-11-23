@@ -8,3 +8,13 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Secrets (copy .env.example to .env)
+.env
+
+# Local data: the source of truth is the Hugging Face dataset repo
+data/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
