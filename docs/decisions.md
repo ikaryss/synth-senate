@@ -124,6 +124,15 @@ version is in git history.
 - Why: anyone can create a dataset on request (e.g. one senator), and training runs
   on other machines reproducibly.
 
+## D13. Hugging Face access only through the `hf` CLI login
+- 2026-11-23 · votes owner · **Proposed**
+- Decision: the data repo is `synth-senate/data`. Everyone (including training
+  machines) runs `hf auth login`; no `HF_TOKEN` in `.env`. Uploads and downloads
+  use `hf upload` / `hf download` with `--type dataset`, and the local `data/`
+  folder mirrors the repo layout. Each owner uploads only their own folders.
+- Why: one way to authenticate, and no custom sync code: the CLI already resumes
+  interrupted uploads and splits large folders into several commits.
+
 ## Open questions
 - Training and test windows: set later, in dataset configs.
 - Bill descriptions beyond the vote XML (CRS summaries or text from Congress.gov),

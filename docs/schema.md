@@ -60,6 +60,13 @@ enforces it, and tests check it.
 | `S.Amdt.` | `samdt` | `118-samdt-1384` |
 | `Treaty Doc.` | `treatydoc` | `118-treatydoc-5` |
 
+These are the types that can appear inside a `measure_id`. A vote **without a
+document** has no measure, so it gets `measure_id = null` rather than a "null type".
+Examples are motions to adjourn and some points of order. The rule is:
+- senate.gov `document_type` is empty → `measure_id` is null;
+- a `document_type` that is not in this table → **the build fails**, and we add
+  the type here (so a new type is never silently turned into null).
+
 ## Tables and owners
 
 | Owner | Table | Source |
@@ -176,6 +183,10 @@ Key: `speech_id`.
 ---
 
 ## Generated datasets (`datasets/` in the Hugging Face repo)
+
+The repo is `synth-senate/data` (private, dataset type). Everyone authenticates with
+`hf auth login` on each machine; no tokens in `.env`. The local `data/` folder
+mirrors the repo layout (`data/raw/…`, `data/processed/…`, `data/datasets/…`).
 
 Datasets for training and evaluation are generated from the processed tables by
 one script, from a config file. They are pushed to `datasets/{name}/`, and
