@@ -1,18 +1,17 @@
 # Data sources
 
 One section per source: what we take from it, how to access it, and the quirks
-we found. **Last verified: 2026-11-22** (prototype downloads, see `decisions.md`).
-When you start using a source, add the date of your snapshot here; these dates
-go into the "Accessed …" notes of the bibliography.
+we found. The quirks were seen in a throwaway prototype on 2026-11-22. Each owner
+re-checks them during implementation and records the date of their snapshot here
+(these dates go into the "Accessed …" notes of the bibliography).
 
 Quick map:
 
 | Need | Source | Owner | Status |
 |---|---|---|---|
-| Senator IDs, terms, party history, caucus | congress-legislators | votes | ✅ used |
-| Senate roll-call votes | senate.gov vote XML | votes | ✅ primary |
-| Senate roll-call votes (check), ideology | Voteview | votes | ✅ cross-check |
-| Bills, summaries, cosponsors, nominations, amendments | Congress.gov API | votes | ✅ used |
+| Senator IDs, terms, party history, caucus | congress-legislators | votes | core |
+| Senate roll-call votes | senate.gov vote XML | votes | core (only vote source, D3) |
+| Bills, summaries, cosponsors, nominations, amendments | Congress.gov API | votes | deferred (not in core, D11) |
 | Floor speeches | GovInfo Congressional Record API | speeches | ✅ candidate |
 | Biographies | Wikipedia (MediaWiki API), Congress.gov member API | bios | ✅ candidate |
 | Biographies | Bioguide (bioguide.congress.gov) | bios | ⚠️ blocks scripts (403) |
@@ -97,35 +96,11 @@ key, because rate limits are per key.
     the members (7 in 2025, e.g. `s119-1-00015`, a nomination, and
     `s119-1-00372`, passage of H.R. 1).
 
-## Voteview (cross-check and ideology)
+## Congress.gov API (what was voted on): deferred, not in the core schema
 
-- **What:** every roll call of every Congress, cleaned, plus DW-NOMINATE /
-  Nokken–Poole ideology scores. Updated as votes happen.
-- **URLs:** `https://voteview.com/static/data/out/{votes|rollcalls|members}/S{congress}_{votes|rollcalls|members}.csv`
-  (e.g. `S119_votes.csv`); JSON versions add issue codes and CRS policy area.
-  Docs: <https://voteview.com/data>.
-- **Access:** static files, no key. A Senate Congress is ~2–3 MB.
-- **Citation:** Lewis, Poole, Rosenthal, Boche, Rudkin & Sonnet, *Voteview:
-  Congressional Roll-Call Votes Database*, <https://voteview.com/>.
-- **Used for:** checking `votes`; later, pre-cutoff ideology features.
-- **Quirks found:**
-  - `rollnumber` counts across the whole Congress, so it equals the official
-    roll number in first sessions but **never** in second sessions (checked for
-    the 118th and 119th). Join on `congress` + `session` + `clerk_rollnumber`.
-  - Agreement with senate.gov in 2024–2025: 99.997% of 99,791 senator-votes. The
-    3 disagreements (`s119-1-00026`, `-00089`, `-00114`) are Voteview errors: its
-    own yea/nay totals there differ from the official counts by one, while
-    senate.gov's per-senator positions add up to the official counts.
-  - `members.csv` includes `bioguide_id` directly; a person can have several `icpsr` IDs.
-  - `cast_code`: 1–3 Yea (incl. paired/announced), 4–6 Nay, 7–8 Present,
-    9 Not Voting, 0 not a member.
-  - Question wording differs from senate.gov (`On the Cloture Motion` vs
-    `On Cloture on the Motion to Proceed`), so use senate.gov text in prompts.
-  - **Leakage:** ideology scores are re-estimated as new votes arrive, and the
-    `prob` column is computed from the actual vote. Never use either for
-    test-period predictions (see the project plan).
-
-## Congress.gov API (what was voted on)
+Kept for later. If bill data is added, store only dated rows (summaries by
+version, cosponsors by date); current titles, policy areas and `latestAction`
+are undated current values and break the time rule (D9).
 
 - **What:** bills (titles, policy area, subjects, sponsors, cosponsors, actions,
   CRS summaries), amendments, nominations, treaties, members, links to the
@@ -136,8 +111,7 @@ key, because rate limits are per key.
   Docs: <https://github.com/LibraryOfCongress/api.congress.gov>.
 - **Access:** api.data.gov key; 5,000 requests/hour; up to `limit=250` items per page.
 - **License:** U.S. government work, public domain.
-- **Builds:** `measures`, `measure_summaries`, `cosponsorships`.
-- **Collect only measures referenced by `rollcalls`** (a few thousand calls per
+- **If used, collect only measures referenced by `rollcalls`** (a few thousand calls per
   Congress, well within the rate limit).
 - **Quirks found:**
   - Bill `actions[].recordedVotes[]` link directly to senate.gov vote XML (S.5 →
