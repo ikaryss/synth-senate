@@ -1,0 +1,54 @@
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{enumitem}
+
+\title{Synthetic Senate: Evaluating LLMs as Simulators of Political Decision-Makers}
+
+\author{Team ID: [TEAM ID]}
+
+\begin{document}
+\maketitle
+
+\section{Problem Statement}
+
+Large language models are increasingly used to simulate human survey respondents and political actors. Recent evidence suggests these simulations reproduce aggregate patterns while erasing individual variation: synthetic survey respondents may exaggerate partisan uniformity, err more for some groups than others, and miss shifts in opinion on timely and topical issues \citep{pew2026}. LLMs have also begun to be used to simulate legislators \citep{kreutner2025,helm2026}. We test whether an LLM can predict how individual U.S. senators vote.
+
+Recorded votes provide unambiguous ground truth at scale, but because most votes follow party lines, a model can achieve high accuracy by predicting party alone while capturing little about the individual. The central question is whether a model reproduces individual senators, including the votes in which they break with their party, or homogenizes them toward their party's position. We compare a party-line baseline with three ways of giving the model information about a senator: a persona prompt, a persona prompt with past votes, and fine-tuning on past votes. To ensure results reflect simulation rather than recall, we evaluate only on votes cast after the model's training data ends.
+
+We ask four research questions. \textbf{RQ1:} How accurately can an LLM predict individual senators' votes, relative to a party-line baseline? \textbf{RQ2:} Does the model reproduce votes in which senators break with their party, or does it homogenize senators toward their party's position? \textbf{RQ3:} How do the three conditions compare? \textbf{RQ4:} Do errors vary systematically by party, issue area, vote type, or senator characteristics?
+
+\section{Proposed Approaches}
+
+We aim to understand how well language models can mimic real U.S. senators. To this end, a detailed behavioral analysis will be conducted to test their ability to replicate voting behavior not only ``on average'' but also in scenarios where, as observed in practice, AI tends to eliminate a great deal of diversity. For this research, we are going to use one of the open LLMs with a training data cutoff around 2023--2024. Instances of the model will be used in different ways depending on the experiment and the research questions being addressed. Specifically, for prompting experiments, we are going to use the baseline model as it is; for the remaining tests, we will fine-tune the model on historical United States Congress data. Regardless of the scenario, we will have the model vote as if it were a specific U.S. senator. As in real life, the issues put to a vote will concern a variety of matters: bills, confirmation of presidential appointments, ratification of international treaties, impeachment, veto overrides, and internal procedural matters.
+% To assess how accurately the language model mimics a real senator, we will test its behavior on unseen training data from 2024-2025. (Mentioned under data-set)
+Using actual voting records, we can draw conclusions about the ability of an LLM to mimic real people's political decision-making.
+
+\section{Dataset}
+
+We will construct a dataset combining historical U.S. Senate voting records with biographical and textual information about individual senators. Biographical information, including political affiliation, state representation, and career history, will be collected from the Biographical Directory of the United States Congress \citep{bioguide} and the U.S. Senate's Featured Biographies collection \citep{senatebios}. Historical roll-call voting records will be obtained from the official U.S. Senate website \citep{senatevotes}, while the text and summaries of associated legislation will be retrieved through Congress.gov \citep{congressgov}. To capture individual political positions beyond recorded votes, we also plan to incorporate publicly available press releases, official statements, and congressional speech transcripts where available. These sources will allow us to construct senator-specific profiles and pair legislative questions with observed voting decisions. We will use historical records for model fine-tuning and reserve votes from 2024--2025 for evaluation, enabling us to assess how accurately language models reproduce individual voting behavior on unseen legislative decisions. In addition to overall prediction accuracy, the dataset will support analyses of partisan voting patterns, cross-party deviations, and the extent to which generated voting decisions preserve differences among senators.
+
+\section{Related Work}
+
+Roll-call prediction has a long history in political science and NLP. Ideal-point models place legislators and bills on a latent ideological scale, and text-based extensions use bill text to predict votes on new legislation \citep{gerrish2011,kraft2016}. More recently, LLMs have been used to simulate legislators directly. \citet{li2025} built role-playing LLM agents whose profiles include legislators' constituency information, sponsorship activity, and past votes, and reported gains over embedding-based methods on the U.S. House; our persona-with-past-votes condition is a variation of this setup. \citet{kreutner2025} used zero-shot persona prompts to simulate members of the European Parliament on 47 votes and found that the models diverged from their party groups at rates comparable to real politicians. \citet{helm2026} prompted Llama-3 with member-specific instructions and retrieved social media posts to build ``digital twins'' of members of Congress, predicted votes on 13 bills, and tracked how often senators crossed party lines on four of them. These studies rely on prompting rather than fine-tuning, and their analyses of party divergence cover small sets of votes.
+
+This line of work connects to research on LLMs as ``silicon samples'' of human populations \citep{argyle2023}. Model opinions align more closely with some demographic groups than others \citep{santurkar2023}, synthetic survey respondents exaggerate partisan uniformity \citep{pew2026}, and LLM-simulated users are unreliable proxies for real users as they perform worse for some dialect groups \citep{seshadri2026}. Data contamination further complicates such evaluations \citep{sainz2023}.
+
+We build on these studies by comparing prompting and fine-tuning for simulating individual U.S. senators. We evaluate on votes cast after the model's training cutoff and examine whether the model predicts party defections.
+
+\section{Implementation and Milestones}
+
+(1) \textbf{Scoping and experimental design.} Define the research hypotheses, model selection criteria, evaluation metrics. Ensure that evaluation votes occur after the selected model's training data cutoff; (2) \textbf{Data collection and preprocessing.} Collect and clean historical voting records, biographical information, and relevant texts from official sources; (3) \textbf{Model selection and setup.} Select an open LLM with a documented training data cutoff, and verify that inference and fine-tuning are feasible with the available computing resources; (4) \textbf{Prompt design and baseline implementation.} Define the input and output formats, implement the party-line baseline, and test the persona-only and persona-with-past-votes prompting conditions; (5) \textbf{Fine-tuning.} Prepare historical voting examples for fine-tuning; (6) \textbf{Evaluation.} Compare all conditions on held-out votes using prediction accuracy, party-divergence measures, and error analyses by party, issue area, vote type, and senator characteristics; (7) \textbf{Qualitative and reproducibility analysis.} Examine representative successes and failures, including timely and topical issues and non-party-line votes, and assess the consistency of predictions across repeated runs; (8) \textbf{Reporting.} Summarize the findings, limitations, and experimental procedures in the final report and presentation.
+
+\section{Composition of the Team}
+
+Our team consists of three members. We will divide the work equally, with all three members contributing to model development, fine-tuning, and experimentation. Member A will primarily focus on dataset collection and preprocessing, including historical voting records, biographical information, and textual sources. Member B will primarily focus on baseline implementation, prompt design, and fine-tuning experiments. Member C will primarily focus on evaluation design and analysis, including voting prediction accuracy, political diversity, partisan bias, and non-party-line voting behavior. All members will participate in model development and experimental analysis, as well as jointly contribute to the final report and presentation.
+
+\bibliography{references}
+
+\end{document}
