@@ -1,0 +1,628 @@
+[
+ {
+  "id": {
+   "bioguide": "D000388",
+   "thomas": "00302",
+   "lis": "S150",
+   "govtrack": 300034,
+   "opensecrets": "N00000581",
+   "votesmart": 53277,
+   "icpsr": 14213,
+   "fec": [
+    "S0CT00037"
+   ],
+   "house_history": 12312,
+   "wikipedia": "Chris Dodd",
+   "wikidata": "Q319111",
+   "google_entity_id": "kg:/m/01xcly",
+   "ballotpedia": "Chris Dodd"
+  },
+  "name": {
+   "first": "Christopher",
+   "middle": "J.",
+   "last": "Dodd"
+  },
+  "bio": {
+   "birthday": "1944-05-27",
+   "gender": "M"
+  },
+  "terms": [
+   {
+    "type": "rep",
+    "start": "1975-01-14",
+    "end": "1977-01-03",
+    "state": "CT",
+    "district": 2,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "1977-01-04",
+    "end": "1979-01-03",
+    "state": "CT",
+    "district": 2,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "1979-01-15",
+    "end": "1981-01-03",
+    "state": "CT",
+    "district": 2,
+    "party": "Democrat"
+   },
+   {
+    "type": "sen",
+    "start": "1981-01-05",
+    "end": "1987-01-03",
+    "state": "CT",
+    "class": 3,
+    "party": "Democrat"
+   },
+   {
+    "type": "sen",
+    "start": "1987-01-06",
+    "end": "1993-01-03",
+    "state": "CT",
+    "class": 3,
+    "party": "Democrat"
+   },
+   {
+    "type": "sen",
+    "start": "1993-01-05",
+    "end": "1999-01-03",
+    "state": "CT",
+    "class": 3,
+    "party": "Democrat"
+   },
+   {
+    "type": "sen",
+    "start": "1999-01-06",
+    "end": "2005-01-03",
+    "state": "CT",
+    "class": 3,
+    "party": "Democrat",
+    "url": "http://dodd.senate.gov/"
+   },
+   {
+    "type": "sen",
+    "start": "2005-01-04",
+    "end": "2011-01-03",
+    "state": "CT",
+    "class": 3,
+    "party": "Democrat",
+    "url": "http://dodd.senate.gov"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "K000148",
+   "thomas": "01379",
+   "lis": "S173",
+   "govtrack": 300060,
+   "opensecrets": "N00000245",
+   "votesmart": 53306,
+   "icpsr": 14920,
+   "fec": [
+    "S4MA00069"
+   ],
+   "cspan": 1485,
+   "wikipedia": "John Kerry",
+   "maplight": 581,
+   "wikidata": "Q22316",
+   "google_entity_id": "kg:/m/0d3qd0",
+   "ballotpedia": "John Kerry"
+  },
+  "name": {
+   "first": "John",
+   "middle": "Forbes",
+   "last": "Kerry",
+   "official_full": "John F. Kerry"
+  },
+  "bio": {
+   "birthday": "1943-12-11",
+   "gender": "M"
+  },
+  "terms": [
+   {
+    "type": "sen",
+    "start": "1985-01-03",
+    "end": "1991-01-03",
+    "state": "MA",
+    "class": 2,
+    "party": "Democrat"
+   },
+   {
+    "type": "sen",
+    "start": "1991-01-03",
+    "end": "1997-01-03",
+    "state": "MA",
+    "class": 2,
+    "party": "Democrat"
+   },
+   {
+    "type": "sen",
+    "start": "1997-01-07",
+    "end": "2003-01-03",
+    "state": "MA",
+    "class": 2,
+    "party": "Democrat"
+   },
+   {
+    "type": "sen",
+    "start": "2003-01-07",
+    "end": "2009-01-03",
+    "state": "MA",
+    "class": 2,
+    "party": "Democrat",
+    "url": "http://kerry.senate.gov/"
+   },
+   {
+    "type": "sen",
+    "start": "2009-01-06",
+    "end": "2013-02-01",
+    "state": "MA",
+    "class": 2,
+    "party": "Democrat",
+    "url": "http://www.kerry.senate.gov",
+    "address": "218 RUSSELL SENATE OFFICE BUILDING WASHINGTON DC 20510",
+    "phone": "202-224-2742",
+    "fax": "202-224-8525",
+    "contact_form": "http://www.kerry.senate.gov/contact/",
+    "office": "218 Russell Senate Office Building",
+    "state_rank": "senior"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "M001183",
+   "thomas": "01983",
+   "lis": "S338",
+   "govtrack": 412391,
+   "opensecrets": "N00032838",
+   "votesmart": 7547,
+   "fec": [
+    "S0WV00090"
+   ],
+   "cspan": 62864,
+   "wikipedia": "Joe Manchin",
+   "ballotpedia": "Joe Manchin III",
+   "maplight": 1372,
+   "icpsr": 40915,
+   "wikidata": "Q538868",
+   "google_entity_id": "kg:/m/04lc5t",
+   "pictorial": 13360
+  },
+  "name": {
+   "first": "Joe",
+   "last": "Manchin",
+   "suffix": "III",
+   "official_full": "Joe Manchin, III"
+  },
+  "bio": {
+   "birthday": "1947-08-24",
+   "gender": "M"
+  },
+  "leadership_roles": [
+   {
+    "title": "Senate Democratic Policy & Communications Committee Vice Chair",
+    "chamber": "senate",
+    "start": "2023-01-03",
+    "end": "2025-01-03"
+   }
+  ],
+  "terms": [
+   {
+    "type": "sen",
+    "start": "2010-11-15",
+    "end": "2013-01-03",
+    "state": "WV",
+    "class": 1,
+    "party": "Democrat",
+    "url": "http://manchin.senate.gov/",
+    "address": "303 HART SENATE OFFICE BUILDING WASHINGTON DC 20510",
+    "phone": "202-224-3954",
+    "contact_form": "http://www.manchin.senate.gov/contact_form.cfm",
+    "office": "303 Hart Senate Office Building"
+   },
+   {
+    "type": "sen",
+    "start": "2013-01-03",
+    "end": "2019-01-03",
+    "state": "WV",
+    "party": "Democrat",
+    "class": 1,
+    "url": "https://www.manchin.senate.gov",
+    "address": "306 Hart Senate Office Building Washington DC 20510",
+    "phone": "202-224-3954",
+    "contact_form": "http://www.manchin.senate.gov/public/index.cfm/contact-form",
+    "office": "306 Hart Senate Office Building",
+    "state_rank": "senior",
+    "rss_url": "http://www.manchin.senate.gov/public/index.cfm/rss/feed",
+    "fax": "202-228-0002"
+   },
+   {
+    "type": "sen",
+    "start": "2019-01-03",
+    "end": "2025-01-03",
+    "state": "WV",
+    "class": 1,
+    "party": "Independent",
+    "caucus": "Democrat",
+    "party_affiliations": [
+     {
+      "start": "2019-01-03",
+      "end": "2024-05-31",
+      "party": "Democrat"
+     },
+     {
+      "start": "2024-05-31",
+      "end": "2025-01-03",
+      "party": "Independent",
+      "caucus": "Democrat"
+     }
+    ],
+    "state_rank": "senior",
+    "url": "https://www.manchin.senate.gov",
+    "rss_url": "http://www.manchin.senate.gov/public/index.cfm/rss/feed",
+    "contact_form": "https://www.manchin.senate.gov/public/index.cfm/contact-form",
+    "address": "306 Hart Senate Office Building Washington DC 20510",
+    "office": "306 Hart Senate Office Building",
+    "phone": "202-224-3954"
+   }
+  ]
+ },
+ {
+  "id": {
+   "govtrack": 412509,
+   "bioguide": "S001191",
+   "thomas": "02099",
+   "lis": "S403",
+   "cspan": 68489,
+   "opensecrets": "N00033983",
+   "votesmart": 28338,
+   "wikipedia": "Kyrsten Sinema",
+   "fec": [
+    "H2AZ09019",
+    "S8AZ00197"
+   ],
+   "ballotpedia": "Kyrsten Sinema",
+   "maplight": 1733,
+   "icpsr": 21300,
+   "house_history": 15032387755,
+   "wikidata": "Q1556541",
+   "google_entity_id": "kg:/m/03qnndb",
+   "pictorial": 13387
+  },
+  "name": {
+   "first": "Kyrsten",
+   "last": "Sinema",
+   "official_full": "Kyrsten Sinema"
+  },
+  "bio": {
+   "gender": "F",
+   "birthday": "1976-07-12"
+  },
+  "terms": [
+   {
+    "type": "rep",
+    "start": "2013-01-03",
+    "end": "2015-01-03",
+    "state": "AZ",
+    "party": "Democrat",
+    "district": 9,
+    "office": "1237 Longworth House Office Building",
+    "address": "1237 Longworth HOB; Washington DC 20515-0309",
+    "phone": "202-225-9888",
+    "url": "http://sinema.house.gov",
+    "rss_url": "http://sinema.house.gov/index.cfm/rss/feed",
+    "contact_form": "https://sinemaforms.house.gov/forms/writeyourrep/",
+    "fax": "202-225-9731"
+   },
+   {
+    "type": "rep",
+    "start": "2015-01-06",
+    "end": "2017-01-03",
+    "state": "AZ",
+    "party": "Democrat",
+    "district": 9,
+    "office": "1530 Longworth House Office Building",
+    "address": "1530 Longworth HOB; Washington DC 20515-0309",
+    "phone": "202-225-9888",
+    "url": "https://sinema.house.gov",
+    "rss_url": "http://sinema.house.gov/index.cfm/rss/feed",
+    "contact_form": "https://sinemaforms.house.gov/forms/writeyourrep/",
+    "fax": "202-225-9731"
+   },
+   {
+    "type": "rep",
+    "start": "2017-01-03",
+    "end": "2019-01-03",
+    "state": "AZ",
+    "district": 9,
+    "party": "Democrat",
+    "phone": "202-225-9888",
+    "url": "https://sinema.house.gov",
+    "rss_url": "http://sinema.house.gov/index.cfm/rss/feed",
+    "address": "1725 Longworth House Office Building; Washington DC 20515-0309",
+    "office": "1725 Longworth House Office Building",
+    "fax": "202-225-9731"
+   },
+   {
+    "type": "sen",
+    "start": "2019-01-03",
+    "end": "2025-01-03",
+    "state": "AZ",
+    "class": 1,
+    "party": "Independent",
+    "caucus": "Democrat",
+    "party_affiliations": [
+     {
+      "start": "2019-01-03",
+      "end": "2022-12-08",
+      "party": "Democrat"
+     },
+     {
+      "start": "2022-12-09",
+      "end": "2025-01-03",
+      "party": "Independent",
+      "caucus": "Democrat"
+     }
+    ],
+    "state_rank": "senior",
+    "url": "https://www.sinema.senate.gov",
+    "address": "317 Hart Senate Office Building Washington DC 20510",
+    "office": "317 Hart Senate Office Building",
+    "phone": "202-224-4521",
+    "contact_form": "https://www.sinema.senate.gov/contact-kyrsten"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "V000137",
+   "lis": "S421",
+   "fec": [
+    "S2OH00436"
+   ],
+   "govtrack": 456876,
+   "opensecrets": "N00048832",
+   "wikidata": "Q28935729",
+   "wikipedia": "JD Vance",
+   "google_entity_id": "kg:/g/11c6v_wj1r",
+   "ballotpedia": "J.D. Vance",
+   "pictorial": 13348,
+   "votesmart": 201794
+  },
+  "name": {
+   "first": "James David",
+   "nickname": "J.D.",
+   "last": "Vance",
+   "official_full": "J.D. Vance"
+  },
+  "bio": {
+   "gender": "M",
+   "birthday": "1984-08-02"
+  },
+  "terms": [
+   {
+    "type": "sen",
+    "start": "2023-01-03",
+    "end": "2025-01-09",
+    "state": "OH",
+    "class": 3,
+    "state_rank": "senior",
+    "party": "Republican",
+    "url": "https://www.vance.senate.gov",
+    "contact_form": "https://www.vance.senate.gov/contact/",
+    "address": "288 Russell Senate Office Building Washington DC 20510",
+    "office": "288 Russell Senate Office Building",
+    "phone": "202-224-3353"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "R000595",
+   "thomas": "02084",
+   "lis": "S350",
+   "govtrack": 412491,
+   "opensecrets": "N00030612",
+   "votesmart": 1601,
+   "fec": [
+    "S0FL00338"
+   ],
+   "cspan": 87599,
+   "wikipedia": "Marco Rubio",
+   "ballotpedia": "Marco Rubio",
+   "maplight": 1496,
+   "icpsr": 41102,
+   "wikidata": "Q324546",
+   "google_entity_id": "kg:/m/0dpr5f",
+   "pictorial": 13379
+  },
+  "name": {
+   "first": "Marco",
+   "last": "Rubio",
+   "official_full": "Marco Rubio"
+  },
+  "bio": {
+   "birthday": "1971-05-28",
+   "gender": "M"
+  },
+  "terms": [
+   {
+    "type": "sen",
+    "start": "2011-01-05",
+    "end": "2017-01-03",
+    "state": "FL",
+    "class": 3,
+    "party": "Republican",
+    "url": "http://www.rubio.senate.gov",
+    "address": "284 Russell Senate Office Building Washington DC 20510",
+    "phone": "202-224-3041",
+    "fax": "202-228-0285",
+    "contact_form": "http://www.rubio.senate.gov/public/index.cfm/contact",
+    "office": "284 Russell Senate Office Building",
+    "state_rank": "junior",
+    "rss_url": "http://www.rubio.senate.gov/public/?a=rss.feed"
+   },
+   {
+    "type": "sen",
+    "start": "2017-01-03",
+    "end": "2023-01-03",
+    "state": "FL",
+    "class": 3,
+    "state_rank": "senior",
+    "party": "Republican",
+    "url": "https://www.rubio.senate.gov",
+    "rss_url": "http://www.rubio.senate.gov/public/?a=rss.feed",
+    "address": "284 Russell Senate Office Building Washington DC 20510",
+    "office": "284 Russell Senate Office Building",
+    "phone": "202-224-3041",
+    "contact_form": "https://www.rubio.senate.gov/public/index.cfm/contact",
+    "fax": "202-228-0285"
+   },
+   {
+    "type": "sen",
+    "start": "2023-01-03",
+    "end": "2025-01-20",
+    "state": "FL",
+    "class": 3,
+    "state_rank": "senior",
+    "party": "Republican",
+    "url": "https://www.rubio.senate.gov",
+    "rss_url": "http://www.rubio.senate.gov/public/?a=rss.feed",
+    "contact_form": "https://www.rubio.senate.gov/public/index.cfm/contact",
+    "address": "284 Russell Senate Office Building Washington DC 20510",
+    "office": "284 Russell Senate Office Building",
+    "phone": "202-224-3041"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "G000359",
+   "thomas": "00452",
+   "lis": "S293",
+   "govtrack": 300047,
+   "opensecrets": "N00009975",
+   "votesmart": 21992,
+   "fec": [
+    "S0SC00149",
+    "H4SC03087"
+   ],
+   "cspan": 36782,
+   "wikipedia": "Lindsey Graham",
+   "house_history": 14015,
+   "ballotpedia": "Lindsey Graham",
+   "maplight": 569,
+   "icpsr": 29566,
+   "wikidata": "Q22212",
+   "google_entity_id": "kg:/m/01_pdg",
+   "pictorial": 13440
+  },
+  "name": {
+   "first": "Lindsey",
+   "middle": "O.",
+   "last": "Graham",
+   "official_full": "Lindsey Graham"
+  },
+  "bio": {
+   "birthday": "1955-07-09",
+   "gender": "M"
+  },
+  "terms": [
+   {
+    "type": "rep",
+    "start": "1995-01-04",
+    "end": "1997-01-03",
+    "state": "SC",
+    "district": 3,
+    "party": "Republican"
+   },
+   {
+    "type": "rep",
+    "start": "1997-01-07",
+    "end": "1999-01-03",
+    "state": "SC",
+    "district": 3,
+    "party": "Republican"
+   },
+   {
+    "type": "rep",
+    "start": "1999-01-06",
+    "end": "2001-01-03",
+    "state": "SC",
+    "district": 3,
+    "party": "Republican"
+   },
+   {
+    "type": "rep",
+    "start": "2001-01-03",
+    "end": "2003-01-03",
+    "state": "SC",
+    "district": 3,
+    "party": "Republican"
+   },
+   {
+    "type": "sen",
+    "start": "2003-01-07",
+    "end": "2009-01-03",
+    "state": "SC",
+    "class": 2,
+    "party": "Republican",
+    "url": "http://lgraham.senate.gov/"
+   },
+   {
+    "type": "sen",
+    "start": "2009-01-06",
+    "end": "2015-01-03",
+    "state": "SC",
+    "class": 2,
+    "party": "Republican",
+    "url": "http://www.lgraham.senate.gov",
+    "address": "290 Russell Senate Office Building Washington DC 20510",
+    "phone": "202-224-5972",
+    "fax": "202-224-3808",
+    "contact_form": "http://www.lgraham.senate.gov/public/index.cfm?FuseAction=Contact.EmailSenatorGraham",
+    "office": "290 Russell Senate Office Building",
+    "state_rank": "senior",
+    "rss_url": "http://www.lgraham.senate.gov/public/index.cfm?FuseAction=Rss.Feed"
+   },
+   {
+    "type": "sen",
+    "start": "2015-01-06",
+    "end": "2021-01-03",
+    "state": "SC",
+    "class": 2,
+    "party": "Republican",
+    "url": "https://www.lgraham.senate.gov/public",
+    "address": "290 Russell Senate Office Building Washington DC 20510",
+    "phone": "202-224-5972",
+    "fax": "202-224-3808",
+    "contact_form": "https://www.lgraham.senate.gov/public/index.cfm/e-mail-senator-graham",
+    "office": "290 Russell Senate Office Building",
+    "state_rank": "senior",
+    "rss_url": "http://www.lgraham.senate.gov/public/index.cfm?FuseAction=Rss.Feed"
+   },
+   {
+    "type": "sen",
+    "start": "2021-01-03",
+    "end": "2026-07-11",
+    "state": "SC",
+    "class": 2,
+    "state_rank": "senior",
+    "party": "Republican",
+    "url": "https://www.lgraham.senate.gov/public",
+    "rss_url": "http://www.lgraham.senate.gov/public/index.cfm?FuseAction=Rss.Feed",
+    "contact_form": "https://www.lgraham.senate.gov/public/index.cfm/e-mail-senator-graham",
+    "address": "211 Russell Senate Office Building Washington DC 20510",
+    "office": "211 Russell Senate Office Building",
+    "phone": "202-224-5972"
+   }
+  ]
+ }
+]
