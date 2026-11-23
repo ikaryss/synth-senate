@@ -10,6 +10,7 @@ the private Hugging Face dataset repo
 - [`docs/schema.md`](docs/schema.md): the tables and the **time rule** (read this first)
 - [`docs/decisions.md`](docs/decisions.md): judgment calls and why
 - [`docs/data_sources.md`](docs/data_sources.md): sources, URLs and quirks
+- [`AGENTS.md`](AGENTS.md): rules for AI coding assistants (scope, ownership, pipeline pattern). If your tool doesn't read it automatically, point it there first.
 
 ## How the data is organized
 

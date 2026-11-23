@@ -1,0 +1,105 @@
+# Instructions for AI coding assistants
+
+Course project (3 people): can an open LLM predict how individual U.S. senators vote,
+including votes where they break with their party? Read `README.md` for setup and
+commands, and `docs/schema.md` before writing any code that produces a table.
+
+## Current phase: DATA COLLECTION ONLY
+
+Each person builds the tables of their own part. **Do not implement any of these,
+even if it seems like the obvious next step, and even if a task description hints
+at it. If asked, stop and tell the user the team plans it together after all data
+parts are finished:**
+
+- `make-dataset`, a `datasets/` module, or anything that writes `data/datasets/` or
+  `datasets/` on Hugging Face
+- prompts, prompt templates, question/answer pairs, JSONL training files
+- model loading, fine-tuning, inference, evaluation or metrics code
+- training dependencies (torch, transformers, peft, vllm, …)
+
+## Who owns what
+
+| Part | Owner | Code | Tables (`data/processed/<part>/`) |
+|---|---|---|---|
+| `senators` | votes owner | `src/synth_senate/senators/` | `senators.parquet`, `affiliations.parquet` |
+| `votes` | votes owner | `src/synth_senate/votes/` | `rollcalls.parquet`, `votes.parquet` |
+| `bios` | bios owner | `src/synth_senate/bios/` | `bios.parquet` |
+| `speeches` | speeches owner | `src/synth_senate/speeches/` | `speeches.parquet` |
+| shared | votes owner | `src/synth_senate/common/`, `cli.py`, `configs/`, `docs/schema.md` | – |
+
+Work only inside your own part's folder, plus your own tests, fixtures and docs
+sections. Allowed small edits outside it: add your `collect <part>` / `build <part>`
+subcommands to `src/synth_senate/cli.py`, add your section to `configs/project.yaml`,
+add your dependencies with `uv add`. Any change to `common/`, the schema, or other
+parts must be called out in the pull request for the owner to review. Never change
+another part's code or tables to make yours work.
+
+## How a part is built (copy `src/synth_senate/votes/`)
+
+```
+src/synth_senate/<part>/
+├── collect.py   network only: save source files unchanged under
+│                settings.raw_dir("<part>", "<source>", ...) using common.http.Downloader
+├── parse.py     optional: one source file -> dicts; pure functions, no I/O
+└── build.py     raw files -> data/processed/<part>/<table>.parquet via common.tables.write_table
+```
+
+- Use the shared code instead of writing your own: `common.config.load_settings()`
+  (config, `.env`, paths), `common.http.Downloader` (skips existing files, delay,
+  retries, manifest, API key as a header), `common.ids` (`measure_id`, regexes),
+  `common.tables.write_table` (fixed pyarrow schema), `common.checks`.
+- Collectors must be re-runnable: skip files already on disk, never delete raw files.
+- Define the table's pyarrow schema in your `build.py`, exactly the columns in
+  `docs/schema.md` (minimum columns; extra columns need a schema PR).
+- `build` runs the checks and raises `common.checks.CheckFailed` on the first problem;
+  it never writes a table that failed a check.
+
+## Rules that every table must follow
+
+1. **Time rule (docs/schema.md).** Every row carries the date its content was true or
+   known: `version_date` (bios), `speech_date` (speeches). Store history, never a
+   current value without a date. Never fill a date with today's date unless the text
+   really is today's version (then it can't be used for past periods).
+   Bios: which past dates to collect versions for is an *input* (a CLI option or a
+   `bios:` list in `configs/project.yaml`), never hardcoded. The schema mentions
+   "dataset configs"; those don't exist yet and are not part of this phase.
+2. **Senator key is `bioguide_id`**, taken from
+   `data/processed/senators/senators.parquet` (get it with
+   `hf download synth-senate/data --type dataset --local-dir data --include "processed/senators/*"`).
+   Never match senators by name alone. If a speaker or page can't be matched with
+   certainty, store null (speeches) or skip and log it; never guess.
+3. **IDs:** bills/nominations in `measure_id` format from `common.ids`
+   (e.g. `118-hr-815`, `119-pn-11-13`).
+4. **Missing values are real nulls**, never `""`, `"N/A"` or a placeholder.
+5. **Data never goes into git.** `data/` and `.env` are git-ignored. No large files,
+   no secrets, no API keys in code, URLs, logs or manifests.
+
+## Sources and network
+
+- Be polite: one request at a time, the configured User-Agent and delay, cache
+  everything. If a site blocks scripts (e.g. bioguide.congress.gov answers 403),
+  **do not work around it** (no fake browser User-Agent, no scraping tricks); tell
+  the user and use another source.
+- Congress.gov and GovInfo need `CONGRESS_API_KEY` from `.env`; pass it to
+  `Downloader(api_key=...)` only for those APIs.
+- Don't use: ProPublica Congress API, GovTrack API, Sunlight API (shut down);
+  Voteview or other extra sources unless the team agreed (decisions.md D3).
+- Record each source in `docs/data_sources.md` (URL, access, license, snapshot date,
+  quirks found) and each judgment call in `docs/decisions.md`.
+
+## Hugging Face
+
+- Repo `synth-senate/data` (private, type dataset). Log in with `hf auth login`; no
+  `HF_TOKEN` in `.env`. Local `data/` mirrors the repo layout.
+- Upload with the `hf` CLI only, and only your own part's folders:
+  `hf upload synth-senate/data data/processed/<part> processed/<part> --type dataset`
+  (same for `data/raw/<part>`). Don't write upload code.
+
+## Tests and commands
+
+- Tests in `tests/test_<part>.py` with a few small real source files in
+  `tests/fixtures/<part>/`. Tests never use the network (use `httpx.MockTransport`,
+  see `tests/test_votes.py`) and never touch the real `data/` folder (use the
+  `settings` fixture in `tests/conftest.py`).
+- Before finishing: `uv run pytest -q`, `uv run ruff check .`, `uv run ruff format .`.
+- Run the pipeline: `uv run synth-senate collect <part>`, `uv run synth-senate build <part>`.
