@@ -1,0 +1,26 @@
+{
+ "batchcomplete": true,
+ "query": {
+  "pages": [
+   {
+    "pageid": 1,
+    "ns": 0,
+    "title": "Pat Unchanged",
+    "revisions": [
+     {
+      "revid": 1150000004,
+      "parentid": 1150000003,
+      "timestamp": "2023-04-02T10:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "contentformat": "text/x-wiki",
+        "content": "'''Pat Unchanged''' (1940–2020) was an American politician.\n\n== Career ==\nPat served in the Senate from 1990 to 2015."
+       }
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

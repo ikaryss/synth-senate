@@ -1,0 +1,26 @@
+{
+ "batchcomplete": true,
+ "query": {
+  "pages": [
+   {
+    "pageid": 1,
+    "ns": 0,
+    "title": "Sam Candidate",
+    "revisions": [
+     {
+      "revid": 1185000003,
+      "parentid": 1185000002,
+      "timestamp": "2023-06-01T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "contentformat": "text/x-wiki",
+        "content": "#REDIRECT [[2024 United States Senate election in Montana]]"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -15,3 +15,9 @@ http:
   # Pause between two requests (seconds). senate.gov blocked us for a while (HTTP 403)
   # after ~360 requests at 0.5 s, so we use 1 s.
   delay_seconds: 1.0
+
+bios:
+  # Past dates to collect a Wikipedia version for: the version in effect at the end of
+  # each day (UTC). The current version is always collected too. Placeholder until the
+  # team fixes the training/test windows (decisions.md D15).
+  version_dates: ["2023-12-31"]

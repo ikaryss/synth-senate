@@ -196,25 +196,44 @@ are undated current values and break the time rule (D9).
 
 - **What:** full biography text, with complete revision history, so we can get
   the article exactly as it was on any date.
-- **URL:** `https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=ids|timestamp|content&rvslots=main&format=json&formatversion=2&titles={title}&rvlimit=1&rvstart={ISO timestamp}&rvdir=older`
-  returns the last revision at or before the timestamp. Drop `rvstart`/`rvdir`
-  for the current version. The article title comes from `senators.wikipedia_title`.
-- **Access:** no key; descriptive User-Agent, modest request rate.
+- **URL:** `https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=ids|timestamp|content&rvslots=main&format=json&formatversion=2&titles={title}&rvlimit=1&redirects=1&rvstart={date}T23:59:59Z&rvdir=older`
+  returns the last revision on or before the end of that day (UTC). Without
+  `rvstart`/`rvdir` it returns the current version. The title comes from
+  `senators.wikipedia_title`. Code: `src/synth_senate/bios/`.
+- **Access:** no key; the project User-Agent and 1 request per second
+  (`configs/project.yaml`). About 350 requests for one past date + current
+  (~10 minutes).
 - **License:** CC BY-SA 4.0 (attribute; share derived text under the same license).
 - **Builds:** `bios`.
-- **Quirk found (leakage):** Manchin's article as of 2023-12-31 (revision
-  1192658793) does not mention his 2024 switch to independent or anything from
-  2025. The current article (revision 1386632406, 2026-11-19) does. Current text
-  must never be used for test-period prompts.
+- **Snapshot: 2026-11-23** (one past date, 2023-12-31, + current): 176 senators,
+  171 with a 2023-12-31 version.
+- **Quirks found:**
+  - **Leakage:** Manchin's article as of 2023-12-31 does not mention his 2024
+    switch to independent; the current one does. Current text can't be used for
+    past windows (the time rule handles this through `version_date`).
+  - **No article yet:** 5 senators had no biography on 2023-12-31. Three
+    (Armstrong, Graham, Helmy) had no article at all; for two (Moreno, Sheehy) the
+    title was only a redirect to an election page. These dates get no row.
+  - **Unchanged articles:** an article not edited between two requested dates
+    returns the same revision twice; the build stores it once.
+  - **Cleaning** (`bios/parse.py`): keeping only top-level sections lost up to 90%
+    of some articles, because most text sits in sub-sections (`=== House tenure ===`);
+    sub-sections are kept. One unclosed tag made the parser drop the rest of an
+    article (Gallego 2023: 4,069 raw words -> 193), so comments and `<ref>`s are
+    removed with regexes before parsing. Cleaned texts average ~4,500 words (max
+    ~15,000), about half of the raw wikitext.
+  - Infobox fields (education, spouse, ...) are not stored (D15). Religion is no
+    longer in politicians' infoboxes; occupation is rarely filled.
 
 ## Bioguide (bioguide.congress.gov)
 
 - **What:** the official short biography of every member.
 - **Status:** per-member JSON (`/search/bio/{bioguide_id}.json`) returns
   **HTTP 403** to scripted requests (tested 2026-11-22). Don't try to get around
-  this. Look for the site's official bulk download (reportedly on the
-  "Browse Bios" search page) or ask the Library of Congress. Until then, use
-  Wikipedia + congress-legislators + Congress.gov member data.
+  this. Not used (D15).
+- A third-party GitHub copy of Bioguide texts exists, but it is a single undated
+  snapshot (about late 2024: no 119th-Congress members, Manchin's switch already
+  included), so it can't give versions as of earlier dates. Not used.
 
 ## Not usable
 
