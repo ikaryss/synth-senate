@@ -1,0 +1,26 @@
+{
+ "batchcomplete": true,
+ "query": {
+  "pages": [
+   {
+    "pageid": 1,
+    "ns": 0,
+    "title": "Jane Example",
+    "revisions": [
+     {
+      "revid": 1380000001,
+      "parentid": 1380000000,
+      "timestamp": "2026-11-10T08:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "contentformat": "text/x-wiki",
+        "content": "{{Short description|American politician}}\n{{Infobox officeholder\n| name = Jane Example\n| party = [[Democratic Party (United States)|Democratic]]\n| alma_mater = [[University of Michigan]]\n}}\n'''Jane Example''' ({{IPAc-en|ˈ|dʒ|eɪ|n}}; born March 1, 1960) is an American politician serving as a [[United States Senate|United States senator]] from [[Michigan]] since 2019.<ref>{{cite news |title=Example elected |work=Detroit Free Press}}</ref>\n\n== Early life ==\nExample was born in [[Ann Arbor, Michigan|Ann Arbor]].<ref name=\"bio\" />\n[[File:Example.jpg|thumb|Example in 2010]]\n\n== Political career ==\n=== House of Representatives ===\nExample served three terms in the House.<!-- needs a source -->\n\n=== Senate ===\nIn 2018, Example was elected to the Senate. She was reelected in 2024.<ref name=\"bio\">{{cite web |url=https://example.org}}</ref>\n\n== References ==\n{{reflist}}\n\n== External links ==\n* [https://example.senate.gov Official website]\n\n[[Category:Living people]]\n"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -155,6 +155,26 @@ version is in git history.
 - Consequences: re-run `collect senators` + `build senators` before building votes
   cast after the senators download; the build fails otherwise (by design).
 
+## D15. Bios come from dated Wikipedia revisions
+- 2026-11-23 · bios owner · **Proposed**
+- Decision:
+  - `bios` is built only from Wikipedia (MediaWiki API). For each senator: the
+    revision in effect at the end of each requested date, plus the current revision.
+  - The dates are an input: `bios.version_dates` in `configs/project.yaml`
+    (placeholder `2023-12-31`) or `synth-senate collect bios --dates …`.
+  - One row per distinct revision; a revision returned for several dates is stored
+    once. Dates with no article, or only a redirect, get no row (logged).
+  - Text is the whole article as plain text: lead and all sections with their
+    sub-sections; end matter (References, External links, See also, …), templates
+    (infobox, citations), images and comments removed.
+  - Only the schema's minimum columns. No infobox fields and no party/state columns
+    (party and state come from `affiliations`).
+- Why: Wikipedia is the only biography source with full revision history, which the
+  time rule needs. Bioguide blocks scripts (403); Congress.gov member data has no
+  biography text; Senate "Featured Biographies" has no current senators.
+- Open: which past dates to collect, once the training/test windows are set; and
+  whether prompts use the whole text (~4,500 words on average) or a part of it.
+
 ## Open questions
 - Training and test windows: set later, in dataset configs.
 - Bill descriptions beyond the vote XML (CRS summaries or text from Congress.gov),
