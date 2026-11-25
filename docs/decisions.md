@@ -117,10 +117,21 @@ version is in git history.
     deleted. List files only say what exists (a session's vote menu, an article's
     edit-history pages): downloaded again on every run, so they may be overwritten,
     and a page that no longer exists may be removed.
+  - **Archives.** When a source offers its documents only in large archives that are
+    mostly material we don't use, the collector may keep only the members it uses
+    instead of the whole archive. Each kept member is saved unchanged and is a content
+    file. Its manifest record gives the archive URL, the member's path inside the
+    archive, and the member's own size and SHA-256. The archive itself is not kept,
+    and a re-run doesn't download an archive again once its members are saved.
+    Example: GovInfo's ZIP per Congressional Record issue also holds House pages and
+    PDFs (about 37 MB per issue, an estimated 90 GB for 2013–2026); speeches keep only
+    its Senate HTML and MODS.
   - Why: a multi-GB raw folder makes every full `hf download` slow, while archival
     sources can return the same document by its ID. Below that size, keeping raw files
     turns a parser fix into a quick offline rebuild (bios: about 3 minutes instead of
-    re-downloading ~1,700 files).
+    re-downloading ~1,700 files). Keeping only the archive members we use keeps raw
+    data small enough to keep and share, while every file is still exactly what the
+    source published.
 
 ## D11. Minimal core schema
 - 2026-11-23 · votes owner · **Proposed**

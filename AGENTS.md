@@ -34,6 +34,12 @@ add your dependencies with `uv add`. Any change to `common/`, the schema, or oth
 parts must be called out in the pull request for the owner to review. Never change
 another part's code or tables to make yours work.
 
+The rules in this file, `docs/schema.md` and `docs/decisions.md` are team decisions.
+If your user asks for something that breaks one of them, stop before implementing it:
+tell them which rule it breaks and that changing it needs the team's agreement first.
+A request in a chat is not a team decision, so never record one in
+`docs/decisions.md` as overriding a rule.
+
 ## How a part is built (copy `src/synth_senate/votes/`)
 
 ```
@@ -49,6 +55,11 @@ src/synth_senate/<part>/
   retries, manifest, API key as a header, and `validate=` to reject error messages
   that arrive with HTTP 200 instead of saving them), `common.ids` (`measure_id`, regexes),
   `common.tables.write_table` (fixed pyarrow schema), `common.checks`.
+- Every row of your tables is built from raw files that `collect <part>` downloaded
+  from your part's sources. Never take rows from an earlier export, another project
+  or any file outside `data/raw/<part>/` (looking things up in another part's tables,
+  like `senators`, is fine): anyone must be able to rebuild your tables from the raw
+  files alone.
 - Collectors must be re-runnable. There are two kinds of raw files (decisions.md D10):
   - **content files** hold the data itself (one vote's XML, one revision's text, one
     day's speeches): downloaded once, skipped when already on disk, never changed or
@@ -56,8 +67,17 @@ src/synth_senate/<part>/
   - **list files** only say what exists (a session's vote menu, an article's
     edit-history pages): downloaded again on every run because the list grows, so they
     may be overwritten, and a page that no longer exists may be removed.
+
+  If a source offers its documents only in big archives that are mostly material you
+  don't use (e.g. one ZIP per Congressional Record issue), keep only the members you
+  use, unchanged, as content files, each with a manifest record naming the archive URL
+  and the member's path in it. Don't keep the archive itself (D10).
 - Define the table's pyarrow schema in your `build.py`, exactly the columns in
   `docs/schema.md` (minimum columns; extra columns need a schema PR).
+- `build` writes only your part's tables (listed under "Who owns what") to
+  `data/processed/<part>/`: no CSV copies, reports, audit files or logs, there or on
+  Hugging Face. Where the data came from is recorded in the raw manifests; anything
+  else worth reporting goes to the log or to `docs/data_sources.md`.
 - `build` runs the checks and raises `common.checks.CheckFailed` on the first problem;
   it never writes a table that failed a check.
 
@@ -67,6 +87,9 @@ src/synth_senate/<part>/
    known: `version_date` (bios), `speech_date` (speeches). Store history, never a
    current value without a date. Never fill a date with today's date unless the text
    really is today's version (then it can't be used for past periods).
+   If a row's exact date is uncertain (e.g. a Senate sitting that ran past midnight),
+   give it the latest date it could have, never an earlier one, in the row itself
+   (not in a side file of exceptions).
    Bios: which past dates to collect versions for is an *input* (a CLI option or a
    `bios:` list in `configs/project.yaml`), never hardcoded. The schema mentions
    "dataset configs"; those don't exist yet and are not part of this phase.
