@@ -4,7 +4,7 @@
     synth-senate build senators
     synth-senate collect votes [--congress N] [--session S] [--force]
     synth-senate build votes
-    synth-senate collect bios [--dates YYYY-MM-DD ...]
+    synth-senate collect bios [--every year|quarter|month] [--dates YYYY-MM-DD ...]
     synth-senate build bios
 
 `collect` downloads source files into data/raw/, `build` turns them into the
@@ -43,10 +43,15 @@ def main(argv: list[str] | None = None) -> int:
     cv.add_argument("--force", action="store_true", help="download vote files again")
     cb = collect_parts.add_parser("bios", help="dated Wikipedia versions (needs senators)")
     cb.add_argument(
+        "--every",
+        choices=["year", "quarter", "month"],
+        help="snapshot spacing from scope_start (default: bios.version_every in config)",
+    )
+    cb.add_argument(
         "--dates",
         nargs="+",
         metavar="YYYY-MM-DD",
-        help="past dates to collect a version for (default: bios.version_dates in config)",
+        help="extra dates to collect (default: bios.version_dates in config)",
     )
 
     build = steps.add_parser("build", help="build tables in data/processed/")
@@ -70,7 +75,7 @@ def main(argv: list[str] | None = None) -> int:
         elif (args.step, args.part) == ("build", "votes"):
             votes_build.build(settings)
         elif (args.step, args.part) == ("collect", "bios"):
-            bios_collect.collect(settings, args.dates)
+            bios_collect.collect(settings, args.every, args.dates)
         elif (args.step, args.part) == ("build", "bios"):
             bios_build.build(settings)
     except (CheckFailed, FileNotFoundError, DownloadError, UnknownDocumentType) as e:

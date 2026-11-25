@@ -196,33 +196,38 @@ are undated current values and break the time rule (D9).
 
 - **What:** full biography text, with complete revision history, so we can get
   the article exactly as it was on any date.
-- **URL:** `https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=ids|timestamp|content&rvslots=main&format=json&formatversion=2&titles={title}&rvlimit=1&redirects=1&rvstart={date}T23:59:59Z&rvdir=older`
-  returns the last revision on or before the end of that day (UTC). Without
-  `rvstart`/`rvdir` it returns the current version. The title comes from
-  `senators.wikipedia_title`. Code: `src/synth_senate/bios/`.
+- **Requests** (`https://en.wikipedia.org/w/api.php?action=query&prop=revisions&format=json&formatversion=2&…`),
+  code in `src/synth_senate/bios/collect.py`:
+  - edit history: `titles={title}&redirects=1&rvprop=ids|timestamp&rvlimit=max&rvdir=older&rvend={first date}T23:59:59Z`
+    (500 edits per page, paged with `rvcontinue`);
+  - the version live on a date: `…&rvlimit=1&rvdir=older&rvstart={date}T23:59:59Z`;
+  - text of chosen versions: `revids={id}|{id}|…&rvprop=ids|timestamp|content&rvslots=main`
+    (10 per request; a response can be cut short, so missing ones are fetched alone).
+  The title comes from `senators.wikipedia_title`.
 - **Access:** no key; the project User-Agent and 1 request per second
-  (`configs/project.yaml`). About 350 requests for one past date + current
-  (~10 minutes).
+  (`configs/project.yaml`).
 - **License:** CC BY-SA 4.0 (attribute; share derived text under the same license).
 - **Builds:** `bios`.
-- **Snapshot: 2026-11-23** (one past date, 2023-12-31, + current): 176 senators,
-  171 with a 2023-12-31 version.
+- **Snapshot: 2026-11-23** (first version: one date, 2023-12-31, + current): 176
+  senators, 171 with a 2023-12-31 version, 36 MB raw. To be replaced by the quarterly
+  collection (D15).
 - **Quirks found:**
   - **Leakage:** Manchin's article as of 2023-12-31 does not mention his 2024
     switch to independent; the current one does. Current text can't be used for
     past windows (the time rule handles this through `version_date`).
-  - **No article yet:** 5 senators had no biography on 2023-12-31. Three
-    (Armstrong, Graham, Helmy) had no article at all; for two (Moreno, Sheehy) the
-    title was only a redirect to an election page. These dates get no row.
-  - **Unchanged articles:** an article not edited between two requested dates
-    returns the same revision twice; the build stores it once.
+  - **No article yet:** on 2023-12-31, three senators (Armstrong, Graham, Helmy) had
+    no article at all, and for two (Moreno, Sheehy) the title was only a redirect to
+    an election page. Such dates get no row.
+  - **Edit counts:** busy articles have thousands of edits since 2013, mostly small
+    fixes and reverts, so we take versions on fixed dates, not one per edit.
   - **Cleaning** (`bios/parse.py`): keeping only top-level sections lost up to 90%
     of some articles, because most text sits in sub-sections (`=== House tenure ===`);
     sub-sections are kept. One unclosed tag made the parser drop the rest of an
     article (Gallego 2023: 4,069 raw words -> 193), so comments and `<ref>`s are
-    removed with regexes before parsing. Cleaned texts average ~4,500 words (max
-    ~15,000), about half of the raw wikitext.
-  - Infobox fields (education, spouse, ...) are not stored (D15). Religion is no
+    removed with regexes before parsing. Removed pronunciation templates can leave
+    `((); born`, so empty brackets are cleaned in a loop. Cleaned texts average
+    ~4,500 words (max ~15,000), about half of the raw wikitext.
+  - Infobox fields (education, spouse, …) are not stored (D15). Religion is no
     longer in politicians' infoboxes; occupation is rarely filled.
 
 ## Bioguide (bioguide.congress.gov)

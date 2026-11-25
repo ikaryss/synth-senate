@@ -1,4 +1,4 @@
-"""Pure functions: one MediaWiki API response -> one revision; wikitext -> plain text.
+"""Pure functions: MediaWiki API responses -> revisions; wikitext -> plain text.
 
 Cleaning rules (decisions.md D15), each found on real articles:
 - Comments and <ref>…</ref> are removed with regexes BEFORE parsing. One unclosed
@@ -34,33 +34,53 @@ DROP_SECTIONS = {
 
 
 class NoRevision(ValueError):
-    """The response has no usable revision (missing page, redirect, API error)."""
+    """The API answered with an error instead of revisions."""
 
 
-def parse_response(raw: bytes) -> dict:
-    """Return revision_id, timestamp, page_title and wikitext, or raise NoRevision."""
+def _load(raw: bytes) -> dict:
     data = json.loads(raw)
     if "error" in data:
         raise NoRevision(f"API error: {data['error'].get('info', data['error'])}")
+    return data
+
+
+def revision_list(raw: bytes) -> tuple[list[dict], dict | None]:
+    """An edit-history response -> ([{revision_id, timestamp}], continue-parameters).
+    A missing page gives an empty list."""
+    data = _load(raw)
     pages = data.get("query", {}).get("pages", [])
     if not pages or pages[0].get("missing") or pages[0].get("invalid"):
-        raise NoRevision("page does not exist")
-    page = pages[0]
-    if not page.get("revisions"):
-        # Asked for a date before the article was created.
-        raise NoRevision("no revision on or before that date (article not created yet)")
-    rev = page["revisions"][0]
-    wikitext = rev["slots"]["main"].get("content", "")
-    if wikitext.lstrip().upper().startswith("#REDIRECT"):
-        # Common for candidates: the title redirected to an election page until the
-        # person got their own article. A redirect is not a biography.
-        raise NoRevision("revision is a redirect (no article of its own on that date)")
-    return {
-        "revision_id": str(rev["revid"]),
-        "timestamp": rev["timestamp"],
-        "page_title": page["title"],
-        "wikitext": wikitext,
-    }
+        return [], None
+    revisions = [
+        {"revision_id": str(r["revid"]), "timestamp": r["timestamp"]}
+        for r in pages[0].get("revisions", [])
+    ]
+    return revisions, data.get("continue")
+
+
+def parse_revisions(raw: bytes) -> list[dict]:
+    """A text response (one or more revisions) -> [{revision_id, timestamp, wikitext}].
+    Revisions whose text isn't in the response (hidden by Wikipedia, or the response
+    was cut short) are left out."""
+    out = []
+    for page in _load(raw).get("query", {}).get("pages", []):
+        for rev in page.get("revisions", []):
+            main = rev.get("slots", {}).get("main", {})
+            if "content" in main:
+                out.append(
+                    {
+                        "revision_id": str(rev["revid"]),
+                        "timestamp": rev["timestamp"],
+                        "wikitext": main["content"],
+                    }
+                )
+    return out
+
+
+def is_redirect(wikitext: str) -> bool:
+    """A redirect is not a biography. Common for candidates: the title pointed to an
+    election page until the person got their own article (Moreno, Sheehy)."""
+    return wikitext.lstrip().upper().startswith("#REDIRECT")
 
 
 def _pre_clean(wikitext: str) -> str:

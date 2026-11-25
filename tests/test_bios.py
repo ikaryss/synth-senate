@@ -1,45 +1,137 @@
 """Tests for the bios part.
 
-Fixtures in tests/fixtures/bios/ are small MediaWiki API responses in the exact API
-format (formatversion=2), with short articles that reproduce the cases found on real
-senators: a normal article with an infobox, references, sub-sections and end matter
-(T000001); no article yet on the requested date (T000002, like Moreno); a title that
-was only a redirect (T000003, like Sheehy); an article unchanged since the requested
-date (T000004).
+Collecting runs against a small fake Wikipedia (FakeWiki below) that answers the
+three kinds of MediaWiki API requests the collector sends, in the real response
+format (formatversion=2). Its articles reproduce the cases found on real senators:
+an article edited over time (Jane Example), a title that was only a redirect before
+the person got their own article (John Newcomer, like Moreno), an article never
+edited in the period (Pat Unchanged), and a missing article.
 """
 
 import json
-import shutil
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs
 
 import httpx
 import pandas as pd
 import pytest
-from conftest import FIXTURES
 
 from synth_senate.bios import build, collect
-from synth_senate.bios.parse import NoRevision, parse_response, wikitext_to_plain
+from synth_senate.bios.parse import (
+    is_redirect,
+    parse_revisions,
+    revision_list,
+    wikitext_to_plain,
+)
 from synth_senate.common.checks import CheckFailed
 from synth_senate.common.http import Downloader
 from synth_senate.common.tables import read_table, write_table
 from synth_senate.senators.build import SENATORS_SCHEMA
 
-BIOS = FIXTURES / "bios"
-TITLES = {
+ARTICLE = """{{Short description|American politician}}
+{{Infobox officeholder
+| name = Jane Example
+| alma_mater = [[University of Michigan]]
+}}
+'''Jane Example''' ({{IPAc-en|ˈ|dʒ|eɪ|n}}; born March 1, 1960) is an American politician \
+serving as a [[United States Senate|United States senator]] from [[Michigan]].\
+<ref>{{cite news |title=Example elected |work=Detroit Free Press}}</ref>
+
+== Early life ==
+Example was born in [[Ann Arbor, Michigan|Ann Arbor]].<ref name="bio" />
+[[File:Example.jpg|thumb|Example in 2010]]
+
+== Political career ==
+=== House of Representatives ===
+Example served three terms in the House.<!-- needs a source -->
+
+=== Senate ===
+In 2012, Example was elected to the Senate.<ref name="bio">{{cite web |url=https://x.org}}</ref>
+
+== References ==
+{{reflist}}
+
+== External links ==
+* [https://example.senate.gov Official website]
+
+[[Category:Living people]]
+"""
+
+# title -> [(revision_id, timestamp, text)], oldest first; None = no such article
+WIKI = {
+    "Jane Example": [
+        (1001, "2012-05-01T00:00:00Z", ARTICLE),
+        (1002, "2013-02-10T10:00:00Z", ARTICLE + "\nTypo fix."),
+        (1003, "2013-02-20T10:00:00Z", ARTICLE + "\nShe chairs a committee."),
+        (1004, "2014-08-01T00:00:00Z", ARTICLE + "\nShe was reelected in 2014."),
+    ],
+    "John Newcomer": [
+        (2001, "2013-03-01T00:00:00Z", "#REDIRECT [[2014 Senate election]]"),
+        (2002, "2014-01-15T00:00:00Z", "'''John Newcomer''' (born 1975) is a senator."),
+    ],
+    "Pat Unchanged": [(4001, "2011-01-01T00:00:00Z", "'''Pat Unchanged''' was a senator.")],
+    "Nobody Here": None,
+}
+SENATORS = {
     "T000001": "Jane Example",
     "T000002": "John Newcomer",
-    "T000003": "Sam Candidate",
     "T000004": "Pat Unchanged",
+    "T000005": "Nobody Here",
 }
 
 
-def fixture(name):
-    return (BIOS / name).read_bytes()
+class FakeWiki:
+    """Answers history, as-of and text requests like the MediaWiki API."""
+
+    page_size = 2  # small, to exercise paging
+
+    def __init__(self):
+        self.requests = []
+
+    def __call__(self, request):
+        q = {k: v[0] for k, v in parse_qs(request.url.query.decode()).items()}
+        self.requests.append(q)
+        if "revids" in q:
+            return self._json(self._texts(q["revids"].split("|")))
+        title = q["titles"]
+        revs = WIKI[title]
+        if revs is None:
+            return self._json({"query": {"pages": [{"title": title, "missing": True}]}})
+        newest_first = list(reversed(revs))
+        if "rvstart" in q:  # as-of request
+            found = [r for r in newest_first if r[1] <= q["rvstart"]][:1]
+            return self._json(self._page(title, found))
+        newer = [r for r in newest_first if r[1] >= q["rvend"]]
+        start = int(q.get("rvcontinue", 0))
+        page = newer[start : start + self.page_size]
+        data = self._page(title, page)
+        if start + self.page_size < len(newer):
+            data["continue"] = {"rvcontinue": str(start + self.page_size), "continue": "||"}
+        return self._json(data)
+
+    @staticmethod
+    def _page(title, revs, text=False):
+        page = {"pageid": 1, "title": title}
+        if revs:
+            page["revisions"] = []
+            for r, t, c in revs:
+                rev = {"revid": r, "timestamp": t}
+                if text:
+                    rev["slots"] = {"main": {"content": c}}
+                page["revisions"].append(rev)
+        return {"query": {"pages": [page]}}
+
+    def _texts(self, ids):
+        found = [(t, r) for t, revs in WIKI.items() if revs for r in revs if str(r[0]) in ids]
+        pages = [self._page(t, [r], text=True)["query"]["pages"][0] for t, r in found]
+        return {"query": {"pages": pages}}
+
+    @staticmethod
+    def _json(data):
+        return httpx.Response(200, content=json.dumps(data).encode())
 
 
 @pytest.fixture
 def with_senators(settings):
-    """Write a small senators table into the temporary data folder."""
     rows = [
         {
             "bioguide_id": bid,
@@ -51,51 +143,95 @@ def with_senators(settings):
             "birthday": None,
             "gender": None,
         }
-        for i, (bid, title) in enumerate(TITLES.items())
+        for i, (bid, title) in enumerate(SENATORS.items())
     ]
-    path = settings.processed_dir("senators") / "senators.parquet"
-    write_table(pd.DataFrame(rows), SENATORS_SCHEMA, path)
+    write_table(
+        pd.DataFrame(rows), SENATORS_SCHEMA, settings.processed_dir("senators") / "senators.parquet"
+    )
     return settings
 
 
-# --- parse ---------------------------------------------------------------------------
+def run_collect(settings, wiki, config, today="2015-01-15"):
+    with Downloader("t", 0, transport=httpx.MockTransport(wiki), sleep=lambda s: None) as d:
+        collect.collect(settings, downloader=d, config_path=config, today=today)
 
 
-def test_parse_normal_revision():
-    rev = parse_response(fixture("T000001_asof_2023-12-31.json"))
-    assert rev["revision_id"] == "1190000001"
-    assert rev["timestamp"] == "2023-12-20T15:04:05Z"
-    assert rev["page_title"] == "Jane Example"
+@pytest.fixture
+def config(tmp_path):
+    path = tmp_path / "project.yaml"
+    path.write_text('bios:\n  version_every: quarter\n  version_dates: ["2013-12-31"]\n')
+    return path
 
 
-@pytest.mark.parametrize(
-    "name, reason",
-    [
-        ("T000002_asof_2023-12-31.json", "not created yet"),
-        ("T000003_asof_2023-12-31.json", "redirect"),
-    ],
-)
-def test_parse_no_biography(name, reason):
-    with pytest.raises(NoRevision, match=reason):
-        parse_response(fixture(name))
+# --- dates and picking ---------------------------------------------------------------
 
 
-def test_parse_missing_page_and_api_error():
-    missing = {"query": {"pages": [{"title": "Nobody", "missing": True}]}}
-    with pytest.raises(NoRevision, match="does not exist"):
-        parse_response(json.dumps(missing).encode())
-    with pytest.raises(NoRevision, match="API error"):
-        parse_response(json.dumps({"error": {"info": "maxlag"}}).encode())
+def test_target_dates():
+    assert collect.target_dates("2013-01-03", "year", "2015-06-01") == [
+        "2013-01-01",
+        "2014-01-01",
+        "2015-01-01",
+    ]
+    assert collect.target_dates("2013-01-03", "quarter", "2013-12-31") == [
+        "2013-01-01",
+        "2013-04-01",
+        "2013-07-01",
+        "2013-10-01",
+    ]
+    assert collect.target_dates("2013-11-20", "month", "2014-01-01") == [
+        "2013-11-01",
+        "2013-12-01",
+        "2014-01-01",
+    ]
+
+
+def test_choose_picks_the_version_live_at_the_end_of_each_day():
+    revs = [{"revision_id": str(r), "timestamp": t} for r, t, _ in WIKI["Jane Example"]]
+    picked = collect.choose(revs, ["2012-01-01", "2013-01-01", "2013-02-20", "2014-07-01"])
+    assert picked == {
+        "2013-01-01": "1001",
+        "2013-02-20": "1003",  # saved during that day: counts
+        "2014-07-01": "1003",
+        "current": "1004",
+    }  # 2012-01-01: before the article existed
+
+
+# --- parsing and cleaning ------------------------------------------------------------
+
+
+def test_revision_list_and_texts():
+    page = {
+        "query": {"pages": [{"title": "A", "revisions": [{"revid": 5, "timestamp": "t"}]}]},
+        "continue": {"rvcontinue": "x"},
+    }
+    assert revision_list(json.dumps(page).encode()) == (
+        [{"revision_id": "5", "timestamp": "t"}],
+        {"rvcontinue": "x"},
+    )
+    missing = {"query": {"pages": [{"title": "B", "missing": True}]}}
+    assert revision_list(json.dumps(missing).encode()) == ([], None)
+    hidden = {
+        "query": {
+            "pages": [
+                {
+                    "title": "A",
+                    "revisions": [
+                        {"revid": 1, "timestamp": "t", "slots": {"main": {"content": "x"}}},
+                        {"revid": 2, "timestamp": "t", "slots": {"main": {"texthidden": True}}},
+                    ],
+                }
+            ]
+        }
+    }
+    assert [r["revision_id"] for r in parse_revisions(json.dumps(hidden).encode())] == ["1"]
+    assert is_redirect("#REDIRECT [[X]]") and not is_redirect("'''X''' is")
 
 
 def test_cleaning():
-    wikitext = parse_response(fixture("T000001_asof_2023-12-31.json"))["wikitext"]
-    text = wikitext_to_plain(wikitext)
+    text = wikitext_to_plain(ARTICLE)
     assert text.startswith("Jane Example (born March 1, 1960) is an American politician")
-    # sub-sections (=== ... ===) are kept
-    assert "Example served three terms in the House." in text
-    assert "In 2018, Example was elected to the Senate." in text
-    # end matter, references, templates, images, comments and categories are removed
+    assert "Example served three terms in the House." in text  # sub-sections kept
+    assert "In 2012, Example was elected to the Senate." in text
     for gone in [
         "Official website",
         "Detroit Free Press",
@@ -107,107 +243,67 @@ def test_cleaning():
         "thumb",
         "needs a source",
         "Living people",
+        "(;",
         "( ;",
     ]:
         assert gone not in text, gone
 
 
-def test_cleaning_keeps_text_after_a_reference_with_a_template():
-    wikitext = "Intro.<ref>{{cite news |title=A}}</ref> More text.\n\n== Career ==\nLater."
-    text = wikitext_to_plain(wikitext)
-    assert text.startswith("Intro. More text.")
-    assert text.endswith("Later.") and "cite" not in text
+def test_cleaning_nested_empty_brackets():
+    wikitext = "'''A B''' ({{IPA|x}} ({{respell|y}}); born 1960) is a senator."
+    assert wikitext_to_plain(wikitext).startswith("A B (born 1960)")
 
 
-# --- collect -------------------------------------------------------------------------
+# --- collect and build ---------------------------------------------------------------
 
 
-def test_revision_url():
-    dated = parse_qs(urlparse(collect.revision_url("Jane Example", "2023-12-31")).query)
-    assert dated["titles"] == ["Jane Example"]
-    assert dated["rvstart"] == ["2023-12-31T23:59:59Z"] and dated["rvdir"] == ["older"]
-    current = parse_qs(urlparse(collect.revision_url("Jane Example", None)).query)
-    assert "rvstart" not in current
+def test_collect_downloads_each_distinct_version_once(with_senators, config):
+    wiki = FakeWiki()
+    run_collect(with_senators, wiki, config)
+    texts = [q["revids"] for q in wiki.requests if "revids" in q]
+    downloaded = {r for ids in texts for r in ids.split("|")}
+    # Jane: 1001 (2013-01-01), 1003 (Apr 2013 to Jul 2014), 1004 (Oct 2014 on);
+    # 1002 was replaced the same month and is never live on a target date.
+    assert downloaded == {"1001", "1003", "1004", "2001", "2002", "4001"}
+
+    wiki.requests.clear()
+    run_collect(with_senators, wiki, config)  # second run: history again, no texts
+    assert not [q for q in wiki.requests if "revids" in q]
+    assert any(q.get("rvlimit") == "max" for q in wiki.requests)
 
 
-def test_version_dates_from_config(tmp_path):
-    config = tmp_path / "project.yaml"
-    config.write_text('bios:\n  version_dates: ["2024-06-30", "2023-12-31"]\n')
-    assert collect.version_dates(config) == ["2024-06-30", "2023-12-31"]
-    config.write_text("hf_repo: x\n")
-    assert collect.version_dates(config) == []
-
-
-def test_collect_downloads_dated_once_and_current_every_time(with_senators):
-    settings, requests = with_senators, []
-    by_title = {title: bid for bid, title in TITLES.items()}
-
-    def handler(request):
-        query = parse_qs(request.url.query.decode())
-        bid = by_title[query["titles"][0]]
-        name = collect.file_name(bid, query["rvstart"][0][:10] if "rvstart" in query else None)
-        requests.append(name)
-        if not (BIOS / name).exists():  # T000003_current isn't a fixture
-            name = "T000002_asof_2023-12-31.json"
-        return httpx.Response(200, content=fixture(name))
-
-    with Downloader("t", 0, transport=httpx.MockTransport(handler), sleep=lambda s: None) as d:
-        collect.collect(settings, ["2023-12-31"], downloader=d)
-        collect.collect(settings, ["2023-12-31"], downloader=d)  # second run
-    folder = settings.raw_dir("bios", "wikipedia")
-    assert (folder / "T000001_asof_2023-12-31.json").exists()
-    assert (folder / "manifest.jsonl").exists()
-    assert requests.count("T000001_asof_2023-12-31.json") == 1  # past version: once
-    assert requests.count("T000001_current.json") == 2  # current version: every run
-
-
-# --- build ---------------------------------------------------------------------------
-
-
-def copy_fixtures(settings, retrieved_at="2026-11-23T12:00:00Z"):
-    folder = settings.raw_dir("bios", "wikipedia")
-    folder.mkdir(parents=True)
-    with (folder / "manifest.jsonl").open("w") as manifest:
-        for path in sorted(BIOS.glob("*.json")):
-            shutil.copy(path, folder / path.name)
-            manifest.write(json.dumps({"file": path.name, "retrieved_at": retrieved_at}) + "\n")
-
-
-def test_build(with_senators):
-    settings = with_senators
-    copy_fixtures(settings)
-    build.build(settings)
-    bios = read_table(settings.processed_dir("bios") / "bios.parquet")
+def test_build(with_senators, config):
+    run_collect(with_senators, FakeWiki(), config)
+    build.build(with_senators)
+    bios = read_table(with_senators.processed_dir("bios") / "bios.parquet")
     assert list(bios.columns) == build.BIOS_SCHEMA.names
-    rows = {(r.bioguide_id, r.version_date) for r in bios.itertuples()}
-    assert rows == {
-        ("T000001", "2023-12-20"),  # as of 2023-12-31
-        ("T000001", "2026-11-10"),  # current
-        ("T000002", "2026-10-01"),  # current only: no article in 2023
-        ("T000004", "2023-04-02"),  # same revision twice -> one row
-    }  # T000003: only a redirect -> no row
+    assert {(r.bioguide_id, r.version_date) for r in bios.itertuples()} == {
+        ("T000001", "2012-05-01"),
+        ("T000001", "2013-02-20"),
+        ("T000001", "2014-08-01"),
+        ("T000002", "2014-01-15"),  # 2001 was only a redirect: no row
+        ("T000004", "2011-01-01"),  # never edited: one row
+    }  # T000005: no article
     assert set(bios.source) == {"wikipedia"}
     assert bios.url.str.startswith("https://en.wikipedia.org/w/index.php?oldid=").all()
 
 
-def test_build_fails_on_leakage(with_senators):
+def test_build_fails_on_future_version(with_senators):
     raw = pd.DataFrame(
         [
             {
                 "bioguide_id": "T000001",
                 "source": "wikipedia",
-                "version_date": "2024-01-05",  # after the requested date
+                "version_date": "2027-01-05",
                 "text": "x",
                 "url": "https://en.wikipedia.org/w/index.php?oldid=1",
                 "revision_id": 1,
-                "as_of": "2023-12-31",
                 "retrieved_at": "2026-11-23T12:00:00Z",
             }
         ]
     )
-    senators = collect.load_senators(with_senators)
-    with pytest.raises(CheckFailed, match="after the requested date"):
-        build.to_table(raw, senators)
+    with pytest.raises(CheckFailed):
+        build.to_table(raw, collect.load_senators(with_senators))
 
 
 def test_build_without_raw_files(with_senators):

@@ -156,24 +156,28 @@ version is in git history.
   cast after the senators download; the build fails otherwise (by design).
 
 ## D15. Bios come from dated Wikipedia revisions
-- 2026-11-23 · bios owner · **Proposed**
+- 2026-11-24 · bios owner · **Proposed**
 - Decision:
-  - `bios` is built only from Wikipedia (MediaWiki API). For each senator: the
-    revision in effect at the end of each requested date, plus the current revision.
-  - The dates are an input: `bios.version_dates` in `configs/project.yaml`
-    (placeholder `2023-12-31`) or `synth-senate collect bios --dates …`.
-  - One row per distinct revision; a revision returned for several dates is stored
-    once. Dates with no article, or only a redirect, get no row (logged).
+  - `bios` is built only from Wikipedia (MediaWiki API).
+  - Versions: for each senator, the version live at the end of the first day of every
+    quarter from `scope_start` to today (`bios.version_every`: year / quarter /
+    month), plus extra `bios.version_dates` (e.g. a model cutoff), plus the current one.
+  - The collector first downloads each article's edit history (IDs and dates only),
+    picks the version live on each date, and downloads only the **distinct** versions.
+    One row per distinct revision; a version live on several dates is stored once.
+  - Dates before an article existed, and revisions that are only a redirect, get no row.
   - Text is the whole article as plain text: lead and all sections with their
     sub-sections; end matter (References, External links, See also, …), templates
     (infobox, citations), images and comments removed.
-  - Only the schema's minimum columns. No infobox fields and no party/state columns
+  - Only the schema's minimum columns: no infobox fields, no party/state columns
     (party and state come from `affiliations`).
-- Why: Wikipedia is the only biography source with full revision history, which the
-  time rule needs. Bioguide blocks scripts (403); Congress.gov member data has no
-  biography text; Senate "Featured Biographies" has no current senators.
-- Open: which past dates to collect, once the training/test windows are set; and
-  whether prompts use the whole text (~4,500 words on average) or a part of it.
+- Why: training examples from 2013 on need a bio dated before each vote (D9), so one
+  version per cutoff isn't enough. One version per edit would mean hundreds of
+  thousands of versions, mostly small fixes, reverts and vandalism. Quarterly keeps
+  every bio at most three months old. Wikipedia is the only biography source with
+  full revision history: Bioguide blocks scripts (403), Congress.gov member data has
+  no biography text, and Senate "Featured Biographies" has no current senators.
+- Open: whether prompts use the whole text (~4,500 words on average) or a part of it.
 
 ## Open questions
 - Training and test windows: set later, in dataset configs.
