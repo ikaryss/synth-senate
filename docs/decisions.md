@@ -106,6 +106,21 @@ version is in git history.
   reproducible, and dropped columns can be rebuilt later. The repo's git history
   keeps earlier versions, so date folders are unnecessary. ~5,000 vote files are
   well within Hugging Face limits; a part with far more files can bundle them.
+- Amended 2026-11-25 (votes owner):
+  - **Raw-upload exception.** A part whose raw files total more than 2 GB may upload
+    only its `manifest.jsonl` files. Then every row of its tables must keep a stable
+    ID or URL that returns exactly the same content again (e.g. a Wikipedia `oldid`,
+    a GovInfo granule ID), and `data_sources.md` records the exception and the raw
+    size. Below 2 GB, raw files are always uploaded (votes: 0.16 GB, bios: 0.7 GB).
+  - **Content files vs. list files.** Content files hold the data itself (one vote's
+    XML, one revision's text, one day's speeches): downloaded once, never changed or
+    deleted. List files only say what exists (a session's vote menu, an article's
+    edit-history pages): downloaded again on every run, so they may be overwritten,
+    and a page that no longer exists may be removed.
+  - Why: a multi-GB raw folder makes every full `hf download` slow, while archival
+    sources can return the same document by its ID. Below that size, keeping raw files
+    turns a parser fix into a quick offline rebuild (bios: about 3 minutes instead of
+    re-downloading ~1,700 files).
 
 ## D11. Minimal core schema
 - 2026-11-23 · votes owner · **Proposed**

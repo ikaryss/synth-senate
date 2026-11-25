@@ -4,7 +4,14 @@ import pyarrow as pa
 import pytest
 
 from synth_senate.common import checks
-from synth_senate.common.http import Downloader, DownloadError, NotFound, read_manifest
+from synth_senate.common.http import (
+    Downloader,
+    DownloadError,
+    InvalidResponse,
+    NotFound,
+    RetryLater,
+    read_manifest,
+)
 from synth_senate.common.ids import (
     MEASURE_ID_RE,
     UnknownDocumentType,
@@ -72,6 +79,51 @@ def test_not_found_and_redirects_are_not_saved(tmp_path, status):
         with pytest.raises(NotFound):
             d.fetch("https://example.org/x", tmp_path / "x")
     assert not (tmp_path / "x").exists()
+
+
+def json_api_check(response):
+    """Like a MediaWiki check: HTTP 200 with an error body is not data."""
+    error = response.json().get("error")
+    if error and error["code"] == "ratelimited":
+        raise RetryLater(error["code"])
+    if error:
+        raise InvalidResponse(error["code"])
+
+
+def test_validate_accepts_good_response(tmp_path):
+    with make_downloader(lambda r: httpx.Response(200, json={"ok": 1})) as d:
+        assert d.fetch("https://example.org/a", tmp_path / "a.json", validate=json_api_check)
+    assert (tmp_path / "a.json").exists()
+    assert "a.json" in read_manifest(tmp_path)
+
+
+def test_validate_rejects_error_body_and_saves_nothing(tmp_path):
+    body = {"error": {"code": "badtimestamp"}}
+    with make_downloader(lambda r: httpx.Response(200, json=body)) as d:
+        with pytest.raises(DownloadError, match="badtimestamp"):
+            d.fetch("https://example.org/a", tmp_path / "a.json", validate=json_api_check)
+    assert not (tmp_path / "a.json").exists()
+    assert not (tmp_path / "manifest.jsonl").exists()
+
+
+def test_validate_retries_temporary_refusal(tmp_path):
+    responses = iter(
+        [
+            httpx.Response(200, json={"error": {"code": "ratelimited"}}),
+            httpx.Response(200, json={"ok": 1}),
+        ]
+    )
+    with make_downloader(lambda r: next(responses)) as d:
+        assert d.fetch("https://example.org/a", tmp_path / "a.json", validate=json_api_check)
+    assert (tmp_path / "a.json").read_bytes() == b'{"ok":1}'
+
+
+def test_validate_gives_up_on_persistent_refusal(tmp_path):
+    body = {"error": {"code": "ratelimited"}}
+    with make_downloader(lambda r: httpx.Response(200, json=body), max_retries=2) as d:
+        with pytest.raises(DownloadError, match="gave up"):
+            d.fetch("https://example.org/a", tmp_path / "a.json", validate=json_api_check)
+    assert not (tmp_path / "a.json").exists()
 
 
 def test_vote_and_measure_ids():

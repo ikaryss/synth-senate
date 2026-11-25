@@ -113,6 +113,9 @@ Replace `votes` with your part. Each upload is a commit in the Hugging Face repo
 earlier versions stay available. Upload `senators` before others need it; the other
 parts translate their IDs with it.
 
+If a part's raw files total more than 2 GB, upload only its manifests (add
+`--include "*manifest.jsonl"` to the raw upload); see decisions.md D10 for the conditions.
+
 ## Adding a part (bios, speeches)
 
 Copy the pattern of `src/synth_senate/votes/`:
@@ -131,7 +134,7 @@ tests in `tests/test_<part>.py` with a few small real source files in
 | Module | Use it for |
 |---|---|
 | `config.py` | `load_settings()`: config, `.env`, and data paths (`raw_dir`, `processed_dir`) |
-| `http.py` | `Downloader`: skip existing files, delay, retries, API key header, manifest |
+| `http.py` | `Downloader`: skip existing files, delay, retries, API key header, manifest, `validate=` check before saving |
 | `ids.py` | `vote_id`, `measure_id`, ID regexes (e.g. for `mentioned_measure_ids`) |
 | `tables.py` | `write_table` / `read_table` with a fixed pyarrow schema |
 | `checks.py` | `unique`, `not_null`, `exists_in` (foreign keys), `matches` (ID format), `not_after` (time rule) |

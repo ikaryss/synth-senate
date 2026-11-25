@@ -46,9 +46,16 @@ src/synth_senate/<part>/
 
 - Use the shared code instead of writing your own: `common.config.load_settings()`
   (config, `.env`, paths), `common.http.Downloader` (skips existing files, delay,
-  retries, manifest, API key as a header), `common.ids` (`measure_id`, regexes),
+  retries, manifest, API key as a header, and `validate=` to reject error messages
+  that arrive with HTTP 200 instead of saving them), `common.ids` (`measure_id`, regexes),
   `common.tables.write_table` (fixed pyarrow schema), `common.checks`.
-- Collectors must be re-runnable: skip files already on disk, never delete raw files.
+- Collectors must be re-runnable. There are two kinds of raw files (decisions.md D10):
+  - **content files** hold the data itself (one vote's XML, one revision's text, one
+    day's speeches): downloaded once, skipped when already on disk, never changed or
+    deleted;
+  - **list files** only say what exists (a session's vote menu, an article's
+    edit-history pages): downloaded again on every run because the list grows, so they
+    may be overwritten, and a page that no longer exists may be removed.
 - Define the table's pyarrow schema in your `build.py`, exactly the columns in
   `docs/schema.md` (minimum columns; extra columns need a schema PR).
 - `build` runs the checks and raises `common.checks.CheckFailed` on the first problem;
@@ -94,6 +101,10 @@ src/synth_senate/<part>/
 - Upload with the `hf` CLI only, and only your own part's folders:
   `hf upload synth-senate/data data/processed/<part> processed/<part> --type dataset`
   (same for `data/raw/<part>`). Don't write upload code.
+- Upload your raw files too, unless they total more than 2 GB (decisions.md D10).
+  Then upload only the manifests (add `--include "*manifest.jsonl"`), every row of
+  your tables must keep a stable ID or URL that returns exactly the same content
+  again, and `docs/data_sources.md` must say so.
 
 ## Tests and commands
 
