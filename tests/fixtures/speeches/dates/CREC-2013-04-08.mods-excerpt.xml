@@ -1,0 +1,48 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mods xmlns="http://www.loc.gov/mods/v3" xmlns:ns2="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="3.3" xsi:schemaLocation="http://www.loc.gov/mods/v3 http://www.loc.gov/standards/mods/v3/mods-3-3.xsd" ID="P0b002ee1840502ec"><originInfo>
+         <publisher>U.S. Government Printing Office</publisher>
+         <dateIssued encoding="w3cdtf">2013-04-08</dateIssued>
+         <issuance>continuing</issuance>
+         <frequency authority="marcfrequency">daily</frequency>
+    </originInfo>
+    <relatedItem type="constituent" ID="id-CREC-2013-04-08-pt1-PgS2439" ns2:href="https://www.govinfo.gov/metadata/granule/CREC-2013-04-08/CREC-2013-04-08-pt1-PgS2439/mods.xml">
+         <titleInfo>
+              <title>House of Representatives</title>
+              <partName>Senate</partName>
+        </titleInfo>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2013-04-08/html/CREC-2013-04-08-pt1-PgS2439.htm">
+              <identifier type="FDsys Unique ID">D09002ee1d8b01e13</identifier>
+        </relatedItem>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2013-04-08/pdf/CREC-2013-04-08-pt1-PgS2439.pdf">
+              <identifier type="FDsys Unique ID">D09002ee1d8b01e4a</identifier>
+        </relatedItem>
+         <identifier type="congressional record citation">159 Cong. Rec. S2439</identifier>
+         <identifier type="uri">https://www.govinfo.gov/app/details/CREC-2013-04-08/CREC-2013-04-08-pt1-PgS2439</identifier>
+         <identifier type="former granule identifier">cr08ap13-15</identifier>
+         <location>
+              <url displayLabel="Content Detail" access="object in context">https://www.govinfo.gov/app/details/CREC-2013-04-08/CREC-2013-04-08-pt1-PgS2439</url>
+              <url access="raw object" displayLabel="PDF rendition">https://www.govinfo.gov/content/pkg/CREC-2013-04-08/pdf/CREC-2013-04-08-pt1-PgS2439.pdf</url>
+              <url access="raw object" displayLabel="HTML rendition">https://www.govinfo.gov/content/pkg/CREC-2013-04-08/html/CREC-2013-04-08-pt1-PgS2439.htm</url>
+        </location>
+         <physicalDescription>
+              <extent>1 p.</extent>
+        </physicalDescription>
+         <part type="article">
+              <extent unit="pages">
+                   <start>S2439</start>
+                   <end>S2439</end>
+            </extent>
+        </part>
+         <identifier type="preferred citation">159 Cong. Rec. S2439</identifier>
+         <extension>
+              <searchTitle>House of Representatives; Congressional Record Vol. 159, No. 45</searchTitle>
+              <granuleClass>SENATE</granuleClass>
+              <accessId>CREC-2013-04-08-pt1-PgS2439</accessId>
+              <subGranuleClass>CALLTOORDER</subGranuleClass>
+              <pagePrefix>S</pagePrefix>
+              <bookNumber>1</bookNumber>
+              <chamber>HOUSE</chamber>
+              <granuleDate>2013-04-08</granuleDate>
+        </extension>
+    </relatedItem>
+    </mods>

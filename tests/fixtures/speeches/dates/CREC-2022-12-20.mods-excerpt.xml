@@ -1,0 +1,2049 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mods xmlns="http://www.loc.gov/mods/v3" xmlns:ns2="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="3.3" xsi:schemaLocation="http://www.loc.gov/mods/v3 http://www.loc.gov/standards/mods/v3/mods-3-3.xsd" ID="P0b002ee1bcd7c0fc"><originInfo>
+         <publisher>U.S. Government Publishing Office</publisher>
+         <dateIssued encoding="w3cdtf">2022-12-20</dateIssued>
+         <issuance>continuing</issuance>
+         <frequency authority="marcfrequency">daily</frequency>
+    </originInfo>
+    <relatedItem type="constituent" ID="id-CREC-2022-12-20-pt1-PgS-FrontMatter" ns2:href="https://www.govinfo.gov/metadata/granule/CREC-2022-12-20/CREC-2022-12-20-pt1-PgS-FrontMatter/mods.xml">
+         <titleInfo>
+              <title>Senate</title>
+              <partName>Senate</partName>
+        </titleInfo>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2022-12-20/html/CREC-2022-12-20-pt1-PgS-FrontMatter.htm">
+              <identifier type="FDsys Unique ID">D09002ee1d87da939</identifier>
+        </relatedItem>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2022-12-20/pdf/CREC-2022-12-20-pt1-PgS-FrontMatter.pdf">
+              <identifier type="FDsys Unique ID">D09002ee1d87dadc0</identifier>
+        </relatedItem>
+         <identifier type="congressional record citation">168 Cong. Rec. S7787</identifier>
+         <identifier type="uri">https://www.govinfo.gov/app/details/CREC-2022-12-20/CREC-2022-12-20-pt1-PgS-FrontMatter</identifier>
+         <identifier type="former granule identifier">CR20DE22-85</identifier>
+         <location>
+              <url displayLabel="Content Detail" access="object in context">https://www.govinfo.gov/app/details/CREC-2022-12-20/CREC-2022-12-20-pt1-PgS-FrontMatter</url>
+              <url access="raw object" displayLabel="PDF rendition">https://www.govinfo.gov/content/pkg/CREC-2022-12-20/pdf/CREC-2022-12-20-pt1-PgS-FrontMatter.pdf</url>
+              <url access="raw object" displayLabel="HTML rendition">https://www.govinfo.gov/content/pkg/CREC-2022-12-20/html/CREC-2022-12-20-pt1-PgS-FrontMatter.htm</url>
+        </location>
+         <physicalDescription>
+              <extent>1 p.</extent>
+        </physicalDescription>
+         <part type="article">
+              <extent unit="pages">
+                   <start>S7787</start>
+                   <end>S7787</end>
+            </extent>
+        </part>
+         <identifier type="preferred citation">168 Cong. Rec. S7787</identifier>
+         <extension>
+              <searchTitle>Senate; Congressional Record Vol. 168, No. 198</searchTitle>
+              <granuleClass>SENATE</granuleClass>
+              <accessId>CREC-2022-12-20-pt1-PgS-FrontMatter</accessId>
+              <subGranuleClass>FRONTMATTER</subGranuleClass>
+              <pagePrefix>S</pagePrefix>
+              <bookNumber>1</bookNumber>
+              <chamber>SENATE</chamber>
+              <granuleDate>2022-12-20</granuleDate>
+        </extension>
+    </relatedItem>
+    <relatedItem type="constituent" ID="id-CREC-2022-12-20-pt1-PgS7787" ns2:href="https://www.govinfo.gov/metadata/granule/CREC-2022-12-20/CREC-2022-12-20-pt1-PgS7787/mods.xml">
+         <titleInfo>
+              <title>Senate</title>
+              <partName>Senate</partName>
+        </titleInfo>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2022-12-20/html/CREC-2022-12-20-pt1-PgS7787.htm">
+              <identifier type="FDsys Unique ID">D09002ee1d87da93a</identifier>
+        </relatedItem>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2022-12-20/pdf/CREC-2022-12-20-pt1-PgS7787.pdf">
+              <identifier type="FDsys Unique ID">D09002ee1d87dadc1</identifier>
+        </relatedItem>
+         <identifier type="congressional record citation">168 Cong. Rec. S7787</identifier>
+         <identifier type="uri">https://www.govinfo.gov/app/details/CREC-2022-12-20/CREC-2022-12-20-pt1-PgS7787</identifier>
+         <identifier type="former granule identifier">CR20DE22-86</identifier>
+         <location>
+              <url displayLabel="Content Detail" access="object in context">https://www.govinfo.gov/app/details/CREC-2022-12-20/CREC-2022-12-20-pt1-PgS7787</url>
+              <url access="raw object" displayLabel="PDF rendition">https://www.govinfo.gov/content/pkg/CREC-2022-12-20/pdf/CREC-2022-12-20-pt1-PgS7787.pdf</url>
+              <url access="raw object" displayLabel="HTML rendition">https://www.govinfo.gov/content/pkg/CREC-2022-12-20/html/CREC-2022-12-20-pt1-PgS7787.htm</url>
+        </location>
+         <physicalDescription>
+              <extent>1 p.</extent>
+        </physicalDescription>
+         <part type="article">
+              <extent unit="pages">
+                   <start>S7787</start>
+                   <end>S7787</end>
+            </extent>
+        </part>
+         <identifier type="preferred citation">168 Cong. Rec. S7787</identifier>
+         <extension>
+              <searchTitle>Senate; Congressional Record Vol. 168, No. 198</searchTitle>
+              <granuleClass>SENATE</granuleClass>
+              <accessId>CREC-2022-12-20-pt1-PgS7787</accessId>
+              <subGranuleClass>CALLTOORDER</subGranuleClass>
+              <pagePrefix>S</pagePrefix>
+              <bookNumber>1</bookNumber>
+              <chamber>SENATE</chamber>
+              <granuleDate>2022-12-20</granuleDate>
+        </extension>
+    </relatedItem>
+    <relatedItem type="constituent" ID="id-CREC-2022-12-20-pt2-PgS-FrontMatter" ns2:href="https://www.govinfo.gov/metadata/granule/CREC-2022-12-20/CREC-2022-12-20-pt2-PgS-FrontMatter/mods.xml">
+         <titleInfo>
+              <title>Senate</title>
+              <partName>Senate</partName>
+        </titleInfo>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2022-12-20/html/CREC-2022-12-20-pt2-PgS-FrontMatter.htm">
+              <identifier type="FDsys Unique ID">D09002ee1d87daa28</identifier>
+        </relatedItem>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2022-12-20/pdf/CREC-2022-12-20-pt2-PgS-FrontMatter.pdf">
+              <identifier type="FDsys Unique ID">D09002ee1d87daea9</identifier>
+        </relatedItem>
+         <identifier type="congressional record citation">168 Cong. Rec. S8553</identifier>
+         <identifier type="uri">https://www.govinfo.gov/app/details/CREC-2022-12-20/CREC-2022-12-20-pt2-PgS-FrontMatter</identifier>
+         <identifier type="former granule identifier">CR20DE22-10</identifier>
+         <location>
+              <url displayLabel="Content Detail" access="object in context">https://www.govinfo.gov/app/details/CREC-2022-12-20/CREC-2022-12-20-pt2-PgS-FrontMatter</url>
+              <url access="raw object" displayLabel="PDF rendition">https://www.govinfo.gov/content/pkg/CREC-2022-12-20/pdf/CREC-2022-12-20-pt2-PgS-FrontMatter.pdf</url>
+              <url access="raw object" displayLabel="HTML rendition">https://www.govinfo.gov/content/pkg/CREC-2022-12-20/html/CREC-2022-12-20-pt2-PgS-FrontMatter.htm</url>
+        </location>
+         <physicalDescription>
+              <extent>1 p.</extent>
+        </physicalDescription>
+         <part type="article">
+              <extent unit="pages">
+                   <start>S8553</start>
+                   <end>S8553</end>
+            </extent>
+        </part>
+         <identifier type="preferred citation">168 Cong. Rec. S8553</identifier>
+         <extension>
+              <searchTitle>Senate; Congressional Record Vol. 168, No. 198</searchTitle>
+              <granuleClass>SENATE</granuleClass>
+              <accessId>CREC-2022-12-20-pt2-PgS-FrontMatter</accessId>
+              <subGranuleClass>FRONTMATTER</subGranuleClass>
+              <pagePrefix>S</pagePrefix>
+              <bookNumber>1</bookNumber>
+              <chamber>SENATE</chamber>
+              <granuleDate>2022-12-20</granuleDate>
+        </extension>
+    </relatedItem>
+    <relatedItem type="constituent" ID="id-CREC-2022-12-20-pt2-PgS8553-2" ns2:href="https://www.govinfo.gov/metadata/granule/CREC-2022-12-20/CREC-2022-12-20-pt2-PgS8553-2/mods.xml">
+         <titleInfo>
+              <title>EXPLANATORY STATEMENT SUBMITTED BY MR. LEAHY, CHAIR OF THE SENATE COMMITTEE ON APPROPRIATIONS, REGARDING H.R. 2617, CONSOLIDATED APPROPRIATIONS ACT, 2023</title>
+              <partName>Senate</partName>
+        </titleInfo>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2022-12-20/html/CREC-2022-12-20-pt2-PgS8553-2.htm">
+              <identifier type="FDsys Unique ID">D09002ee1d87daa4c</identifier>
+        </relatedItem>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2022-12-20/pdf/CREC-2022-12-20-pt2-PgS8553-2.pdf">
+              <identifier type="FDsys Unique ID">D09002ee1d87daeaa</identifier>
+        </relatedItem>
+         <identifier type="congressional record citation">168 Cong. Rec. S8553</identifier>
+         <identifier type="uri">https://www.govinfo.gov/app/details/CREC-2022-12-20/CREC-2022-12-20-pt2-PgS8553-2</identifier>
+         <identifier type="former granule identifier">CR20DE22-12</identifier>
+         <location>
+              <url displayLabel="Content Detail" access="object in context">https://www.govinfo.gov/app/details/CREC-2022-12-20/CREC-2022-12-20-pt2-PgS8553-2</url>
+              <url access="raw object" displayLabel="PDF rendition">https://www.govinfo.gov/content/pkg/CREC-2022-12-20/pdf/CREC-2022-12-20-pt2-PgS8553-2.pdf</url>
+              <url access="raw object" displayLabel="HTML rendition">https://www.govinfo.gov/content/pkg/CREC-2022-12-20/html/CREC-2022-12-20-pt2-PgS8553-2.htm</url>
+        </location>
+         <physicalDescription>
+              <extent>771 p.</extent>
+        </physicalDescription>
+         <part type="article">
+              <extent unit="pages">
+                   <start>S8553</start>
+                   <end>S9323</end>
+            </extent>
+        </part>
+         <name type="corporate">
+              <namePart>United States</namePart>
+              <namePart>Congress</namePart>
+              <namePart>Senate</namePart>
+              <namePart>Committee on Appropriations</namePart>
+              <role>
+                   <roleTerm authority="marcrelator" type="text">associated name</roleTerm>
+                   <roleTerm authority="marcrelator" type="code">asn</roleTerm>
+            </role>
+              <description>Government Organization</description>
+        </name>
+         <name type="corporate">
+              <namePart>United States</namePart>
+              <namePart>Congress</namePart>
+              <namePart>Senate</namePart>
+              <namePart>Committee on Finance</namePart>
+              <role>
+                   <roleTerm authority="marcrelator" type="text">associated name</roleTerm>
+                   <roleTerm authority="marcrelator" type="code">asn</roleTerm>
+            </role>
+              <description>Government Organization</description>
+        </name>
+         <name type="corporate">
+              <namePart>United States</namePart>
+              <namePart>Congress</namePart>
+              <namePart>House of Representatives</namePart>
+              <namePart>Committee on Education and Labor</namePart>
+              <role>
+                   <roleTerm authority="marcrelator" type="text">associated name</roleTerm>
+                   <roleTerm authority="marcrelator" type="code">asn</roleTerm>
+            </role>
+              <description>Government Organization</description>
+        </name>
+         <name type="corporate">
+              <namePart>United States</namePart>
+              <namePart>Congress</namePart>
+              <namePart>Senate</namePart>
+              <namePart>Committee on Health, Education, Labor, and Pensions</namePart>
+              <role>
+                   <roleTerm authority="marcrelator" type="text">associated name</roleTerm>
+                   <roleTerm authority="marcrelator" type="code">asn</roleTerm>
+            </role>
+              <description>Government Organization</description>
+        </name>
+         <name type="corporate">
+              <namePart>United States</namePart>
+              <namePart>Congress</namePart>
+              <namePart>Senate</namePart>
+              <namePart>Committee on Rules and Administration</namePart>
+              <role>
+                   <roleTerm authority="marcrelator" type="text">associated name</roleTerm>
+                   <roleTerm authority="marcrelator" type="code">asn</roleTerm>
+            </role>
+              <description>Government Organization</description>
+        </name>
+         <name type="corporate">
+              <namePart>United States</namePart>
+              <namePart>Congress</namePart>
+              <namePart>House of Representatives</namePart>
+              <namePart>Committee on House Administration</namePart>
+              <role>
+                   <roleTerm authority="marcrelator" type="text">associated name</roleTerm>
+                   <roleTerm authority="marcrelator" type="code">asn</roleTerm>
+            </role>
+              <description>Government Organization</description>
+        </name>
+         <name type="corporate">
+              <namePart>United States</namePart>
+              <namePart>Congress</namePart>
+              <namePart>House of Representatives</namePart>
+              <namePart>Committee on Appropriations</namePart>
+              <role>
+                   <roleTerm authority="marcrelator" type="text">associated name</roleTerm>
+                   <roleTerm authority="marcrelator" type="code">asn</roleTerm>
+            </role>
+              <description>Government Organization</description>
+        </name>
+         <name type="corporate">
+              <namePart>United States</namePart>
+              <namePart>Congress</namePart>
+              <namePart />
+              <namePart>Joint Committee on Taxation</namePart>
+              <role>
+                   <roleTerm authority="marcrelator" type="text">associated name</roleTerm>
+                   <roleTerm authority="marcrelator" type="code">asn</roleTerm>
+            </role>
+              <description>Government Organization</description>
+        </name>
+         <name type="corporate">
+              <namePart>United States</namePart>
+              <namePart>Congress</namePart>
+              <namePart>House of Representatives</namePart>
+              <namePart>Committee on Oversight and Reform</namePart>
+              <role>
+                   <roleTerm authority="marcrelator" type="text">associated name</roleTerm>
+                   <roleTerm authority="marcrelator" type="code">asn</roleTerm>
+            </role>
+              <description>Government Organization</description>
+        </name>
+         <identifier type="preferred citation">168 Cong. Rec. S8553</identifier>
+         <extension>
+              <searchTitle>EXPLANATORY STATEMENT SUBMITTED BY MR. LEAHY, CHAIR OF THE SENATE COMMITTEE ON APPROPRIATIONS, REGARDING H.R. 2617, CONSOLIDATED APPROPRIATIONS ACT, 2023; Congressional Record Vol. 168, No. 198</searchTitle>
+              <granuleClass>SENATE</granuleClass>
+              <accessId>CREC-2022-12-20-pt2-PgS8553-2</accessId>
+              <subGranuleClass>ALLOTHER</subGranuleClass>
+              <pagePrefix>S</pagePrefix>
+              <bookNumber>1</bookNumber>
+              <chamber>SENATE</chamber>
+              <granuleDate>2022-12-20</granuleDate>
+              <hasInsertedComments>true</hasInsertedComments>
+              <congReport congress="114" context="OTHER" number="79" type="S" />
+              <congReport congress="115" context="OTHER" number="152" type="S" />
+              <congReport congress="115" context="OTHER" number="282" type="S" />
+              <congReport congress="116" context="OTHER" number="80" type="H" />
+              <congReport congress="116" context="OTHER" number="123" type="S" />
+              <congReport congress="116" context="OTHER" number="125" type="S" />
+              <congReport congress="116" context="OTHER" number="126" type="S" />
+              <congReport congress="117" context="OTHER" number="35" type="S" />
+              <congReport congress="117" context="OTHER" number="83" type="H" />
+              <congReport congress="117" context="OTHER" number="87" type="H" />
+              <congReport congress="117" context="OTHER" number="389" type="H" />
+              <congReport congress="117" context="OTHER" number="391" type="H" />
+              <congReport congress="117" context="OTHER" number="396" type="H" />
+              <congReport congress="117" context="OTHER" number="400" type="H" />
+              <congReport congress="117" context="OTHER" number="401" type="H" />
+              <congReport congress="117" context="OTHER" number="403" type="H" />
+              <bill congress="117" context="OTHER" number="14" type="SCONRES" />
+              <bill congress="117" context="OTHER" number="329" type="SRES" />
+              <bill congress="117" context="OTHER" number="442" type="SRES" />
+              <bill congress="117" context="OTHER" number="443" type="SRES" />
+              <bill congress="117" context="OTHER" number="1151" type="HRES" />
+              <bill congress="117" context="TITLE" number="2617" type="HR" />
+              <bill congress="117" context="OTHER" number="7900" type="HR" />
+              <bill congress="117" context="OTHER" number="8282" type="HR" />
+              <congCommittee authorityId="ssap00" chamber="S" congress="117" type="S">
+                                        
+                   <name type="authority-standard">Committee on Appropriations</name>
+                                        
+                   <name type="authority-short">Appropriations</name>
+                                    
+            </congCommittee>
+              <congCommittee authorityId="ssfi00" chamber="S" congress="117" type="S">
+                                        
+                   <name type="authority-standard">Committee on Finance</name>
+                                        
+                   <name type="authority-short">Finance</name>
+                                    
+            </congCommittee>
+              <congCommittee authorityId="hsed00" chamber="H" congress="117" type="S">
+                                        
+                   <name type="authority-standard">Committee on Education and Labor</name>
+                                        
+                   <name type="authority-short">Education and Labor</name>
+                                    
+            </congCommittee>
+              <congCommittee authorityId="sshr00" chamber="S" congress="117" type="S">
+                                        
+                   <name type="authority-standard">Committee on Health, Education, Labor, and Pensions</name>
+                                        
+                   <name type="authority-short">Health, Education, Labor, and Pensions</name>
+                                    
+            </congCommittee>
+              <congCommittee authorityId="ssra00" chamber="S" congress="117" type="S">
+                                        
+                   <name type="authority-standard">Committee on Rules and Administration</name>
+                                        
+                   <name type="authority-short">Rules and Administration</name>
+                                    
+            </congCommittee>
+              <congCommittee authorityId="hsha00" chamber="H" congress="117" type="S">
+                                        
+                   <name type="authority-standard">Committee on House Administration</name>
+                                        
+                   <name type="authority-short">House Administration</name>
+                                    
+            </congCommittee>
+              <congCommittee authorityId="hsap00" chamber="H" congress="117" type="S">
+                                        
+                   <name type="authority-standard">Committee on Appropriations</name>
+                                        
+                   <name type="authority-short">Appropriations</name>
+                                    
+            </congCommittee>
+              <congCommittee authorityId="jstx00" chamber="J" congress="117" type="J">
+                                        
+                   <name type="authority-standard">Joint Committee on Taxation</name>
+                                        
+                   <name type="authority-short">Joint Committee on Taxation</name>
+                                    
+            </congCommittee>
+              <congCommittee authorityId="hsgo00" chamber="H" congress="117" type="S">
+                                        
+                   <name type="authority-standard">Committee on Oversight and Reform</name>
+                                        
+                   <name type="authority-short">Oversight and Reform</name>
+                                    
+            </congCommittee>
+              <law congress="89" isPrivate="false" number="272" />
+              <law congress="91" isPrivate="false" number="646" />
+              <law congress="93" isPrivate="false" number="280" />
+              <law congress="98" isPrivate="false" number="138" />
+              <law congress="99" isPrivate="false" number="177" />
+              <law congress="99" isPrivate="false" number="239" />
+              <law congress="99" isPrivate="false" number="415" />
+              <law congress="100" isPrivate="false" number="204" />
+              <law congress="101" isPrivate="false" number="630" />
+              <law congress="101" isPrivate="false" number="644" />
+              <law congress="102" isPrivate="false" number="90" />
+              <law congress="103" isPrivate="false" number="50" />
+              <law congress="104" isPrivate="false" number="197" />
+              <law congress="105" isPrivate="false" number="276" />
+              <law congress="106" isPrivate="false" number="279" />
+              <law congress="106" isPrivate="false" number="502" />
+              <law congress="106" isPrivate="false" number="506" />
+              <law congress="108" isPrivate="false" number="188" />
+              <law congress="108" isPrivate="false" number="421" />
+              <law congress="109" isPrivate="false" number="13" />
+              <law congress="109" isPrivate="false" number="95" />
+              <law congress="109" isPrivate="false" number="432" />
+              <law congress="110" isPrivate="false" number="457" />
+              <law congress="111" isPrivate="false" number="82" />
+              <law congress="111" isPrivate="false" number="163" />
+              <law congress="112" isPrivate="false" number="239" />
+              <law congress="114" isPrivate="false" number="22" />
+              <law congress="114" isPrivate="false" number="98" />
+              <law congress="114" isPrivate="false" number="113" />
+              <law congress="114" isPrivate="false" number="182" />
+              <law congress="114" isPrivate="false" number="196" />
+              <law congress="114" isPrivate="false" number="198" />
+              <law congress="114" isPrivate="false" number="217" />
+              <law congress="114" isPrivate="false" number="221" />
+              <law congress="114" isPrivate="false" number="255" />
+              <law congress="114" isPrivate="false" number="281" />
+              <law congress="114" isPrivate="false" number="322" />
+              <law congress="115" isPrivate="false" number="31" />
+              <law congress="115" isPrivate="false" number="56" />
+              <law congress="115" isPrivate="false" number="141" />
+              <law congress="115" isPrivate="false" number="167" />
+              <law congress="115" isPrivate="false" number="180" />
+              <law congress="115" isPrivate="false" number="182" />
+              <law congress="115" isPrivate="false" number="245" />
+              <law congress="115" isPrivate="false" number="254" />
+              <law congress="115" isPrivate="false" number="270" />
+              <law congress="115" isPrivate="false" number="271" />
+              <law congress="115" isPrivate="false" number="282" />
+              <law congress="115" isPrivate="false" number="334" />
+              <law congress="115" isPrivate="false" number="342" />
+              <law congress="115" isPrivate="false" number="350" />
+              <law congress="115" isPrivate="false" number="406" />
+              <law congress="115" isPrivate="false" number="413" />
+              <law congress="115" isPrivate="false" number="414" />
+              <law congress="116" isPrivate="false" number="6" />
+              <law congress="116" isPrivate="false" number="9" />
+              <law congress="116" isPrivate="false" number="22" />
+              <law congress="116" isPrivate="false" number="93" />
+              <law congress="116" isPrivate="false" number="94" />
+              <law congress="116" isPrivate="false" number="99" />
+              <law congress="116" isPrivate="false" number="125" />
+              <law congress="116" isPrivate="false" number="136" />
+              <law congress="116" isPrivate="false" number="152" />
+              <law congress="116" isPrivate="false" number="220" />
+              <law congress="116" isPrivate="false" number="260" />
+              <law congress="116" isPrivate="false" number="283" />
+              <law congress="116" isPrivate="false" number="315" />
+              <law congress="117" isPrivate="false" number="2" />
+              <law congress="117" isPrivate="false" number="46" />
+              <law congress="117" isPrivate="false" number="58" />
+              <law congress="117" isPrivate="false" number="79" />
+              <law congress="117" isPrivate="false" number="81" />
+              <law congress="117" isPrivate="false" number="103" />
+              <law congress="117" isPrivate="false" number="159" />
+              <law congress="117" isPrivate="false" number="167" />
+              <law congress="117" isPrivate="false" number="168" />
+              <law congress="117" isPrivate="false" number="180" />
+              <law congress="117" isPrivate="false" number="181" />
+              <USCode title="1">
+                                        
+                   <section number="112b" />
+                                    
+            </USCode>
+              <USCode title="5">
+                                        
+                   <section number="552" />
+                                        
+                   <section detail="(b)" number="552" />
+                                    
+            </USCode>
+              <USCode title="6">
+                                        
+                   <section number="223" />
+                                        
+                   <section number="453b" />
+                                        
+                   <section number="665K" />
+                                    
+            </USCode>
+              <USCode title="8">
+                                        
+                   <section number="1189" />
+                                        
+                   <section number="1376" />
+                                        
+                   <section detail="(b)" number="1386" />
+                                    
+            </USCode>
+              <USCode title="10">
+                                        
+                   <chapter number="137" />
+                                    
+            </USCode>
+              <USCode title="16">
+                                        
+                   <section number="3701" />
+                                        
+                   <section number="3709" />
+                                    
+            </USCode>
+              <USCode title="19">
+                                        
+                   <section number="1307" />
+                                    
+            </USCode>
+              <USCode title="20">
+                                        
+                   <section detail="(a)" number="1067q" />
+                                    
+            </USCode>
+              <USCode title="22">
+                                        
+                   <section number="10101" />
+                                    
+            </USCode>
+              <USCode title="25">
+                                        
+                   <section number="1932" />
+                                    
+            </USCode>
+              <USCode title="31">
+                                        
+                   <section number="1343" />
+                                        
+                   <section number="1535" />
+                                    
+            </USCode>
+              <USCode title="33">
+                                        
+                   <section detail="(s)" number="1342" />
+                                    
+            </USCode>
+              <USCode title="38">
+                                        
+                   <section detail="(d)" number="1703" />
+                                    
+            </USCode>
+              <USCode title="40">
+                                        
+                   <chapter number="33" />
+                                    
+            </USCode>
+              <USCode title="42">
+                                        
+                   <section number="11706" />
+                                        
+                   <section number="283k" />
+                                        
+                   <section detail="(e)(8)" number="300j-1" />
+                                        
+                   <section number="5204b" />
+                                        
+                   <section detail="(d)" number="6945" />
+                                        
+                   <section detail="(d)(2)(B)" number="6945" />
+                                    
+            </USCode>
+              <USCode title="43">
+                                        
+                   <section detail="(p)(1)(E)" number="1337" />
+                                    
+            </USCode>
+              <USCode title="48">
+                                        
+                   <section number="1911" />
+                                        
+                   <section number="1921g" />
+                                    
+            </USCode>
+              <statuteAtLarge volume="99">
+                                        
+                   <pages pages="1799" />
+                                    
+            </statuteAtLarge>
+              <statuteAtLarge volume="110">
+                                        
+                   <pages pages="3771" />
+                                    
+            </statuteAtLarge>
+              <statuteAtLarge volume="117">
+                                        
+                   <pages pages="2755" />
+                                    
+            </statuteAtLarge>
+        </extension>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Senate Concurrent Resolution 14 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="Congressional Bill citation">S. Con. Res. 14</identifier>
+              <extension>
+                   <congress>117</congress>
+                   <context>OTHER</context>
+            </extension>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Senate Resolution 329 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="Congressional Bill citation">S. Res. 329</identifier>
+              <extension>
+                   <congress>117</congress>
+                   <context>OTHER</context>
+            </extension>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Senate Resolution 442 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="Congressional Bill citation">S. Res. 442</identifier>
+              <extension>
+                   <congress>117</congress>
+                   <context>OTHER</context>
+            </extension>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Senate Resolution 443 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="Congressional Bill citation">S. Res. 443</identifier>
+              <extension>
+                   <congress>117</congress>
+                   <context>OTHER</context>
+            </extension>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States House Resolution 1151 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="Congressional Bill citation">H. Res. 1151</identifier>
+              <extension>
+                   <congress>117</congress>
+                   <context>OTHER</context>
+            </extension>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States House Bill 2617 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="Congressional Bill citation">H.R. 2617</identifier>
+              <extension>
+                   <congress>117</congress>
+                   <context>TITLE</context>
+            </extension>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States House Bill 7900 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="Congressional Bill citation">H.R. 7900</identifier>
+              <extension>
+                   <congress>117</congress>
+                   <context>OTHER</context>
+            </extension>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States House Bill 8282 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="Congressional Bill citation">H.R. 8282</identifier>
+              <extension>
+                   <congress>117</congress>
+                   <context>OTHER</context>
+            </extension>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 1 Section 112b</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">1 U.S.C. 112b</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 5 Section 552</partNumber>
+                   <partNumber>Title 5 Section 552(b)</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">5 U.S.C. 552</identifier>
+              <identifier type="USC citation">5 U.S.C. 552(b)</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 6 Section 223</partNumber>
+                   <partNumber>Title 6 Section 453b</partNumber>
+                   <partNumber>Title 6 Section 665K</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">6 U.S.C. 223</identifier>
+              <identifier type="USC citation">6 U.S.C. 453b</identifier>
+              <identifier type="USC citation">6 U.S.C. 665K</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 8 Section 1189</partNumber>
+                   <partNumber>Title 8 Section 1376</partNumber>
+                   <partNumber>Title 8 Section 1386(b)</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">8 U.S.C. 1189</identifier>
+              <identifier type="USC citation">8 U.S.C. 1376</identifier>
+              <identifier type="USC citation">8 U.S.C. 1386(b)</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 10 Chapter 137</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">10 U.S.C. Chapter 137</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 16 Section 3701</partNumber>
+                   <partNumber>Title 16 Section 3709</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">16 U.S.C. 3701</identifier>
+              <identifier type="USC citation">16 U.S.C. 3709</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 19 Section 1307</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">19 U.S.C. 1307</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 20 Section 1067q(a)</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">20 U.S.C. 1067q(a)</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 22 Section 10101</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">22 U.S.C. 10101</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 25 Section 1932</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">25 U.S.C. 1932</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 31 Section 1343</partNumber>
+                   <partNumber>Title 31 Section 1535</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">31 U.S.C. 1343</identifier>
+              <identifier type="USC citation">31 U.S.C. 1535</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 33 Section 1342(s)</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">33 U.S.C. 1342(s)</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 38 Section 1703(d)</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">38 U.S.C. 1703(d)</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 40 Chapter 33</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">40 U.S.C. Chapter 33</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 42 Section 11706</partNumber>
+                   <partNumber>Title 42 Section 283k</partNumber>
+                   <partNumber>Title 42 Section 300j-1(e)(8)</partNumber>
+                   <partNumber>Title 42 Section 5204b</partNumber>
+                   <partNumber>Title 42 Section 6945(d)</partNumber>
+                   <partNumber>Title 42 Section 6945(d)(2)(B)</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">42 U.S.C. 11706</identifier>
+              <identifier type="USC citation">42 U.S.C. 283k</identifier>
+              <identifier type="USC citation">42 U.S.C. 300j-1(e)(8)</identifier>
+              <identifier type="USC citation">42 U.S.C. 5204b</identifier>
+              <identifier type="USC citation">42 U.S.C. 6945(d)</identifier>
+              <identifier type="USC citation">42 U.S.C. 6945(d)(2)(B)</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 43 Section 1337(p)(1)(E)</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">43 U.S.C. 1337(p)(1)(E)</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 48 Section 1911</partNumber>
+                   <partNumber>Title 48 Section 1921g</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">48 U.S.C. 1911</identifier>
+              <identifier type="USC citation">48 U.S.C. 1921g</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Statutes at Large</title>
+                   <partNumber>Volume 99 Page 1799</partNumber>
+            </titleInfo>
+              <identifier type="Statute citation">99 Stat. 1799</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Statutes at Large</title>
+                   <partNumber>Volume 110 Page 3771</partNumber>
+            </titleInfo>
+              <identifier type="Statute citation">110 Stat. 3771</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Statutes at Large</title>
+                   <partNumber>Volume 117 Page 2755</partNumber>
+            </titleInfo>
+              <identifier type="Statute citation">117 Stat. 2755</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 272 (89th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 89-272</identifier>
+              <identifier type="public law citation">Public Law No 89-272</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 646 (91st Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 91-646</identifier>
+              <identifier type="public law citation">Public Law No 91-646</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 280 (93rd Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 93-280</identifier>
+              <identifier type="public law citation">Public Law No 93-280</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 138 (98th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 98-138</identifier>
+              <identifier type="public law citation">Public Law No 98-138</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 177 (99th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 99-177</identifier>
+              <identifier type="public law citation">Public Law No 99-177</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 239 (99th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 99-239</identifier>
+              <identifier type="public law citation">Public Law No 99-239</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 415 (99th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 99-415</identifier>
+              <identifier type="public law citation">Public Law No 99-415</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 204 (100th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 100-204</identifier>
+              <identifier type="public law citation">Public Law No 100-204</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 630 (101st Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 101-630</identifier>
+              <identifier type="public law citation">Public Law No 101-630</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 644 (101st Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 101-644</identifier>
+              <identifier type="public law citation">Public Law No 101-644</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 90 (102nd Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 102-90</identifier>
+              <identifier type="public law citation">Public Law No 102-90</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 50 (103rd Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 103-50</identifier>
+              <identifier type="public law citation">Public Law No 103-50</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 197 (104th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 104-197</identifier>
+              <identifier type="public law citation">Public Law No 104-197</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 276 (105th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 105-276</identifier>
+              <identifier type="public law citation">Public Law No 105-276</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 279 (106th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 106-279</identifier>
+              <identifier type="public law citation">Public Law No 106-279</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 502 (106th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 106-502</identifier>
+              <identifier type="public law citation">Public Law No 106-502</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 506 (106th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 106-506</identifier>
+              <identifier type="public law citation">Public Law No 106-506</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 188 (108th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 108-188</identifier>
+              <identifier type="public law citation">Public Law No 108-188</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 421 (108th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 108-421</identifier>
+              <identifier type="public law citation">Public Law No 108-421</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 13 (109th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 109-13</identifier>
+              <identifier type="public law citation">Public Law No 109-13</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 95 (109th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 109-95</identifier>
+              <identifier type="public law citation">Public Law No 109-95</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 432 (109th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 109-432</identifier>
+              <identifier type="public law citation">Public Law No 109-432</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 457 (110th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 110-457</identifier>
+              <identifier type="public law citation">Public Law No 110-457</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 82 (111th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 111-82</identifier>
+              <identifier type="public law citation">Public Law No 111-82</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 163 (111th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 111-163</identifier>
+              <identifier type="public law citation">Public Law No 111-163</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 239 (112th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 112-239</identifier>
+              <identifier type="public law citation">Public Law No 112-239</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 22 (114th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 114-22</identifier>
+              <identifier type="public law citation">Public Law No 114-22</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 98 (114th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 114-98</identifier>
+              <identifier type="public law citation">Public Law No 114-98</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 113 (114th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 114-113</identifier>
+              <identifier type="public law citation">Public Law No 114-113</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 182 (114th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 114-182</identifier>
+              <identifier type="public law citation">Public Law No 114-182</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 196 (114th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 114-196</identifier>
+              <identifier type="public law citation">Public Law No 114-196</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 198 (114th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 114-198</identifier>
+              <identifier type="public law citation">Public Law No 114-198</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 217 (114th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 114-217</identifier>
+              <identifier type="public law citation">Public Law No 114-217</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 221 (114th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 114-221</identifier>
+              <identifier type="public law citation">Public Law No 114-221</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 255 (114th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 114-255</identifier>
+              <identifier type="public law citation">Public Law No 114-255</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 281 (114th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 114-281</identifier>
+              <identifier type="public law citation">Public Law No 114-281</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 322 (114th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 114-322</identifier>
+              <identifier type="public law citation">Public Law No 114-322</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 31 (115th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 115-31</identifier>
+              <identifier type="public law citation">Public Law No 115-31</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 56 (115th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 115-56</identifier>
+              <identifier type="public law citation">Public Law No 115-56</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 141 (115th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 115-141</identifier>
+              <identifier type="public law citation">Public Law No 115-141</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 167 (115th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 115-167</identifier>
+              <identifier type="public law citation">Public Law No 115-167</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 180 (115th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 115-180</identifier>
+              <identifier type="public law citation">Public Law No 115-180</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 182 (115th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 115-182</identifier>
+              <identifier type="public law citation">Public Law No 115-182</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 245 (115th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 115-245</identifier>
+              <identifier type="public law citation">Public Law No 115-245</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 254 (115th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 115-254</identifier>
+              <identifier type="public law citation">Public Law No 115-254</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 270 (115th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 115-270</identifier>
+              <identifier type="public law citation">Public Law No 115-270</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 271 (115th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 115-271</identifier>
+              <identifier type="public law citation">Public Law No 115-271</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 282 (115th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 115-282</identifier>
+              <identifier type="public law citation">Public Law No 115-282</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 334 (115th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 115-334</identifier>
+              <identifier type="public law citation">Public Law No 115-334</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 342 (115th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 115-342</identifier>
+              <identifier type="public law citation">Public Law No 115-342</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 350 (115th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 115-350</identifier>
+              <identifier type="public law citation">Public Law No 115-350</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 406 (115th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 115-406</identifier>
+              <identifier type="public law citation">Public Law No 115-406</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 413 (115th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 115-413</identifier>
+              <identifier type="public law citation">Public Law No 115-413</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 414 (115th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 115-414</identifier>
+              <identifier type="public law citation">Public Law No 115-414</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 6 (116th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 116-6</identifier>
+              <identifier type="public law citation">Public Law No 116-6</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 9 (116th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 116-9</identifier>
+              <identifier type="public law citation">Public Law No 116-9</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 22 (116th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 116-22</identifier>
+              <identifier type="public law citation">Public Law No 116-22</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 93 (116th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 116-93</identifier>
+              <identifier type="public law citation">Public Law No 116-93</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 94 (116th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 116-94</identifier>
+              <identifier type="public law citation">Public Law No 116-94</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 99 (116th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 116-99</identifier>
+              <identifier type="public law citation">Public Law No 116-99</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 125 (116th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 116-125</identifier>
+              <identifier type="public law citation">Public Law No 116-125</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 136 (116th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 116-136</identifier>
+              <identifier type="public law citation">Public Law No 116-136</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 152 (116th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 116-152</identifier>
+              <identifier type="public law citation">Public Law No 116-152</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 220 (116th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 116-220</identifier>
+              <identifier type="public law citation">Public Law No 116-220</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 260 (116th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 116-260</identifier>
+              <identifier type="public law citation">Public Law No 116-260</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 283 (116th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 116-283</identifier>
+              <identifier type="public law citation">Public Law No 116-283</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 315 (116th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 116-315</identifier>
+              <identifier type="public law citation">Public Law No 116-315</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 2 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 117-2</identifier>
+              <identifier type="public law citation">Public Law No 117-2</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 46 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 117-46</identifier>
+              <identifier type="public law citation">Public Law No 117-46</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 58 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 117-58</identifier>
+              <identifier type="public law citation">Public Law No 117-58</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 79 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 117-79</identifier>
+              <identifier type="public law citation">Public Law No 117-79</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 81 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 117-81</identifier>
+              <identifier type="public law citation">Public Law No 117-81</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 103 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 117-103</identifier>
+              <identifier type="public law citation">Public Law No 117-103</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 159 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 117-159</identifier>
+              <identifier type="public law citation">Public Law No 117-159</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 167 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 117-167</identifier>
+              <identifier type="public law citation">Public Law No 117-167</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 168 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 117-168</identifier>
+              <identifier type="public law citation">Public Law No 117-168</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 180 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 117-180</identifier>
+              <identifier type="public law citation">Public Law No 117-180</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 181 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 117-181</identifier>
+              <identifier type="public law citation">Public Law No 117-181</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Senate Report 79 (114th Congress)</title>
+            </titleInfo>
+              <identifier type="congressional report citation">S. Rept. 114-79</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Senate Report 152 (115th Congress)</title>
+            </titleInfo>
+              <identifier type="congressional report citation">S. Rept. 115-152</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Senate Report 282 (115th Congress)</title>
+            </titleInfo>
+              <identifier type="congressional report citation">S. Rept. 115-282</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States House Report 80 (116th Congress)</title>
+            </titleInfo>
+              <identifier type="congressional report citation">H. Rept. 116-80</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Senate Report 123 (116th Congress)</title>
+            </titleInfo>
+              <identifier type="congressional report citation">S. Rept. 116-123</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Senate Report 125 (116th Congress)</title>
+            </titleInfo>
+              <identifier type="congressional report citation">S. Rept. 116-125</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Senate Report 126 (116th Congress)</title>
+            </titleInfo>
+              <identifier type="congressional report citation">S. Rept. 116-126</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Senate Report 35 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="congressional report citation">S. Rept. 117-35</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States House Report 83 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="congressional report citation">H. Rept. 117-83</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States House Report 87 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="congressional report citation">H. Rept. 117-87</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States House Report 389 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="congressional report citation">H. Rept. 117-389</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States House Report 391 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="congressional report citation">H. Rept. 117-391</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States House Report 396 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="congressional report citation">H. Rept. 117-396</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States House Report 400 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="congressional report citation">H. Rept. 117-400</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States House Report 401 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="congressional report citation">H. Rept. 117-401</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States House Report 403 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="congressional report citation">H. Rept. 117-403</identifier>
+        </relatedItem>
+    </relatedItem>
+    <relatedItem type="constituent" ID="id-CREC-2022-12-20-pt3-PgS-FrontMatter" ns2:href="https://www.govinfo.gov/metadata/granule/CREC-2022-12-20/CREC-2022-12-20-pt3-PgS-FrontMatter/mods.xml">
+         <titleInfo>
+              <title>Senate</title>
+              <partName>Senate</partName>
+        </titleInfo>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2022-12-20/html/CREC-2022-12-20-pt3-PgS-FrontMatter.htm">
+              <identifier type="FDsys Unique ID">D09002ee1d87daa50</identifier>
+        </relatedItem>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2022-12-20/pdf/CREC-2022-12-20-pt3-PgS-FrontMatter.pdf">
+              <identifier type="FDsys Unique ID">D09002ee1d87daf2b</identifier>
+        </relatedItem>
+         <identifier type="congressional record citation">168 Cong. Rec. S9325</identifier>
+         <identifier type="uri">https://www.govinfo.gov/app/details/CREC-2022-12-20/CREC-2022-12-20-pt3-PgS-FrontMatter</identifier>
+         <identifier type="former granule identifier">CR20DE22-10</identifier>
+         <location>
+              <url displayLabel="Content Detail" access="object in context">https://www.govinfo.gov/app/details/CREC-2022-12-20/CREC-2022-12-20-pt3-PgS-FrontMatter</url>
+              <url access="raw object" displayLabel="PDF rendition">https://www.govinfo.gov/content/pkg/CREC-2022-12-20/pdf/CREC-2022-12-20-pt3-PgS-FrontMatter.pdf</url>
+              <url access="raw object" displayLabel="HTML rendition">https://www.govinfo.gov/content/pkg/CREC-2022-12-20/html/CREC-2022-12-20-pt3-PgS-FrontMatter.htm</url>
+        </location>
+         <physicalDescription>
+              <extent>1 p.</extent>
+        </physicalDescription>
+         <part type="article">
+              <extent unit="pages">
+                   <start>S9325</start>
+                   <end>S9325</end>
+            </extent>
+        </part>
+         <identifier type="preferred citation">168 Cong. Rec. S9325</identifier>
+         <extension>
+              <searchTitle>Senate; Congressional Record Vol. 168, No. 198</searchTitle>
+              <granuleClass>SENATE</granuleClass>
+              <accessId>CREC-2022-12-20-pt3-PgS-FrontMatter</accessId>
+              <subGranuleClass>FRONTMATTER</subGranuleClass>
+              <pagePrefix>S</pagePrefix>
+              <bookNumber>1</bookNumber>
+              <chamber>SENATE</chamber>
+              <granuleDate>2022-12-20</granuleDate>
+        </extension>
+    </relatedItem>
+    <relatedItem type="constituent" ID="id-CREC-2022-12-20-pt3-PgS9325-2" ns2:href="https://www.govinfo.gov/metadata/granule/CREC-2022-12-20/CREC-2022-12-20-pt3-PgS9325-2/mods.xml">
+         <titleInfo>
+              <title>EXPLANATORY STATEMENT SUBMITTED BY MR. LEAHY, CHAIR OF THE SENATE COMMITTEE ON APPROPRIATIONS, REGARDING H.R. 2617, CONSOLIDATED APPROPRIATIONS ACT, 2023</title>
+              <partName>Senate</partName>
+        </titleInfo>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2022-12-20/html/CREC-2022-12-20-pt3-PgS9325-2.htm">
+              <identifier type="FDsys Unique ID">D09002ee1d87daa51</identifier>
+        </relatedItem>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2022-12-20/pdf/CREC-2022-12-20-pt3-PgS9325-2.pdf">
+              <identifier type="FDsys Unique ID">D09002ee1d87daf2c</identifier>
+        </relatedItem>
+         <identifier type="congressional record citation">168 Cong. Rec. S9325</identifier>
+         <identifier type="uri">https://www.govinfo.gov/app/details/CREC-2022-12-20/CREC-2022-12-20-pt3-PgS9325-2</identifier>
+         <identifier type="former granule identifier">CR20DE22-12</identifier>
+         <location>
+              <url displayLabel="Content Detail" access="object in context">https://www.govinfo.gov/app/details/CREC-2022-12-20/CREC-2022-12-20-pt3-PgS9325-2</url>
+              <url access="raw object" displayLabel="PDF rendition">https://www.govinfo.gov/content/pkg/CREC-2022-12-20/pdf/CREC-2022-12-20-pt3-PgS9325-2.pdf</url>
+              <url access="raw object" displayLabel="HTML rendition">https://www.govinfo.gov/content/pkg/CREC-2022-12-20/html/CREC-2022-12-20-pt3-PgS9325-2.htm</url>
+        </location>
+         <physicalDescription>
+              <extent>267 p.</extent>
+        </physicalDescription>
+         <part type="article">
+              <extent unit="pages">
+                   <start>S9325</start>
+                   <end>S9591</end>
+            </extent>
+        </part>
+         <name type="personal">
+              <namePart>Patrick J. Leahy</namePart>
+              <affiliation>United States Senate</affiliation>
+              <role>
+                   <roleTerm type="text">speaking</roleTerm>
+            </role>
+              <description>United States Congress Member</description>
+        </name>
+         <name type="personal">
+              <namePart>Charles E. Schumer</namePart>
+              <affiliation>United States Senate</affiliation>
+              <role>
+                   <roleTerm type="text">speaking</roleTerm>
+            </role>
+              <description>United States Congress Member</description>
+        </name>
+         <name type="corporate">
+              <namePart>United States</namePart>
+              <namePart>Congress</namePart>
+              <namePart>House of Representatives</namePart>
+              <namePart>Committee on Transportation and Infrastructure</namePart>
+              <role>
+                   <roleTerm authority="marcrelator" type="text">associated name</roleTerm>
+                   <roleTerm authority="marcrelator" type="code">asn</roleTerm>
+            </role>
+              <description>Government Organization</description>
+        </name>
+         <name type="corporate">
+              <namePart>United States</namePart>
+              <namePart>Congress</namePart>
+              <namePart>Senate</namePart>
+              <namePart>Committee on Commerce, Science, and Transportation</namePart>
+              <role>
+                   <roleTerm authority="marcrelator" type="text">associated name</roleTerm>
+                   <roleTerm authority="marcrelator" type="code">asn</roleTerm>
+            </role>
+              <description>Government Organization</description>
+        </name>
+         <identifier type="preferred citation">168 Cong. Rec. S9325</identifier>
+         <extension>
+              <searchTitle>EXPLANATORY STATEMENT SUBMITTED BY MR. LEAHY, CHAIR OF THE SENATE COMMITTEE ON APPROPRIATIONS, REGARDING H.R. 2617, CONSOLIDATED APPROPRIATIONS ACT, 2023; Congressional Record Vol. 168, No. 198</searchTitle>
+              <granuleClass>SENATE</granuleClass>
+              <accessId>CREC-2022-12-20-pt3-PgS9325-2</accessId>
+              <subGranuleClass>ALLOTHER</subGranuleClass>
+              <pagePrefix>S</pagePrefix>
+              <bookNumber>1</bookNumber>
+              <chamber>SENATE</chamber>
+              <granuleDate>2022-12-20</granuleDate>
+              <congReport congress="116" context="OTHER" number="109" type="S" />
+              <congReport congress="116" context="OTHER" number="452" type="H" />
+              <congReport congress="117" context="OTHER" number="402" type="H" />
+              <bill congress="117" context="TITLE" number="2617" type="HR" />
+              <congCommittee authorityId="hspw00" chamber="H" congress="117" type="S">
+                                        
+                   <name type="authority-standard">Committee on Transportation and Infrastructure</name>
+                                        
+                   <name type="authority-short">Transportation and Infrastructure</name>
+                                    
+            </congCommittee>
+              <congCommittee authorityId="sscm00" chamber="S" congress="117" type="S">
+                                        
+                   <name type="authority-standard">Committee on Commerce, Science, and Transportation</name>
+                                        
+                   <name type="authority-short">Commerce, Science, and Transportation</name>
+                                    
+            </congCommittee>
+              <congMember bioGuideId="L000174" chamber="S" congress="117" party="D" role="SPEAKING" state="VT">
+                                        
+                   <name type="parsed">Mr. LEAHY</name>
+                                        
+                   <name type="authority-fnf">Patrick J. Leahy</name>
+                                        
+                   <name type="authority-lnf">Leahy, Patrick J.</name>
+                                        
+                   <name type="authority-other">Patrick Leahy</name>
+                                    
+            </congMember>
+              <congMember bioGuideId="S000148" chamber="S" congress="117" party="D" role="SPEAKING" state="NY">
+                                        
+                   <name type="parsed">Mr. SCHUMER</name>
+                                        
+                   <name type="authority-fnf">Charles E. Schumer</name>
+                                        
+                   <name type="authority-lnf">Schumer, Charles E.</name>
+                                        
+                   <name type="authority-other">Charles Schumer</name>
+                                    
+            </congMember>
+              <law congress="93" isPrivate="false" number="618" />
+              <law congress="110" isPrivate="false" number="432" />
+              <law congress="113" isPrivate="false" number="101" />
+              <law congress="114" isPrivate="false" number="113" />
+              <law congress="115" isPrivate="false" number="141" />
+              <law congress="115" isPrivate="false" number="232" />
+              <law congress="115" isPrivate="false" number="254" />
+              <law congress="116" isPrivate="false" number="6" />
+              <law congress="116" isPrivate="false" number="94" />
+              <law congress="116" isPrivate="false" number="260" />
+              <law congress="117" isPrivate="false" number="2" />
+              <law congress="117" isPrivate="false" number="58" />
+              <law congress="117" isPrivate="false" number="103" />
+              <law congress="117" isPrivate="false" number="146" />
+              <law congress="117" isPrivate="false" number="180" />
+              <USCode title="5">
+                                        
+                   <section number="3109" />
+                                    
+            </USCode>
+              <USCode title="23">
+                                        
+                   <section number="117" />
+                                        
+                   <section detail="(a)(4)(B)(xvii)" number="148" />
+                                        
+                   <section detail="(f)" number="151" />
+                                        
+                   <section number="176" />
+                                        
+                   <section number="405" />
+                                    
+            </USCode>
+              <USCode title="26">
+                                        
+                   <section detail="(e)(4)" number="9503" />
+                                    
+            </USCode>
+              <USCode title="34">
+                                        
+                   <section number="12493" />
+                                    
+            </USCode>
+              <USCode title="42">
+                                        
+                   <section number="5155" />
+                                    
+            </USCode>
+              <USCode title="46">
+                                        
+                   <section number="3503" />
+                                        
+                   <section number="40101" />
+                                        
+                   <section number="44106" />
+                                        
+                   <section number="54301" />
+                                    
+            </USCode>
+              <USCode title="49">
+                                        
+                   <section detail="(e)" number="1135" />
+                                        
+                   <section detail="(d)" number="20108" />
+                                        
+                   <section number="22907" />
+                                        
+                   <section detail="(c)(11)" number="22907" />
+                                        
+                   <section detail="(c)(13)" number="22907" />
+                                        
+                   <section detail="(c)(2)" number="22907" />
+                                        
+                   <section number="22908" />
+                                        
+                   <section number="24911" />
+                                        
+                   <section detail="(k)" number="24911" />
+                                        
+                   <section number="25101" />
+                                        
+                   <section detail="(g)" number="25101" />
+                                        
+                   <section detail="(e)" number="44502" />
+                                        
+                   <section number="44721" />
+                                        
+                   <section number="45303" />
+                                        
+                   <section detail="(i)" number="5107" />
+                                        
+                   <section detail="(g)" number="5108" />
+                                        
+                   <section detail="(h)" number="5307" />
+                                        
+                   <section number="5309" />
+                                        
+                   <section detail="(b)(1)" number="5309" />
+                                        
+                   <section number="5312" />
+                                        
+                   <section detail="(h)" number="5312" />
+                                        
+                   <section number="5314" />
+                                        
+                   <section number="5318" />
+                                        
+                   <section detail="(c)" number="5338" />
+                                        
+                   <section detail="(b)" number="5339" />
+                                        
+                   <section detail="(c)" number="5339" />
+                                        
+                   <section detail="(b)" number="60125" />
+                                        
+                   <section number="60130" />
+                                        
+                   <section number="60302" />
+                                        
+                   <section number="60303" />
+                                        
+                   <section number="6702" />
+                                        
+                   <section detail="(d)(3)" number="6702" />
+                                        
+                   <chapter number="224" />
+                                    
+            </USCode>
+              <USCode title="54">
+                                        
+                   <section number="306108" />
+                                        
+                   <section number="308704" />
+                                        
+                   <section detail="(b)(1)(A)" number="308704" />
+                                    
+            </USCode>
+              <statuteAtLarge volume="132">
+                                        
+                   <pages pages="3442" />
+                                    
+            </statuteAtLarge>
+              <cfr title="49">
+                                        
+                   <part number="213" />
+                                    
+            </cfr>
+              <cfr title="49">
+                                        
+                   <part detail=".308" number="385" />
+                                    
+            </cfr>
+        </extension>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States House Bill 2617 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="Congressional Bill citation">H.R. 2617</identifier>
+              <extension>
+                   <congress>117</congress>
+                   <context>TITLE</context>
+            </extension>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 5 Section 3109</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">5 U.S.C. 3109</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 23 Section 117</partNumber>
+                   <partNumber>Title 23 Section 148(a)(4)(B)(xvii)</partNumber>
+                   <partNumber>Title 23 Section 151(f)</partNumber>
+                   <partNumber>Title 23 Section 176</partNumber>
+                   <partNumber>Title 23 Section 405</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">23 U.S.C. 117</identifier>
+              <identifier type="USC citation">23 U.S.C. 148(a)(4)(B)(xvii)</identifier>
+              <identifier type="USC citation">23 U.S.C. 151(f)</identifier>
+              <identifier type="USC citation">23 U.S.C. 176</identifier>
+              <identifier type="USC citation">23 U.S.C. 405</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 26 Section 9503(e)(4)</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">26 U.S.C. 9503(e)(4)</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 34 Section 12493</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">34 U.S.C. 12493</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 42 Section 5155</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">42 U.S.C. 5155</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 46 Section 3503</partNumber>
+                   <partNumber>Title 46 Section 40101</partNumber>
+                   <partNumber>Title 46 Section 44106</partNumber>
+                   <partNumber>Title 46 Section 54301</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">46 U.S.C. 3503</identifier>
+              <identifier type="USC citation">46 U.S.C. 40101</identifier>
+              <identifier type="USC citation">46 U.S.C. 44106</identifier>
+              <identifier type="USC citation">46 U.S.C. 54301</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 49 Section 1135(e)</partNumber>
+                   <partNumber>Title 49 Section 20108(d)</partNumber>
+                   <partNumber>Title 49 Section 22907</partNumber>
+                   <partNumber>Title 49 Section 22907(c)(11)</partNumber>
+                   <partNumber>Title 49 Section 22907(c)(13)</partNumber>
+                   <partNumber>Title 49 Section 22907(c)(2)</partNumber>
+                   <partNumber>Title 49 Section 22908</partNumber>
+                   <partNumber>Title 49 Section 24911</partNumber>
+                   <partNumber>Title 49 Section 24911(k)</partNumber>
+                   <partNumber>Title 49 Section 25101</partNumber>
+                   <partNumber>Title 49 Section 25101(g)</partNumber>
+                   <partNumber>Title 49 Section 44502(e)</partNumber>
+                   <partNumber>Title 49 Section 44721</partNumber>
+                   <partNumber>Title 49 Section 45303</partNumber>
+                   <partNumber>Title 49 Section 5107(i)</partNumber>
+                   <partNumber>Title 49 Section 5108(g)</partNumber>
+                   <partNumber>Title 49 Section 5307(h)</partNumber>
+                   <partNumber>Title 49 Section 5309</partNumber>
+                   <partNumber>Title 49 Section 5309(b)(1)</partNumber>
+                   <partNumber>Title 49 Section 5312</partNumber>
+                   <partNumber>Title 49 Section 5312(h)</partNumber>
+                   <partNumber>Title 49 Section 5314</partNumber>
+                   <partNumber>Title 49 Section 5318</partNumber>
+                   <partNumber>Title 49 Section 5338(c)</partNumber>
+                   <partNumber>Title 49 Section 5339(b)</partNumber>
+                   <partNumber>Title 49 Section 5339(c)</partNumber>
+                   <partNumber>Title 49 Section 60125(b)</partNumber>
+                   <partNumber>Title 49 Section 60130</partNumber>
+                   <partNumber>Title 49 Section 60302</partNumber>
+                   <partNumber>Title 49 Section 60303</partNumber>
+                   <partNumber>Title 49 Section 6702</partNumber>
+                   <partNumber>Title 49 Section 6702(d)(3)</partNumber>
+                   <partNumber>Title 49 Chapter 224</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">49 U.S.C. 1135(e)</identifier>
+              <identifier type="USC citation">49 U.S.C. 20108(d)</identifier>
+              <identifier type="USC citation">49 U.S.C. 22907</identifier>
+              <identifier type="USC citation">49 U.S.C. 22907(c)(11)</identifier>
+              <identifier type="USC citation">49 U.S.C. 22907(c)(13)</identifier>
+              <identifier type="USC citation">49 U.S.C. 22907(c)(2)</identifier>
+              <identifier type="USC citation">49 U.S.C. 22908</identifier>
+              <identifier type="USC citation">49 U.S.C. 24911</identifier>
+              <identifier type="USC citation">49 U.S.C. 24911(k)</identifier>
+              <identifier type="USC citation">49 U.S.C. 25101</identifier>
+              <identifier type="USC citation">49 U.S.C. 25101(g)</identifier>
+              <identifier type="USC citation">49 U.S.C. 44502(e)</identifier>
+              <identifier type="USC citation">49 U.S.C. 44721</identifier>
+              <identifier type="USC citation">49 U.S.C. 45303</identifier>
+              <identifier type="USC citation">49 U.S.C. 5107(i)</identifier>
+              <identifier type="USC citation">49 U.S.C. 5108(g)</identifier>
+              <identifier type="USC citation">49 U.S.C. 5307(h)</identifier>
+              <identifier type="USC citation">49 U.S.C. 5309</identifier>
+              <identifier type="USC citation">49 U.S.C. 5309(b)(1)</identifier>
+              <identifier type="USC citation">49 U.S.C. 5312</identifier>
+              <identifier type="USC citation">49 U.S.C. 5312(h)</identifier>
+              <identifier type="USC citation">49 U.S.C. 5314</identifier>
+              <identifier type="USC citation">49 U.S.C. 5318</identifier>
+              <identifier type="USC citation">49 U.S.C. 5338(c)</identifier>
+              <identifier type="USC citation">49 U.S.C. 5339(b)</identifier>
+              <identifier type="USC citation">49 U.S.C. 5339(c)</identifier>
+              <identifier type="USC citation">49 U.S.C. 60125(b)</identifier>
+              <identifier type="USC citation">49 U.S.C. 60130</identifier>
+              <identifier type="USC citation">49 U.S.C. 60302</identifier>
+              <identifier type="USC citation">49 U.S.C. 60303</identifier>
+              <identifier type="USC citation">49 U.S.C. 6702</identifier>
+              <identifier type="USC citation">49 U.S.C. 6702(d)(3)</identifier>
+              <identifier type="USC citation">49 U.S.C. Chapter 224</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Code</title>
+                   <partNumber>Title 54 Section 306108</partNumber>
+                   <partNumber>Title 54 Section 308704</partNumber>
+                   <partNumber>Title 54 Section 308704(b)(1)(A)</partNumber>
+            </titleInfo>
+              <identifier type="USC citation">54 U.S.C. 306108</identifier>
+              <identifier type="USC citation">54 U.S.C. 308704</identifier>
+              <identifier type="USC citation">54 U.S.C. 308704(b)(1)(A)</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Statutes at Large</title>
+                   <partNumber>Volume 132 Page 3442</partNumber>
+            </titleInfo>
+              <identifier type="Statute citation">132 Stat. 3442</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 618 (93rd Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 93-618</identifier>
+              <identifier type="public law citation">Public Law No 93-618</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 432 (110th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 110-432</identifier>
+              <identifier type="public law citation">Public Law No 110-432</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 101 (113th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 113-101</identifier>
+              <identifier type="public law citation">Public Law No 113-101</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 113 (114th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 114-113</identifier>
+              <identifier type="public law citation">Public Law No 114-113</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 141 (115th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 115-141</identifier>
+              <identifier type="public law citation">Public Law No 115-141</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 232 (115th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 115-232</identifier>
+              <identifier type="public law citation">Public Law No 115-232</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 254 (115th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 115-254</identifier>
+              <identifier type="public law citation">Public Law No 115-254</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 6 (116th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 116-6</identifier>
+              <identifier type="public law citation">Public Law No 116-6</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 94 (116th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 116-94</identifier>
+              <identifier type="public law citation">Public Law No 116-94</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 260 (116th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 116-260</identifier>
+              <identifier type="public law citation">Public Law No 116-260</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 2 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 117-2</identifier>
+              <identifier type="public law citation">Public Law No 117-2</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 58 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 117-58</identifier>
+              <identifier type="public law citation">Public Law No 117-58</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 103 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 117-103</identifier>
+              <identifier type="public law citation">Public Law No 117-103</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 146 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 117-146</identifier>
+              <identifier type="public law citation">Public Law No 117-146</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Public Law 180 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="public law citation">Public Law 117-180</identifier>
+              <identifier type="public law citation">Public Law No 117-180</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>Code of Federal Regulations</title>
+                   <partNumber>Title 49 Part 213</partNumber>
+            </titleInfo>
+              <identifier type="CFR citation">49 CFR Part  213</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>Code of Federal Regulations</title>
+                   <partNumber>Title 49 Part 385.308</partNumber>
+            </titleInfo>
+              <identifier type="CFR citation">49 CFR Part  385.308</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Senate Report 109 (116th Congress)</title>
+            </titleInfo>
+              <identifier type="congressional report citation">S. Rept. 116-109</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States House Report 452 (116th Congress)</title>
+            </titleInfo>
+              <identifier type="congressional report citation">H. Rept. 116-452</identifier>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States House Report 402 (117th Congress)</title>
+            </titleInfo>
+              <identifier type="congressional report citation">H. Rept. 117-402</identifier>
+        </relatedItem>
+    </relatedItem>
+    </mods>

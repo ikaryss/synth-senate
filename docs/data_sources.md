@@ -14,7 +14,7 @@ Quick map:
 | Senator IDs, terms, party history, caucus | congress-legislators | votes | ✅ implemented |
 | Senate roll-call votes | senate.gov vote XML | votes | ✅ implemented (only vote source, D3) |
 | Bills, summaries, cosponsors, nominations, amendments | Congress.gov API | votes | deferred (not in core, D11) |
-| Floor speeches | GovInfo Congressional Record API | speeches | ✅ candidate |
+| Floor speeches | GovInfo Congressional Record public ZIP/MODS | speeches | ✅ implemented |
 | Biographies | Wikipedia (MediaWiki API), Congress.gov member API | bios | ✅ candidate |
 | Biographies | Bioguide (bioguide.congress.gov) | bios | ⚠️ blocks scripts (403) |
 | Biographies | Senate "Featured Biographies" | — | ❌ no current senators |
@@ -191,6 +191,72 @@ are undated current values and break the time rule (D9).
   - Stanford Gentzkow–Shapiro–Taddy corpus (<https://data.stanford.edu/congress_text>)
     ends at the 114th Congress (2017): too old for our test period.
   - Coverage of 2013–2026 Senate speeches has **not** been verified for any of these.
+
+### Speeches implementation: public static files (2026-11-24)
+
+- Discovery: `https://www.govinfo.gov/sitemap/CREC_{year}_sitemap.xml`, cross-checked
+  against the Senate [floor archive](https://www.senate.gov/legislative/LIS/floor_activity/all-floor-activity-files.htm).
+  The Senate archive starts in 2014; GovInfo sitemaps supply 2013. Sitemaps include
+  House-only dates, so absence of Senate content is verified against MODS.
+- Original issue bundle: `https://www.govinfo.gov/content/pkg/{package_id}.zip`.
+  Cached unchanged during collection, including metadata, HTML and PDFs. The parser reads the
+  package MODS and Senate HTML members directly, without extraction or repacking.
+- Package metadata: `https://www.govinfo.gov/metadata/pkg/{package_id}/mods.xml`.
+  Used for special-package probes and verifying no-Senate issues without a ZIP.
+  Opening/frontmatter HTML and, when needed, PDFs are fetched separately to verify
+  dates for reused legacy packages.
+- Access: public static URLs, **no API key**. This differs from the API endpoints
+  above. Shared `Downloader`, configured User-Agent and one request at a time with
+  the configured delay. No scripts bypass site blocks. Official references:
+  [Record formats and identifiers](https://www.govinfo.gov/help/crec),
+  [URL structure](https://www.govinfo.gov/help/url-structure),
+  [developer hub](https://www.govinfo.gov/developers).
+- License: U.S. government work, public domain. Snapshot dates, source URLs and
+  hashes are recorded per file in raw manifests; earlier parsed snapshot sources
+  retain their original timestamps in the compressed source audit. Under the
+  user's speeches-only exception to D10, `build speeches --csv --delete-raw`
+  validates both exports and source hashes, then removes `raw/speeches/` while
+  retaining compact provenance under `processed/speeches/source_audit/`.
+- Preserve exact package IDs: a date can have multiple `-vNNN` or `-iNNN` issues.
+  Some January 3 volume packages are absent from sitemaps, requiring both adjacent
+  volume probes. MODS identifies articles and speakers, but its article dates and
+  generated HTML headers can follow a legislative day rather than the printed
+  Senate calendar/session date. Each book's printed masthead or Senate heading
+  supplies `speech_date`, overriding those legislative dates. If the HTML date is
+  damaged, `pypdf` with `fonttools` reads the opening PDF's first page. Missing or
+  conflicting printed dates fail validation. This session-date convention cannot
+  establish an individual turn's exact calendar day or time during an overnight
+  sitting. Senate granules may use legacy `-txt-` and `PgSnull` identifiers.
+- HTTP 200 can contain a GovInfo error page. Invalid MODS, ZIPs, missing HTML members
+  and non-Record HTML are errors, never silently parsed as speeches. Failed source
+  responses are marked unusable in the collection report and cached until an
+  explicitly permitted cleanup of a validated build.
+- Reused local snapshot: 2016-11-16 through 2026-11-16, 100,295 attributed turns and
+  70 unresolved turns. It reported unavailable standalone packages on 2017-02-08,
+  2020-10-26 and 2021-03-06. Original HTML was deleted before this repo integration;
+  the imported CSV and its five audit companions are cached unchanged and labeled
+  as parsed legacy data. Later books in earlier legislative-date packages can cover
+  those archive dates; the printed headings are verified before accepting coverage.
+  Uncovered packages are collected. Cleanup removes imported speech payloads while
+  preserving the original retrieval audit and compact reports.
+- Scope is the daily Record's attributed turns, including additional/submitted
+  statements and procedural remarks. It is not certified verbatim speech. Metadata
+  supplies dated speaker candidates; textual named turns are resolved only within
+  that article, then their explicit Bioguide IDs are checked against canonical
+  senators. Unknowns become null. Pure parser segmentation is reused from the
+  previous parser; omitted anonymous passages and heuristic boundaries remain
+  limitations. No measure-name extraction or name-based canonical joins are made.
+- Actual coverage, last available issue, null-speaker count and source failures are
+  in the local `collection.json` and `build_report.json`, not inferred from the
+  requested end date. The 2026-11-24 local export contains 157,605 turns through
+  2026-11-20, with 176 senator IDs and 88 null speakers. All 2,815 discovered
+  packages were checked: 640 usable ZIPs, 333 verified no-Senate packages, 1,839
+  legacy packages and three HTTP 302 source errors (2014-12-24, 2020-10-26,
+  2021-03-06). The explicit partial build keeps `collection_complete: false`.
+  `date_audit.json` flags 417 turns in two known overnight ambiguity scopes;
+  `source_date_review.json` and `source_review_fetches.json` preserve supporting
+  review evidence. Raw speeches payloads were deleted after validation. Consult
+  `cleanup_report.json` for the preserved collection report's audit directory.
 
 ## Wikipedia, MediaWiki API (biographies)
 

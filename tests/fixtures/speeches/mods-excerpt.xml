@@ -1,0 +1,377 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mods xmlns="http://www.loc.gov/mods/v3" xmlns:ns2="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="3.3" xsi:schemaLocation="http://www.loc.gov/mods/v3 http://www.loc.gov/standards/mods/v3/mods-3-3.xsd" ID="P0b002ee18e63b864">
+    <name type="corporate">
+         <namePart>United States Government Publishing Office</namePart>
+         <role>
+              <roleTerm authority="marcrelator" type="text">publisher</roleTerm>
+              <roleTerm authority="marcrelator" type="code">pbl</roleTerm>
+        </role>
+         <role>
+              <roleTerm authority="marcrelator" type="text">distributor</roleTerm>
+              <roleTerm authority="marcrelator" type="code">dst</roleTerm>
+        </role>
+    </name>
+    <name type="corporate">
+         <namePart>United States</namePart>
+         <namePart>Congress</namePart>
+         <role>
+              <roleTerm authority="marcrelator" type="text">author</roleTerm>
+              <roleTerm authority="marcrelator" type="code">aut</roleTerm>
+        </role>
+         <description>Government Organization</description>
+    </name>
+    <typeOfResource>text</typeOfResource>
+    <genre authority="marcgt">government publication</genre>
+    <language>
+         <languageTerm type="code" authority="iso639-2b">eng</languageTerm>
+    </language>
+    <extension>
+         <collectionCode>CREC</collectionCode>
+         <category>Proceedings of Congress and General Congressional Publications</category>
+         <waisDatabaseName>2013_record</waisDatabaseName>
+         <branch>legislative</branch>
+         <dateIngested>2016-01-27</dateIngested>
+    </extension>
+    <titleInfo>
+         <title>Congressional Record</title>
+         <partNumber>Vol. 159, no. 1</partNumber>
+    </titleInfo>
+    <location>
+         <url displayLabel="Content Detail" access="object in context">https://www.govinfo.gov/app/details/CREC-2013-01-03-v159</url>
+         <url displayLabel="PDF rendition" access="raw object">https://www.govinfo.gov/content/pkg/CREC-2013-01-03-v159/pdf/CREC-2013-01-03-v159.pdf</url>
+    </location>
+    <part type="issue">
+         <extent unit="pages">
+              <start>H1</start>
+              <end>H38</end>
+        </extent>
+         <extent unit="pages">
+              <start>S1</start>
+              <end>S18</end>
+        </extent>
+         <extent unit="pages">
+              <start>E1</start>
+              <end>E12</end>
+        </extent>
+         <extent unit="pages">
+              <start>D1</start>
+              <end>D12</end>
+        </extent>
+    </part>
+    <originInfo>
+         <publisher>U.S. Government Printing Office</publisher>
+         <dateIssued encoding="w3cdtf">2013-01-03</dateIssued>
+         <issuance>continuing</issuance>
+         <frequency authority="marcfrequency">daily</frequency>
+    </originInfo>
+    <physicalDescription>
+         <note type="source content type">deposited</note>
+         <digitalOrigin>born digital</digitalOrigin>
+         <extent>80 digital object pages</extent>
+    </physicalDescription>
+    <classification authority="sudocs">X 1.1/A:</classification>
+    <classification authority="sudocs">X/A.</classification>
+    <identifier type="uri">https://www.govinfo.gov/app/details/CREC-2013-01-03-v159</identifier>
+    <identifier type="local">P0b002ee18e63b864</identifier>
+    <identifier type="stock number">752-002-00000-2</identifier>
+    <identifier type="ILS system id">000568013</identifier>
+    <identifier type="former package identifier">CR03JA13</identifier>
+    <recordInfo>
+         <recordContentSource authority="marcorg">DGPO</recordContentSource>
+         <recordCreationDate encoding="w3cdtf">2016-01-27</recordCreationDate>
+         <recordChangeDate encoding="w3cdtf">2025-10-12</recordChangeDate>
+         <recordIdentifier source="DGPO">CREC-2013-01-03-v159</recordIdentifier>
+         <recordOrigin>machine generated</recordOrigin>
+         <languageOfCataloging>
+              <languageTerm type="code" authority="iso639-2b">eng</languageTerm>
+        </languageOfCataloging>
+    </recordInfo>
+    <accessCondition type="GPO scope determination">fdlp</accessCondition>
+    <extension>
+         <docClass>CREC</docClass>
+         <accessId>CREC-2013-01-03-v159</accessId>
+         <volume>159</volume>
+         <issue>1</issue>
+         <congress>113</congress>
+         <session>1</session>
+         <bookCount>1</bookCount>
+         <appendId>v159</appendId>
+    </extension>
+    <relatedItem type="constituent" ID="id-CREC-2013-01-03-pt1-PgH-FrontMatter-3" ns2:href="https://www.govinfo.gov/metadata/granule/CREC-2013-01-03-v159/CREC-2013-01-03-pt1-PgH-FrontMatter-3/mods.xml">
+         <titleInfo>
+              <title>CONGRESSIONAL RECORD</title>
+              <partName>House</partName>
+        </titleInfo>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2013-01-03-v159/html/CREC-2013-01-03-pt1-PgH-FrontMatter-3.htm">
+              <identifier type="FDsys Unique ID">D09002ee1d8b26d54</identifier>
+        </relatedItem>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2013-01-03-v159/pdf/CREC-2013-01-03-pt1-PgH-FrontMatter-3.pdf">
+              <identifier type="FDsys Unique ID">D09002ee1d8b26ed7</identifier>
+        </relatedItem>
+         <identifier type="congressional record citation">159 Cong. Rec. H1</identifier>
+         <identifier type="uri">https://www.govinfo.gov/app/details/CREC-2013-01-03-v159/CREC-2013-01-03-pt1-PgH-FrontMatter-3</identifier>
+         <identifier type="former granule identifier">CR03JA13-33</identifier>
+         <location>
+              <url displayLabel="Content Detail" access="object in context">https://www.govinfo.gov/app/details/CREC-2013-01-03-v159/CREC-2013-01-03-pt1-PgH-FrontMatter-3</url>
+              <url access="raw object" displayLabel="PDF rendition">https://www.govinfo.gov/content/pkg/CREC-2013-01-03-v159/pdf/CREC-2013-01-03-pt1-PgH-FrontMatter-3.pdf</url>
+              <url access="raw object" displayLabel="HTML rendition">https://www.govinfo.gov/content/pkg/CREC-2013-01-03-v159/html/CREC-2013-01-03-pt1-PgH-FrontMatter-3.htm</url>
+        </location>
+         <physicalDescription>
+              <extent>1 p.</extent>
+        </physicalDescription>
+         <part type="article">
+              <extent unit="pages">
+                   <start>H1</start>
+                   <end>H1</end>
+            </extent>
+        </part>
+         <identifier type="preferred citation">159 Cong. Rec. H1</identifier>
+         <extension>
+              <searchTitle>CONGRESSIONAL RECORD; Congressional Record Vol. 159, No. 1</searchTitle>
+              <granuleClass>HOUSE</granuleClass>
+              <accessId>CREC-2013-01-03-pt1-PgH-FrontMatter-3</accessId>
+              <subGranuleClass>FRONTMATTER</subGranuleClass>
+              <pagePrefix>H</pagePrefix>
+              <bookNumber>1</bookNumber>
+              <chamber>HOUSE</chamber>
+              <granuleDate>2013-01-03</granuleDate>
+        </extension>
+    </relatedItem>
+    <relatedItem type="constituent" ID="id-CREC-2013-01-03-pt1-PgS6-3" ns2:href="https://www.govinfo.gov/metadata/granule/CREC-2013-01-03-v159/CREC-2013-01-03-pt1-PgS6-3/mods.xml">
+         <titleInfo>
+              <title>INFORMING THE PRESIDENT OF THE UNITED STATES THAT A QUORUM OF EACH HOUSE IS ASSEMBLED</title>
+              <partName>Senate</partName>
+        </titleInfo>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2013-01-03-v159/html/CREC-2013-01-03-pt1-PgS6-3.htm">
+              <identifier type="FDsys Unique ID">D09002ee1d8b26e80</identifier>
+        </relatedItem>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2013-01-03-v159/pdf/CREC-2013-01-03-pt1-PgS6-3.pdf">
+              <identifier type="FDsys Unique ID">D09002ee1d8b27034</identifier>
+        </relatedItem>
+         <identifier type="congressional record citation">159 Cong. Rec. S6</identifier>
+         <identifier type="uri">https://www.govinfo.gov/app/details/CREC-2013-01-03-v159/CREC-2013-01-03-pt1-PgS6-3</identifier>
+         <identifier type="former granule identifier">CR03JA13-225</identifier>
+         <location>
+              <url displayLabel="Content Detail" access="object in context">https://www.govinfo.gov/app/details/CREC-2013-01-03-v159/CREC-2013-01-03-pt1-PgS6-3</url>
+              <url access="raw object" displayLabel="PDF rendition">https://www.govinfo.gov/content/pkg/CREC-2013-01-03-v159/pdf/CREC-2013-01-03-pt1-PgS6-3.pdf</url>
+              <url access="raw object" displayLabel="HTML rendition">https://www.govinfo.gov/content/pkg/CREC-2013-01-03-v159/html/CREC-2013-01-03-pt1-PgS6-3.htm</url>
+        </location>
+         <physicalDescription>
+              <extent>1 p.</extent>
+        </physicalDescription>
+         <part type="article">
+              <extent unit="pages">
+                   <start>S6</start>
+                   <end>S6</end>
+            </extent>
+        </part>
+         <name type="personal">
+              <namePart>Harry Reid</namePart>
+              <affiliation>United States Senate</affiliation>
+              <role>
+                   <roleTerm type="text">speaking</roleTerm>
+            </role>
+              <description>United States Congress Member</description>
+        </name>
+         <name type="personal">
+              <namePart>Mitch McConnell</namePart>
+              <affiliation>United States Senate</affiliation>
+              <role>
+                   <roleTerm type="text">speaking</roleTerm>
+            </role>
+              <description>United States Congress Member</description>
+        </name>
+         <identifier type="preferred citation">159 Cong. Rec. S6</identifier>
+         <extension>
+              <searchTitle>INFORMING THE PRESIDENT OF THE UNITED STATES THAT A QUORUM OF EACH HOUSE IS ASSEMBLED; Congressional Record Vol. 159, No. 1</searchTitle>
+              <associatedBills>S. Res. 1, 113th Congress
+        </associatedBills>
+              <granuleClass>SENATE</granuleClass>
+              <accessId>CREC-2013-01-03-pt1-PgS6-3</accessId>
+              <subGranuleClass>ALLOTHER</subGranuleClass>
+              <pagePrefix>S</pagePrefix>
+              <bookNumber>1</bookNumber>
+              <chamber>SENATE</chamber>
+              <granuleDate>2013-01-03</granuleDate>
+              <bill congress="113" context="HEADERLINE" number="1" type="SRES" />
+              <bill congress="113" context="OTHER" number="1" type="SRES" />
+              <congMember bioGuideId="R000146" chamber="S" congress="113" party="D" role="SPEAKING" state="NV">
+                                        
+                   <name type="parsed">Mr. REID</name>
+                                        
+                   <name type="authority-fnf">Harry Reid</name>
+                                        
+                   <name type="authority-lnf">Reid, Harry</name>
+                                        
+                   <name type="authority-other">Harry M. Reid</name>
+                                    
+            </congMember>
+              <congMember bioGuideId="M000355" chamber="S" congress="113" party="R" role="SPEAKING" state="KY">
+                                        
+                   <name type="parsed">Mr. McCONNELL</name>
+                                        
+                   <name type="authority-fnf">Mitch McConnell</name>
+                                        
+                   <name type="authority-lnf">McConnell, Mitch</name>
+                                    
+            </congMember>
+        </extension>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Senate Resolution 1 (113th Congress)</title>
+            </titleInfo>
+              <identifier type="Congressional Bill citation">S. Res. 1</identifier>
+              <extension>
+                   <congress>113</congress>
+                   <context>HEADERLINE</context>
+            </extension>
+        </relatedItem>
+         <relatedItem type="isReferencedBy">
+              <titleInfo>
+                   <title>United States Senate Resolution 1 (113th Congress)</title>
+            </titleInfo>
+              <identifier type="Congressional Bill citation">S. Res. 1</identifier>
+              <extension>
+                   <congress>113</congress>
+                   <context>OTHER</context>
+            </extension>
+        </relatedItem>
+    </relatedItem>
+    <relatedItem type="constituent" ID="id-CREC-2013-01-03-pt1-PgS9-2" ns2:href="https://www.govinfo.gov/metadata/granule/CREC-2013-01-03-v159/CREC-2013-01-03-pt1-PgS9-2/mods.xml">
+         <titleInfo>
+              <title>OPENING OF THE 113TH CONGRESS</title>
+              <partName>Senate</partName>
+        </titleInfo>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2013-01-03-v159/html/CREC-2013-01-03-pt1-PgS9-2.htm">
+              <identifier type="FDsys Unique ID">D09002ee1d8b26e8a</identifier>
+        </relatedItem>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2013-01-03-v159/pdf/CREC-2013-01-03-pt1-PgS9-2.pdf">
+              <identifier type="FDsys Unique ID">D09002ee1d8b2704a</identifier>
+        </relatedItem>
+         <identifier type="congressional record citation">159 Cong. Rec. S9</identifier>
+         <identifier type="uri">https://www.govinfo.gov/app/details/CREC-2013-01-03-v159/CREC-2013-01-03-pt1-PgS9-2</identifier>
+         <identifier type="former granule identifier">CR03JA13-235</identifier>
+         <location>
+              <url displayLabel="Content Detail" access="object in context">https://www.govinfo.gov/app/details/CREC-2013-01-03-v159/CREC-2013-01-03-pt1-PgS9-2</url>
+              <url access="raw object" displayLabel="PDF rendition">https://www.govinfo.gov/content/pkg/CREC-2013-01-03-v159/pdf/CREC-2013-01-03-pt1-PgS9-2.pdf</url>
+              <url access="raw object" displayLabel="HTML rendition">https://www.govinfo.gov/content/pkg/CREC-2013-01-03-v159/html/CREC-2013-01-03-pt1-PgS9-2.htm</url>
+        </location>
+         <physicalDescription>
+              <extent>2 p.</extent>
+        </physicalDescription>
+         <part type="article">
+              <extent unit="pages">
+                   <start>S9</start>
+                   <end>S10</end>
+            </extent>
+        </part>
+         <name type="personal">
+              <namePart>Mitch McConnell</namePart>
+              <affiliation>United States Senate</affiliation>
+              <role>
+                   <roleTerm type="text">speaking</roleTerm>
+            </role>
+              <description>United States Congress Member</description>
+        </name>
+         <identifier type="preferred citation">159 Cong. Rec. S9</identifier>
+         <extension>
+              <searchTitle>OPENING OF THE 113TH CONGRESS; Congressional Record Vol. 159, No. 1</searchTitle>
+              <granuleClass>SENATE</granuleClass>
+              <accessId>CREC-2013-01-03-pt1-PgS9-2</accessId>
+              <subGranuleClass>ALLOTHER</subGranuleClass>
+              <pagePrefix>S</pagePrefix>
+              <bookNumber>1</bookNumber>
+              <chamber>SENATE</chamber>
+              <granuleDate>2013-01-03</granuleDate>
+              <congMember bioGuideId="M000355" chamber="S" congress="113" party="R" role="SPEAKING" state="KY">
+                                        
+                   <name type="parsed">Mr. McCONNELL</name>
+                                        
+                   <name type="authority-fnf">Mitch McConnell</name>
+                                        
+                   <name type="authority-lnf">McConnell, Mitch</name>
+                                    
+            </congMember>
+        </extension>
+    </relatedItem>
+    <relatedItem type="constituent" ID="id-CREC-2013-01-03-pt1-PgS1" ns2:href="https://www.govinfo.gov/metadata/granule/CREC-2013-01-03-v159/CREC-2013-01-03-pt1-PgS1/mods.xml">
+         <titleInfo>
+              <title>Senate</title>
+              <partName>Senate</partName>
+        </titleInfo>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2013-01-03-v159/html/CREC-2013-01-03-pt1-PgS1.htm">
+              <identifier type="FDsys Unique ID">D09002ee1d8b26e79</identifier>
+        </relatedItem>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2013-01-03-v159/pdf/CREC-2013-01-03-pt1-PgS1.pdf">
+              <identifier type="FDsys Unique ID">D09002ee1d8b2702d</identifier>
+        </relatedItem>
+         <identifier type="congressional record citation">159 Cong. Rec. S1</identifier>
+         <identifier type="uri">https://www.govinfo.gov/app/details/CREC-2013-01-03-v159/CREC-2013-01-03-pt1-PgS1</identifier>
+         <identifier type="former granule identifier">CR03JA13-218</identifier>
+         <location>
+              <url displayLabel="Content Detail" access="object in context">https://www.govinfo.gov/app/details/CREC-2013-01-03-v159/CREC-2013-01-03-pt1-PgS1</url>
+              <url access="raw object" displayLabel="PDF rendition">https://www.govinfo.gov/content/pkg/CREC-2013-01-03-v159/pdf/CREC-2013-01-03-pt1-PgS1.pdf</url>
+              <url access="raw object" displayLabel="HTML rendition">https://www.govinfo.gov/content/pkg/CREC-2013-01-03-v159/html/CREC-2013-01-03-pt1-PgS1.htm</url>
+        </location>
+         <physicalDescription>
+              <extent>1 p.</extent>
+        </physicalDescription>
+         <part type="article">
+              <extent unit="pages">
+                   <start>S1</start>
+                   <end>S1</end>
+            </extent>
+        </part>
+         <identifier type="preferred citation">159 Cong. Rec. S1</identifier>
+         <extension>
+              <searchTitle>Senate; Congressional Record Vol. 159, No. 1</searchTitle>
+              <granuleClass>SENATE</granuleClass>
+              <accessId>CREC-2013-01-03-pt1-PgS1</accessId>
+              <subGranuleClass>CALLTOORDER</subGranuleClass>
+              <pagePrefix>S</pagePrefix>
+              <bookNumber>1</bookNumber>
+              <chamber>SENATE</chamber>
+              <granuleDate>2013-01-03</granuleDate>
+        </extension>
+    </relatedItem>
+    <relatedItem type="constituent" ID="id-CREC-2013-01-03-pt1-PgS-FrontMatter-15" ns2:href="https://www.govinfo.gov/metadata/granule/CREC-2013-01-03-v159/CREC-2013-01-03-pt1-PgS-FrontMatter-15/mods.xml">
+         <titleInfo>
+              <title>CONGRESSIONAL RECORD</title>
+              <partName>Senate</partName>
+        </titleInfo>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2013-01-03-v159/html/CREC-2013-01-03-pt1-PgS-FrontMatter-15.htm">
+              <identifier type="FDsys Unique ID">D09002ee1d8b26e78</identifier>
+        </relatedItem>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2013-01-03-v159/pdf/CREC-2013-01-03-pt1-PgS-FrontMatter-15.pdf">
+              <identifier type="FDsys Unique ID">D09002ee1d8b2702c</identifier>
+        </relatedItem>
+         <identifier type="congressional record citation">159 Cong. Rec. S1</identifier>
+         <identifier type="uri">https://www.govinfo.gov/app/details/CREC-2013-01-03-v159/CREC-2013-01-03-pt1-PgS-FrontMatter-15</identifier>
+         <identifier type="former granule identifier">CR03JA13-217</identifier>
+         <location>
+              <url displayLabel="Content Detail" access="object in context">https://www.govinfo.gov/app/details/CREC-2013-01-03-v159/CREC-2013-01-03-pt1-PgS-FrontMatter-15</url>
+              <url access="raw object" displayLabel="PDF rendition">https://www.govinfo.gov/content/pkg/CREC-2013-01-03-v159/pdf/CREC-2013-01-03-pt1-PgS-FrontMatter-15.pdf</url>
+              <url access="raw object" displayLabel="HTML rendition">https://www.govinfo.gov/content/pkg/CREC-2013-01-03-v159/html/CREC-2013-01-03-pt1-PgS-FrontMatter-15.htm</url>
+        </location>
+         <physicalDescription>
+              <extent>1 p.</extent>
+        </physicalDescription>
+         <part type="article">
+              <extent unit="pages">
+                   <start>S1</start>
+                   <end>S1</end>
+            </extent>
+        </part>
+         <identifier type="preferred citation">159 Cong. Rec. S1</identifier>
+         <extension>
+              <searchTitle>CONGRESSIONAL RECORD; Congressional Record Vol. 159, No. 1</searchTitle>
+              <granuleClass>SENATE</granuleClass>
+              <accessId>CREC-2013-01-03-pt1-PgS-FrontMatter-15</accessId>
+              <subGranuleClass>FRONTMATTER</subGranuleClass>
+              <pagePrefix>S</pagePrefix>
+              <bookNumber>1</bookNumber>
+              <chamber>SENATE</chamber>
+              <granuleDate>2013-01-03</granuleDate>
+        </extension>
+    </relatedItem>
+    </mods>

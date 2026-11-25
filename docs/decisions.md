@@ -155,6 +155,65 @@ version is in git history.
 - Consequences: re-run `collect senators` + `build senators` before building votes
   cast after the senators download; the build fails otherwise (by design).
 
+## D15. Speeches reuse the original turn parser and stable source keys
+- 2026-11-24 · speeches owner · **Implemented locally**
+- Decision: the daily Record parser is copied into the speeches part, with no
+  dependency on the previous project's directory. A speech ID is
+  `{package_id}:{granule_id}:{turn_index}`, with the turn index assigned before
+  canonical-ID checks. Unknown speakers retain their turns with null IDs.
+- Why: preserve yesterday's attribution behavior and make rebuilds independent of
+  row order or later canonical senator additions. Only explicit dated MODS speaker
+  identities are accepted; ambiguous article labels remain unresolved.
+- Consequences: all six schema columns are preserved exactly. Procedural,
+  submitted and quoted material remains included. Measure IDs are not extracted.
+  The original parser's anonymous-text omissions and heuristic boundaries remain.
+  Segmentation changes need a new parser version and an explicit rebuild decision.
+- Date convention: use the calendar/session date printed in each Senate book's
+  masthead or opening Senate heading. It overrides the legislative date in MODS
+  and generated HTML headers. When HTML has a damaged date, read the opening PDF's
+  first page with `pypdf` and `fonttools`; missing or conflicting dates fail the
+  build. Apply the same verified book dates to imported legacy turns. This does
+  not provide exact turn timestamps: an overnight sitting can continue into a
+  later calendar day while retaining the session date. Date-only use still follows
+  the strict-before-vote-date rule, subject to that source limitation.
+
+## D16. Speeches source caching and the legacy snapshot
+- 2026-11-24 · speeches owner · **Implemented locally; validated partial export and cleanup complete**
+- Decision: cache unchanged official ZIPs using shared Downloader manifests,
+  serial requests, and rerunnable collection.
+  Metadata verifies House-only dates without downloading an entire issue ZIP.
+  Discovery indexes use dated filenames so future collection can discover new
+  issues without overwriting prior source snapshots.
+- Why: one issue ZIP contains Senate HTML and MODS, avoiding tens of thousands of
+  individual requests. It also includes House content and PDFs, increasing storage.
+- Legacy migration: cache the original CSV, unresolved rows, source audit and
+  coverage reports unchanged under `raw/speeches/legacy-csv` during collection. These are explicitly
+  parsed sources, not recovered original HTML. Use actual original retrieval times
+  from the audit, never the import time as the speech date. The user initially
+  confirmed retention, then explicitly changed this to **not keep raw data**.
+  The latest instruction overrides D10 for this speeches task: remove downloaded
+  inputs after final output validation, retaining compact hashes and provenance.
+- Cleanup: `build speeches --csv --delete-raw` validates exact schema and every
+  CSV/Parquet row, checks source hashes, and atomically preserves compressed
+  manifests, the original source audit and compact reports under
+  `processed/speeches/source_audit/` before deleting only `raw/speeches/`.
+  `cleanup_report.json` records the retained audit and deleted inventory. Symlinks,
+  changed sources, and untracked files stop cleanup. Other parts and the original
+  external CSV are outside its deletion boundary.
+- Consequences: rebuilding after cleanup requires collecting sources again;
+  re-segmenting legacy coverage requires downloading its original HTML. Missing
+  source packages and parser
+  limitations remain explicit. Incomplete builds require an explicit flag and keep
+  an incomplete report; no coverage is invented for unavailable proceedings.
+- Local result: the 2026-11-24 build used `--allow-incomplete` and retains
+  `collection_complete: false` for three unavailable standalone ZIPs (2014-12-24,
+  2020-10-26, 2021-03-06; HTTP 302). It contains 157,605 rows. After full output
+  validation, cleanup deleted 1,203 owned raw files (24,576,672,647 bytes), preserving
+  `source_audit/62c413ac1b10c6b5-cfbb0c09/` and supporting date/source reviews in
+  `processed/speeches/`. The owned temporary ZIP probe was separately removed
+  after hash verification. No raw speeches payloads remain locally; no upload or
+  git commit was made.
+
 ## Open questions
 - Training and test windows: set later, in dataset configs.
 - Bill descriptions beyond the vote XML (CRS summaries or text from Congress.gov),

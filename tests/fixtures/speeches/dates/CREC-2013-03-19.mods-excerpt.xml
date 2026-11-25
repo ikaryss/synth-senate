@@ -1,0 +1,88 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mods xmlns="http://www.loc.gov/mods/v3" xmlns:ns2="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="3.3" xsi:schemaLocation="http://www.loc.gov/mods/v3 http://www.loc.gov/standards/mods/v3/mods-3-3.xsd" ID="P0b002ee186431cc2"><originInfo>
+         <publisher>U.S. Government Printing Office</publisher>
+         <dateIssued encoding="w3cdtf">2013-03-19</dateIssued>
+         <issuance>continuing</issuance>
+         <frequency authority="marcfrequency">daily</frequency>
+    </originInfo>
+    <relatedItem type="constituent" ID="id-CREC-2013-03-19-pt1-PgS1965" ns2:href="https://www.govinfo.gov/metadata/granule/CREC-2013-03-19/CREC-2013-03-19-pt1-PgS1965/mods.xml">
+         <titleInfo>
+              <title>To be commander</title>
+              <partName>Senate</partName>
+        </titleInfo>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2013-03-19/html/CREC-2013-03-19-pt1-PgS1965.htm">
+              <identifier type="FDsys Unique ID">D09002ee1d8b04519</identifier>
+        </relatedItem>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2013-03-19/pdf/CREC-2013-03-19-pt1-PgS1965.pdf">
+              <identifier type="FDsys Unique ID">D09002ee1d8b045e4</identifier>
+        </relatedItem>
+         <identifier type="congressional record citation">159 Cong. Rec. S1965</identifier>
+         <identifier type="uri">https://www.govinfo.gov/app/details/CREC-2013-03-19/CREC-2013-03-19-pt1-PgS1965</identifier>
+         <identifier type="former granule identifier">CR19MR13-154</identifier>
+         <location>
+              <url displayLabel="Content Detail" access="object in context">https://www.govinfo.gov/app/details/CREC-2013-03-19/CREC-2013-03-19-pt1-PgS1965</url>
+              <url access="raw object" displayLabel="PDF rendition">https://www.govinfo.gov/content/pkg/CREC-2013-03-19/pdf/CREC-2013-03-19-pt1-PgS1965.pdf</url>
+              <url access="raw object" displayLabel="HTML rendition">https://www.govinfo.gov/content/pkg/CREC-2013-03-19/html/CREC-2013-03-19-pt1-PgS1965.htm</url>
+        </location>
+         <physicalDescription>
+              <extent>1 p.</extent>
+        </physicalDescription>
+         <part type="article">
+              <extent unit="pages">
+                   <start>S1965</start>
+                   <end>S1965</end>
+            </extent>
+        </part>
+         <identifier type="preferred citation">159 Cong. Rec. S1965</identifier>
+         <extension>
+              <searchTitle>To be commander; Congressional Record Vol. 159, No. 40</searchTitle>
+              <granuleClass>SENATE</granuleClass>
+              <accessId>CREC-2013-03-19-pt1-PgS1965</accessId>
+              <subGranuleClass>ALLOTHER</subGranuleClass>
+              <pagePrefix>S</pagePrefix>
+              <bookNumber>1</bookNumber>
+              <chamber>HOUSE</chamber>
+              <granuleDate>2013-03-19</granuleDate>
+        </extension>
+    </relatedItem>
+    <relatedItem type="constituent" ID="id-CREC-2013-03-19-pt1-PgS1913" ns2:href="https://www.govinfo.gov/metadata/granule/CREC-2013-03-19/CREC-2013-03-19-pt1-PgS1913/mods.xml">
+         <titleInfo>
+              <title>CONGRESSIONAL RECORD</title>
+              <partName>Senate</partName>
+        </titleInfo>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2013-03-19/html/CREC-2013-03-19-pt1-PgS1913.htm">
+              <identifier type="FDsys Unique ID">D09002ee1d8b0451a</identifier>
+        </relatedItem>
+         <relatedItem type="otherFormat" ns2:href="https://www.govinfo.gov/content/pkg/CREC-2013-03-19/pdf/CREC-2013-03-19-pt1-PgS1913.pdf">
+              <identifier type="FDsys Unique ID">D09002ee1d8b045e5</identifier>
+        </relatedItem>
+         <identifier type="congressional record citation">159 Cong. Rec. S1913</identifier>
+         <identifier type="uri">https://www.govinfo.gov/app/details/CREC-2013-03-19/CREC-2013-03-19-pt1-PgS1913</identifier>
+         <identifier type="former granule identifier">CR19MR13-155</identifier>
+         <location>
+              <url displayLabel="Content Detail" access="object in context">https://www.govinfo.gov/app/details/CREC-2013-03-19/CREC-2013-03-19-pt1-PgS1913</url>
+              <url access="raw object" displayLabel="PDF rendition">https://www.govinfo.gov/content/pkg/CREC-2013-03-19/pdf/CREC-2013-03-19-pt1-PgS1913.pdf</url>
+              <url access="raw object" displayLabel="HTML rendition">https://www.govinfo.gov/content/pkg/CREC-2013-03-19/html/CREC-2013-03-19-pt1-PgS1913.htm</url>
+        </location>
+         <physicalDescription>
+              <extent>1 p.</extent>
+        </physicalDescription>
+         <part type="article">
+              <extent unit="pages">
+                   <start>S1913</start>
+                   <end>S1913</end>
+            </extent>
+        </part>
+         <identifier type="preferred citation">159 Cong. Rec. S1913</identifier>
+         <extension>
+              <searchTitle>CONGRESSIONAL RECORD; Congressional Record Vol. 159, No. 40</searchTitle>
+              <granuleClass>SENATE</granuleClass>
+              <accessId>CREC-2013-03-19-pt1-PgS1913</accessId>
+              <subGranuleClass>ALLOTHER</subGranuleClass>
+              <pagePrefix>S</pagePrefix>
+              <bookNumber>1</bookNumber>
+              <chamber>SENATE</chamber>
+              <granuleDate>2013-03-19</granuleDate>
+        </extension>
+    </relatedItem>
+    </mods>
