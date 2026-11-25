@@ -192,7 +192,16 @@ version is in git history.
   every bio at most three months old. Wikipedia is the only biography source with
   full revision history: Bioguide blocks scripts (403), Congress.gov member data has
   no biography text, and Senate "Featured Biographies" has no current senators.
-- Open: whether prompts use the whole text (~4,500 words on average) or a part of it.
+- Open: whether prompts use the whole text (~3,600 words on average) or a part of it.
+- Amended 2026-11-25 (review, votes owner with bios owner):
+  - Wikipedia answers are checked before they are saved (`bios/parse.check_response`):
+    MediaWiki sends errors with HTTP 200, and an error must never be stored as data.
+  - If a senator's `wikipedia_title` is corrected to a different article, the as-of
+    lookup is redone for the new page, and versions not in the current article's edit
+    history (left from the earlier page) are skipped with a warning. Their raw files
+    stay (content files are never deleted, D10).
+  - Edit-history pages are list files (D10): re-downloaded every run, and pages beyond
+    the current end are removed.
 
 ## Open questions
 - Training and test windows: set later, in dataset configs.

@@ -9,21 +9,28 @@ edited in the period (Pat Unchanged), and a missing article.
 """
 
 import json
+import shutil
+from datetime import date
 from urllib.parse import parse_qs
 
 import httpx
 import pandas as pd
 import pytest
+from conftest import FIXTURES
 
+from synth_senate import cli
 from synth_senate.bios import build, collect
 from synth_senate.bios.parse import (
+    _pre_clean,
+    check_response,
     is_redirect,
+    page_id,
     parse_revisions,
     revision_list,
     wikitext_to_plain,
 )
 from synth_senate.common.checks import CheckFailed
-from synth_senate.common.http import Downloader
+from synth_senate.common.http import Downloader, DownloadError, InvalidResponse, RetryLater
 from synth_senate.common.tables import read_table, write_table
 from synth_senate.senators.build import SENATORS_SCHEMA
 
@@ -70,7 +77,10 @@ WIKI = {
     ],
     "Pat Unchanged": [(4001, "2011-01-01T00:00:00Z", "'''Pat Unchanged''' was a senator.")],
     "Nobody Here": None,
+    # A different article, for the title-correction test.
+    "Jane Example (senator)": [(5001, "2012-01-01T00:00:00Z", "'''Jane Example''' is a senator.")],
 }
+PAGE_IDS = {title: 100 + i for i, title in enumerate(WIKI)}
 SENATORS = {
     "T000001": "Jane Example",
     "T000002": "John Newcomer",
@@ -110,7 +120,7 @@ class FakeWiki:
 
     @staticmethod
     def _page(title, revs, text=False):
-        page = {"pageid": 1, "title": title}
+        page = {"pageid": PAGE_IDS[title], "title": title}
         if revs:
             page["revisions"] = []
             for r, t, c in revs:
@@ -309,3 +319,160 @@ def test_build_fails_on_future_version(with_senators):
 def test_build_without_raw_files(with_senators):
     with pytest.raises(FileNotFoundError):
         build.build(with_senators)
+
+
+# --- fixes found in review (2026-11-25) ------------------------------------------------
+
+REAL = FIXTURES / "bios"  # real MediaWiki answers and wikitext excerpts, see README.md there
+
+
+def test_real_history_page_and_asof_answer():
+    history = (REAL / "history_A000383_001.json").read_bytes()
+    revs, _ = revision_list(history)
+    assert len(revs) > 10
+    assert all(r["revision_id"].isdigit() and r["timestamp"].endswith("Z") for r in revs)
+    assert page_id(history) is not None
+    asof = (REAL / "asof_A000360_2013-01-01.json").read_bytes()
+    revs, cont = revision_list(asof)
+    # One revision: the one live at the end of that day. The real answer also offers to
+    # continue with older ones (`cont`), which the collector doesn't need.
+    assert len(revs) == 1 and revs[0]["timestamp"] <= "2013-01-01T23:59:59Z"
+    assert cont is not None
+
+
+def test_real_redirect_and_short_article():
+    [redirect] = parse_revisions((REAL / "revision_M001242_1024210724_redirect.json").read_bytes())
+    assert redirect["revision_id"] == "1024210724" and is_redirect(redirect["wikitext"])
+    [article] = parse_revisions((REAL / "revision_S001232_1232002077.json").read_bytes())
+    text = wikitext_to_plain(article["wikitext"])
+    assert text.startswith("Timothy Sheehy")
+    assert not any(junk in text for junk in ["{{", "[[", "<ref", "thumb|"])
+
+
+def test_real_broken_ref_keeps_the_next_paragraph():
+    # Burr 2016: `<ref name="no pay raise"/` without its ">" used to swallow a paragraph.
+    text = wikitext_to_plain((REAL / "burr_741217219_excerpt.wikitext").read_text())
+    assert "the height of hypocrisy" in text
+    assert "<ref" not in text and "no pay raise" not in text
+
+
+def test_real_image_inside_paragraph_keeps_the_paragraph():
+    # Moran 2022: unclosed bold markup nests the rest of the article, so the image
+    # link inside the paragraph was missed and its whole line deleted.
+    text = wikitext_to_plain((REAL / "moran_1129861746_excerpt.wikitext").read_text())
+    assert "In March 2018, Moran was one of five Republican senators" in text
+    assert "thumb" not in text and "Kansans serving in Afghanistan in April 2011" not in text
+
+
+def test_cleaning_unclosed_ref_keeps_later_sections():
+    wikitext = (
+        'Lead.<ref name="a">unclosed\n== Life ==\nLife text.\n== Career ==\nWork.<ref>y</ref>'
+    )
+    text = wikitext_to_plain(wikitext)
+    assert "Life text." in text and "Work." in text and "<ref" not in text
+
+
+@pytest.mark.parametrize(
+    "wikitext, kept",
+    [
+        ("A.<ref name>107th Congress roll call</ref> B.", "A. B."),  # no value
+        ("A.<ref name=Providence Journal>{{cite|x}}</ref> B.", "A. B."),  # unquoted, spaces
+        ('A.<ref name="x”>x</ref> B.', "A. B."),  # curly quote
+        ('A.<ref name="x"/ He said that. B.', "He said that. B."),  # "/" without ">"
+        ('Took issues.<ref name="x>y</ref> and pledged to "find" it.', "and pledged to"),
+        ('Harris.<ref <ref name="TeamReid">{{cite|x}}</ref> Next.', "Harris. Next."),  # Reid
+        ("Fund.<ref>{{cite|t=#Wear}}<nowiki><ref></nowiki>\n</ref> Next.", "Fund. Next."),  # Kim
+        (
+            "votes. <ref {{cite web |url=http://x.com/a  </ref>y.com/b|t=z}} Ayotte",
+            "Ayotte",
+        ),  # Hassan
+    ],
+)
+def test_cleaning_malformed_refs_from_real_articles(wikitext, kept):
+    text = wikitext_to_plain(wikitext)
+    assert kept in text
+    assert not any(junk in text for junk in ["<ref", "ref>", "name>", "name="])
+
+
+def test_cleaning_removes_leftover_bold_marks():
+    assert "'''" not in wikitext_to_plain("== X ==\n116th Congress'''\nText.")
+
+
+def test_cleaning_image_nested_in_a_tag():
+    wikitext = (
+        "== Life ==\nShe served two terms. <div>[[File:A.jpg|thumb|Cap]]</div> Then she retired."
+    )
+    text = wikitext_to_plain(wikitext)
+    assert "She served two terms." in text and "Then she retired." in text and "Cap" not in text
+
+
+def test_pre_clean_leaves_references_tag_alone():
+    assert _pre_clean("a <references /> b") == "a <references /> b"
+
+
+def test_check_response():
+    check_response(httpx.Response(200, json={"query": {"pages": []}}))
+    with pytest.raises(InvalidResponse) as e:
+        check_response(httpx.Response(200, json={"error": {"code": "badrevids", "info": "x"}}))
+    assert not isinstance(e.value, RetryLater)
+    with pytest.raises(RetryLater):
+        check_response(httpx.Response(200, json={"error": {"code": "ratelimited"}}))
+    with pytest.raises(RetryLater):
+        check_response(httpx.Response(200, content=b"<html>cut off"))
+
+
+def test_collect_never_saves_api_errors(with_senators, config):
+    class ErrorWiki(FakeWiki):
+        def _texts(self, ids):
+            return {"error": {"code": "badrevids", "info": "invalid revision"}}
+
+    with pytest.raises(DownloadError, match="badrevids"):
+        run_collect(with_senators, ErrorWiki(), config)
+    assert not list(with_senators.raw_dir("bios", "wikipedia", "revisions").glob("*.json"))
+
+
+def test_dates_must_be_iso():
+    assert collect.iso_date("2023-12-31") == "2023-12-31"
+    assert collect.iso_date(date(2023, 12, 31)) == "2023-12-31"  # unquoted YAML date
+    for bad in ["12/31/2023", "2023-02-30", "2023-1-5", ""]:
+        with pytest.raises(collect.BadConfig):
+            collect.iso_date(bad)
+
+
+def test_bad_dates_are_rejected_before_downloading(with_senators, tmp_path):
+    bad = tmp_path / "bad.yaml"
+    bad.write_text('bios:\n  version_dates: ["12/31/2023"]\n')
+    wiki = FakeWiki()
+    with pytest.raises(collect.BadConfig, match="12/31/2023"):
+        run_collect(with_senators, wiki, bad)
+    assert not wiki.requests
+    with pytest.raises(SystemExit):
+        cli.main(["collect", "bios", "--dates", "12/31/2023"])
+
+
+def test_title_correction_uses_only_the_new_article(with_senators, config):
+    wiki = FakeWiki()
+    run_collect(with_senators, wiki, config)  # T000001 -> "Jane Example"
+    path = with_senators.processed_dir("senators") / "senators.parquet"
+    senators = read_table(path)
+    senators.loc[senators.bioguide_id == "T000001", "wikipedia_title"] = "Jane Example (senator)"
+    write_table(senators, SENATORS_SCHEMA, path)
+
+    wiki.requests.clear()
+    run_collect(with_senators, wiki, config)
+    assert any("rvstart" in q and q["titles"] == "Jane Example (senator)" for q in wiki.requests)
+
+    build.build(with_senators)  # the old article's texts stay on disk but are skipped
+    bios = read_table(with_senators.processed_dir("bios") / "bios.parquet")
+    jane = bios[bios.bioguide_id == "T000001"]
+    assert list(jane.url.str.rsplit("=", n=1).str[1]) == ["5001"]
+
+
+def test_build_with_nothing_usable_fails_clearly(settings):
+    folder = settings.raw_dir("bios", "wikipedia", "revisions")
+    folder.mkdir(parents=True)
+    shutil.copy(
+        REAL / "revision_M001242_1024210724_redirect.json", folder / "M001242_0123456789ab.json"
+    )
+    with pytest.raises(CheckFailed, match="no usable versions .*1 redirects"):
+        build.read_raw(settings)

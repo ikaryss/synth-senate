@@ -4,11 +4,13 @@ One row per distinct Wikipedia revision of each senator's article (all versions 
 `raw/bios/wikipedia/revisions/`). The dataset builder later picks, for a vote on day
 t, the latest version dated before t (time rule).
 
-Skipped and logged: redirect revisions (no article of its own yet) and versions that
-are empty after cleaning.
+Skipped and logged: redirect revisions (no article of its own yet), versions that
+are empty after cleaning, and versions that are not in the senator's current
+article's edit history (left from an earlier, different page after a title fix; raw
+content files are never deleted, decisions.md D10).
 
 Checks (the build fails on the first problem):
-- every version is in its senator's downloaded edit history
+- at least one usable version
 - every bioguide_id is in `senators`; key (bioguide_id, source, version_date) unique
 - no nulls
 - time rule: no version is dated after its file was retrieved
@@ -38,6 +40,15 @@ from synth_senate.common.tables import write_table
 
 log = logging.getLogger(__name__)
 
+RAW_COLUMNS = [
+    "bioguide_id",
+    "source",
+    "version_date",
+    "text",
+    "url",
+    "revision_id",
+    "retrieved_at",
+]
 BIOS_SCHEMA = pa.schema(
     [
         ("bioguide_id", pa.string()),
@@ -100,19 +111,33 @@ def read_raw(settings: Settings) -> pd.DataFrame:
     log.info(
         "bios: %d versions parsed (%d redirects, %d empty skipped)", len(rows), redirects, empty
     )
-    return pd.DataFrame(list(rows.values()))
+    if not rows:
+        raise checks.CheckFailed(
+            f"bios: no usable versions in {folder} ({redirects} redirects, {empty} empty "
+            "after cleaning)"
+        )
+    return pd.DataFrame(list(rows.values()), columns=RAW_COLUMNS)
 
 
-def check_history(bios: pd.DataFrame, settings: Settings) -> None:
-    """Every stored version must appear in its senator's downloaded edit history."""
+def keep_current_pages(raw: pd.DataFrame, settings: Settings) -> pd.DataFrame:
+    """Keep only versions in each senator's current article's edit history. Others are
+    left from an earlier, different page (title since corrected): skipped, with a warning."""
     folder = settings.raw_dir(PART, SOURCE, HISTORY)
-    for bioguide_id, group in bios.groupby("bioguide_id"):
+    keep = []
+    for bioguide_id, group in raw.groupby("bioguide_id"):
         known = {int(r["revision_id"]) for r in read_history(folder, bioguide_id)}
-        unknown = set(group.revision_id) - known
-        if unknown:
-            raise checks.CheckFailed(
-                f"bios: {bioguide_id}: versions not in the edit history: {sorted(unknown)[:5]}"
+        other = ~group.revision_id.isin(known)
+        if other.any():
+            log.warning(
+                "%s: %d versions are not in the current article's history (earlier page?), skipped",
+                bioguide_id,
+                other.sum(),
             )
+        keep.append(group[~other])
+    kept = pd.concat(keep, ignore_index=True) if keep else raw.iloc[0:0]
+    if kept.empty:
+        raise checks.CheckFailed("bios: no versions left that belong to a current article")
+    return kept
 
 
 def to_table(raw: pd.DataFrame, senators: pd.DataFrame) -> pd.DataFrame:
@@ -132,8 +157,7 @@ def to_table(raw: pd.DataFrame, senators: pd.DataFrame) -> pd.DataFrame:
 
 def build(settings: Settings) -> None:
     senators = load_senators(settings)
-    bios = to_table(read_raw(settings), senators)
-    check_history(bios, settings)
+    bios = to_table(keep_current_pages(read_raw(settings), settings), senators)
     out = settings.processed_dir(PART) / "bios.parquet"
     write_table(bios[BIOS_SCHEMA.names], BIOS_SCHEMA, out)
     log.info("bios: %d rows, %d senators -> %s", len(bios), bios.bioguide_id.nunique(), out)

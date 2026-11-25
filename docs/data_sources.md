@@ -208,9 +208,10 @@ are undated current values and break the time rule (D9).
   (`configs/project.yaml`).
 - **License:** CC BY-SA 4.0 (attribute; share derived text under the same license).
 - **Builds:** `bios`.
-- **Snapshot: 2026-11-23** (first version: one date, 2023-12-31, + current): 176
-  senators, 171 with a 2023-12-31 version, 36 MB raw. To be replaced by the quarterly
-  collection (D15).
+- **Snapshot: 2026-11-24** (quarterly, D15): the version live on the first day of
+  each quarter from 2013-01-01 to 2026-10-01, plus 2023-12-31, plus the current one.
+  176 senators, 9,230 distinct versions (8 revisions that were only a redirect are
+  skipped). Raw: 993 text files (678 MB) and 750 edit-history files (19 MB).
 - **Quirks found:**
   - **Leakage:** Manchin's article as of 2023-12-31 does not mention his 2024
     switch to independent; the current one does. Current text can't be used for
@@ -226,7 +227,24 @@ are undated current values and break the time rule (D9).
     article (Gallego 2023: 4,069 raw words -> 193), so comments and `<ref>`s are
     removed with regexes before parsing. Removed pronunciation templates can leave
     `((); born`, so empty brackets are cleaned in a loop. Cleaned texts average
-    ~4,500 words (max ~15,000), about half of the raw wikitext.
+    ~3,600 words (median ~2,900, max ~15,300), about half of the raw wikitext.
+  - **Cleaning fixes from review (2026-11-25)**, measured on all 9,230 versions: 486
+    versions of 34 senators changed and 6,148 words were recovered; 63 versions lost at
+    most 18 words each, all image debris (`80px`, `frameless`, captions); texts with
+    leftover tag or markup debris dropped from 340 to 0.
+    - A `<ref …>` tag never spans a line break or another tag, and a `<ref>…</ref>`
+      match never runs across another `<ref`: a broken `<ref name="no pay raise"/`
+      (its `>` missing) used to delete the next paragraph (Burr 2016). Malformed tags
+      seen in real articles still count as tags (`<ref name>`,
+      `<ref name=Providence Journal>`, a curly closing quote), a bare `<ref` before
+      another tag is removed (Reid), and markup inside `<nowiki>` is treated as text
+      (Kim: a citation quoting `<ref>`).
+    - Images are removed at any depth: `'''<ref>…</ref>'''` becomes six apostrophes
+      once the ref is removed, which leaves bold markup open and nests the rest of the
+      article; an image link inside a paragraph was then missed, and the line rule for
+      leftover images deleted the whole paragraph (Moran, Kerry). That rule now only
+      removes lines that are pure image captions.
+    - Leftover bold/italic marks are removed (`Register'''s` -> `Register's`).
   - Infobox fields (education, spouse, …) are not stored (D15). Religion is no
     longer in politicians' infoboxes; occupation is rarely filled.
 

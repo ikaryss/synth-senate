@@ -3,14 +3,19 @@
 For each senator in `processed/senators/senators.parquet` (its `wikipedia_title`):
 
 1. **Edit history** (revision IDs and timestamps only, no text): every edit since
-   the first target date, plus the revision that was live on that date. Re-downloaded
-   on every run, because new edits keep arriving.
+   the first target date, plus the revision that was live on that date. The history
+   pages are list files (decisions.md D10): re-downloaded on every run, because new
+   edits keep arriving. The as-of answer is kept, unless it belongs to a different
+   page than the current history (the senator's `wikipedia_title` was corrected).
 2. **Target dates**: the first day of every year / quarter / month from `scope_start`
    to today (`bios.version_every`), plus any extra `bios.version_dates`, plus the
    current version. For each date, the version live at the END of that day (UTC).
 3. **Text**: only the distinct versions picked in step 2, several per request. An
    article not edited between two dates is downloaded once. A batch file never
    changes, so it is downloaded only once.
+
+Every answer is checked before it is saved (`parse.check_response`): MediaWiki sends
+errors with HTTP 200, and an error must never be stored as data.
 
     data/raw/bios/wikipedia/history/{bioguide_id}_{page:03d}.json
     data/raw/bios/wikipedia/history/{bioguide_id}_asof_{first date}.json
@@ -23,6 +28,7 @@ from __future__ import annotations
 import bisect
 import hashlib
 import logging
+import re
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlencode
@@ -30,7 +36,7 @@ from urllib.parse import urlencode
 import pandas as pd
 import yaml
 
-from synth_senate.bios.parse import parse_revisions, revision_list
+from synth_senate.bios.parse import check_response, page_id, parse_revisions, revision_list
 from synth_senate.common.config import DEFAULT_CONFIG, Settings
 from synth_senate.common.http import Downloader
 from synth_senate.common.tables import read_table
@@ -46,6 +52,21 @@ BATCH = 10  # versions per text request (each article can be ~0.3 MB)
 
 
 # --- configuration -------------------------------------------------------------------
+
+
+class BadConfig(ValueError):
+    """An invalid `bios` setting or `--dates` value."""
+
+
+def iso_date(value: object) -> str:
+    """A YYYY-MM-DD date (from --dates or bios.version_dates); anything else is an error."""
+    text = str(value).strip()
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
+        try:
+            return date.fromisoformat(text).isoformat()
+        except ValueError:
+            pass
+    raise BadConfig(f"{value!r} is not a date in YYYY-MM-DD form")
 
 
 def bios_config(config_path: Path = DEFAULT_CONFIG) -> dict:
@@ -124,10 +145,19 @@ def choose(revisions: list[dict], dates: list[str]) -> dict[str, str]:
 
 
 def read_history(folder: Path, bioguide_id: str) -> list[dict]:
-    """All revisions (ID + timestamp) saved for one senator, without duplicates."""
+    """All revisions (ID + timestamp) of the senator's current article, without
+    duplicates: the history pages plus as-of answers for the same page. An as-of answer
+    for a different, earlier page (title since corrected) is ignored."""
+    pages = sorted(folder.glob(f"{bioguide_id}_[0-9][0-9][0-9].json"))
+    if not pages:
+        return []
+    current = page_id(pages[0].read_bytes())
     seen = {}
     for path in sorted(folder.glob(f"{bioguide_id}_*.json")):
-        for rev in revision_list(path.read_bytes())[0]:
+        raw = path.read_bytes()
+        if page_id(raw) != current:
+            continue
+        for rev in revision_list(raw)[0]:
             seen[rev["revision_id"]] = rev
     return list(seen.values())
 
@@ -151,30 +181,41 @@ def load_senators(settings: Settings) -> pd.DataFrame:
 
 
 def fetch_history(d: Downloader, folder: Path, bioguide_id: str, title: str, first: str) -> None:
-    d.fetch(asof_url(title, first), folder / f"{bioguide_id}_asof_{first}.json")
     cont, page = None, 1
     while True:
         path = folder / f"{bioguide_id}_{page:03d}.json"
-        d.fetch(history_url(title, first, cont), path, force=True)
+        d.fetch(history_url(title, first, cont), path, force=True, validate=check_response)
         cont = revision_list(path.read_bytes())[1]
         if not cont:
             break
         page += 1
     for stale in folder.glob(f"{bioguide_id}_[0-9][0-9][0-9].json"):
-        if int(stale.stem.rsplit("_", 1)[1]) > page:  # history got shorter (deleted edits)
+        if int(stale.stem.rsplit("_", 1)[1]) > page:  # list got shorter (D10: list files)
             stale.unlink()
+    current = page_id((folder / f"{bioguide_id}_001.json").read_bytes())
+    asof = folder / f"{bioguide_id}_asof_{first}.json"
+    other_page = asof.exists() and page_id(asof.read_bytes()) != current
+    if other_page:
+        log.warning(
+            "%s: %s is now a different article; looking up %s again", bioguide_id, title, first
+        )
+    d.fetch(asof_url(title, first), asof, force=other_page, validate=check_response)
 
 
 def fetch_texts(d: Downloader, folder: Path, bioguide_id: str, wanted: list[str]) -> None:
     for i in range(0, len(wanted), BATCH):
         chunk = wanted[i : i + BATCH]
         path = folder / batch_name(bioguide_id, chunk)
-        d.fetch(text_url(chunk), path)
+        d.fetch(text_url(chunk), path, validate=check_response)
         got = {r["revision_id"] for r in parse_revisions(path.read_bytes())}
         missing = [r for r in chunk if r not in got]
         if missing and len(chunk) > 1:  # response cut short: get the rest one by one
             for rev in missing:
-                d.fetch(text_url([rev]), folder / batch_name(bioguide_id, [rev]))
+                d.fetch(
+                    text_url([rev]),
+                    folder / batch_name(bioguide_id, [rev]),
+                    validate=check_response,
+                )
 
 
 def collect(
@@ -188,8 +229,13 @@ def collect(
     cfg = bios_config(config_path)
     every = every or cfg.get("version_every", "quarter")
     if every not in PERIOD_MONTHS:
-        raise ValueError(f"bios.version_every must be one of {sorted(PERIOD_MONTHS)}: {every!r}")
-    extra = dates if dates is not None else [str(x) for x in cfg.get("version_dates") or []]
+        raise BadConfig(f"bios.version_every must be one of {sorted(PERIOD_MONTHS)}: {every!r}")
+    try:
+        extra = [
+            iso_date(x) for x in (dates if dates is not None else cfg.get("version_dates") or [])
+        ]
+    except BadConfig as e:
+        raise BadConfig(f"bios.version_dates / --dates: {e}") from None
     today = today or date.today().isoformat()
     targets = sorted(set(target_dates(settings.scope_start, every, today)) | set(extra))
 

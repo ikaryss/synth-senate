@@ -20,6 +20,7 @@ import sys
 
 from synth_senate.bios import build as bios_build
 from synth_senate.bios import collect as bios_collect
+from synth_senate.bios.parse import NoRevision
 from synth_senate.common.checks import CheckFailed
 from synth_senate.common.config import load_settings
 from synth_senate.common.http import DownloadError
@@ -50,6 +51,7 @@ def main(argv: list[str] | None = None) -> int:
     cb.add_argument(
         "--dates",
         nargs="+",
+        type=bios_collect.iso_date,
         metavar="YYYY-MM-DD",
         help="extra dates to collect (default: bios.version_dates in config)",
     )
@@ -78,7 +80,14 @@ def main(argv: list[str] | None = None) -> int:
             bios_collect.collect(settings, args.every, args.dates)
         elif (args.step, args.part) == ("build", "bios"):
             bios_build.build(settings)
-    except (CheckFailed, FileNotFoundError, DownloadError, UnknownDocumentType) as e:
+    except (
+        CheckFailed,
+        FileNotFoundError,
+        DownloadError,
+        UnknownDocumentType,
+        bios_collect.BadConfig,
+        NoRevision,
+    ) as e:
         logging.error("%s", e)
         return 1
     return 0
