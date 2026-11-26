@@ -181,6 +181,39 @@ version is in git history.
 - Consequences: re-run `collect senators` + `build senators` before building votes
   cast after the senators download; the build fails otherwise (by design).
 
+## D15. Bios come from dated Wikipedia revisions
+- 2026-11-24 · bios owner · **Proposed**
+- Decision:
+  - `bios` is built only from Wikipedia (MediaWiki API).
+  - Versions: for each senator, the version live at the end of the first day of every
+    quarter from `scope_start` to today (`bios.version_every`: year / quarter /
+    month), plus extra `bios.version_dates` (e.g. a model cutoff), plus the current one.
+  - The collector first downloads each article's edit history (IDs and dates only),
+    picks the version live on each date, and downloads only the **distinct** versions.
+    One row per distinct revision; a version live on several dates is stored once.
+  - Dates before an article existed, and revisions that are only a redirect, get no row.
+  - Text is the whole article as plain text: lead and all sections with their
+    sub-sections; end matter (References, External links, See also, …), templates
+    (infobox, citations), images and comments removed.
+  - Only the schema's minimum columns: no infobox fields, no party/state columns
+    (party and state come from `affiliations`).
+- Why: training examples from 2013 on need a bio dated before each vote (D9), so one
+  version per cutoff isn't enough. One version per edit would mean hundreds of
+  thousands of versions, mostly small fixes, reverts and vandalism. Quarterly keeps
+  every bio at most three months old. Wikipedia is the only biography source with
+  full revision history: Bioguide blocks scripts (403), Congress.gov member data has
+  no biography text, and Senate "Featured Biographies" has no current senators.
+- Open: whether prompts use the whole text (~3,600 words on average) or a part of it.
+- Amended 2026-11-25 (review, votes owner with bios owner):
+  - Wikipedia answers are checked before they are saved (`bios/parse.check_response`):
+    MediaWiki sends errors with HTTP 200, and an error must never be stored as data.
+  - If a senator's `wikipedia_title` is corrected to a different article, the as-of
+    lookup is redone for the new page, and versions not in the current article's edit
+    history (left from the earlier page) are skipped with a warning. Their raw files
+    stay (content files are never deleted, D10).
+  - Edit-history pages are list files (D10): re-downloaded every run, and pages beyond
+    the current end are removed.
+
 ## Open questions
 - Training and test windows: set later, in dataset configs.
 - Bill descriptions beyond the vote XML (CRS summaries or text from Congress.gov),

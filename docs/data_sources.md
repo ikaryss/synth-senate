@@ -196,25 +196,67 @@ are undated current values and break the time rule (D9).
 
 - **What:** full biography text, with complete revision history, so we can get
   the article exactly as it was on any date.
-- **URL:** `https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=ids|timestamp|content&rvslots=main&format=json&formatversion=2&titles={title}&rvlimit=1&rvstart={ISO timestamp}&rvdir=older`
-  returns the last revision at or before the timestamp. Drop `rvstart`/`rvdir`
-  for the current version. The article title comes from `senators.wikipedia_title`.
-- **Access:** no key; descriptive User-Agent, modest request rate.
+- **Requests** (`https://en.wikipedia.org/w/api.php?action=query&prop=revisions&format=json&formatversion=2&…`),
+  code in `src/synth_senate/bios/collect.py`:
+  - edit history: `titles={title}&redirects=1&rvprop=ids|timestamp&rvlimit=max&rvdir=older&rvend={first date}T23:59:59Z`
+    (500 edits per page, paged with `rvcontinue`);
+  - the version live on a date: `…&rvlimit=1&rvdir=older&rvstart={date}T23:59:59Z`;
+  - text of chosen versions: `revids={id}|{id}|…&rvprop=ids|timestamp|content&rvslots=main`
+    (10 per request; a response can be cut short, so missing ones are fetched alone).
+  The title comes from `senators.wikipedia_title`.
+- **Access:** no key; the project User-Agent and 1 request per second
+  (`configs/project.yaml`).
 - **License:** CC BY-SA 4.0 (attribute; share derived text under the same license).
 - **Builds:** `bios`.
-- **Quirk found (leakage):** Manchin's article as of 2023-12-31 (revision
-  1192658793) does not mention his 2024 switch to independent or anything from
-  2025. The current article (revision 1386632406, 2026-11-19) does. Current text
-  must never be used for test-period prompts.
+- **Snapshot: 2026-11-24** (quarterly, D15): the version live on the first day of
+  each quarter from 2013-01-01 to 2026-10-01, plus 2023-12-31, plus the current one.
+  176 senators, 9,230 distinct versions (8 revisions that were only a redirect are
+  skipped). Raw: 993 text files (678 MB) and 750 edit-history files (19 MB).
+- **Quirks found:**
+  - **Leakage:** Manchin's article as of 2023-12-31 does not mention his 2024
+    switch to independent; the current one does. Current text can't be used for
+    past windows (the time rule handles this through `version_date`).
+  - **No article yet:** on 2023-12-31, three senators (Armstrong, Graham, Helmy) had
+    no article at all, and for two (Moreno, Sheehy) the title was only a redirect to
+    an election page. Such dates get no row.
+  - **Edit counts:** busy articles have thousands of edits since 2013, mostly small
+    fixes and reverts, so we take versions on fixed dates, not one per edit.
+  - **Cleaning** (`bios/parse.py`): keeping only top-level sections lost up to 90%
+    of some articles, because most text sits in sub-sections (`=== House tenure ===`);
+    sub-sections are kept. One unclosed tag made the parser drop the rest of an
+    article (Gallego 2023: 4,069 raw words -> 193), so comments and `<ref>`s are
+    removed with regexes before parsing. Removed pronunciation templates can leave
+    `((); born`, so empty brackets are cleaned in a loop. Cleaned texts average
+    ~3,600 words (median ~2,900, max ~15,300), about half of the raw wikitext.
+  - **Cleaning fixes from review (2026-11-25)**, measured on all 9,230 versions: 486
+    versions of 34 senators changed and 6,148 words were recovered; 63 versions lost at
+    most 18 words each, all image debris (`80px`, `frameless`, captions); texts with
+    leftover tag or markup debris dropped from 340 to 0.
+    - A `<ref …>` tag never spans a line break or another tag, and a `<ref>…</ref>`
+      match never runs across another `<ref`: a broken `<ref name="no pay raise"/`
+      (its `>` missing) used to delete the next paragraph (Burr 2016). Malformed tags
+      seen in real articles still count as tags (`<ref name>`,
+      `<ref name=Providence Journal>`, a curly closing quote), a bare `<ref` before
+      another tag is removed (Reid), and markup inside `<nowiki>` is treated as text
+      (Kim: a citation quoting `<ref>`).
+    - Images are removed at any depth: `'''<ref>…</ref>'''` becomes six apostrophes
+      once the ref is removed, which leaves bold markup open and nests the rest of the
+      article; an image link inside a paragraph was then missed, and the line rule for
+      leftover images deleted the whole paragraph (Moran, Kerry). That rule now only
+      removes lines that are pure image captions.
+    - Leftover bold/italic marks are removed (`Register'''s` -> `Register's`).
+  - Infobox fields (education, spouse, …) are not stored (D15). Religion is no
+    longer in politicians' infoboxes; occupation is rarely filled.
 
 ## Bioguide (bioguide.congress.gov)
 
 - **What:** the official short biography of every member.
 - **Status:** per-member JSON (`/search/bio/{bioguide_id}.json`) returns
   **HTTP 403** to scripted requests (tested 2026-11-22). Don't try to get around
-  this. Look for the site's official bulk download (reportedly on the
-  "Browse Bios" search page) or ask the Library of Congress. Until then, use
-  Wikipedia + congress-legislators + Congress.gov member data.
+  this. Not used (D15).
+- A third-party GitHub copy of Bioguide texts exists, but it is a single undated
+  snapshot (about late 2024: no 119th-Congress members, Manchin's switch already
+  included), so it can't give versions as of earlier dates. Not used.
 
 ## Not usable
 

@@ -15,3 +15,11 @@ http:
   # Pause between two requests (seconds). senate.gov blocked us for a while (HTTP 403)
   # after ~360 requests at 0.5 s, so we use 1 s.
   delay_seconds: 1.0
+
+bios:
+  # How often to take a snapshot of each senator's article, from scope_start to today:
+  # year | quarter | month (the version live at the end of the first day of each
+  # period). Only distinct versions are downloaded and stored (decisions.md D15).
+  version_every: quarter
+  # Extra dates to include, e.g. a model's training cutoff.
+  version_dates: ["2023-12-31"]

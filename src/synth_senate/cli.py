@@ -4,6 +4,8 @@
     synth-senate build senators
     synth-senate collect votes [--congress N] [--session S] [--force]
     synth-senate build votes
+    synth-senate collect bios [--every year|quarter|month] [--dates YYYY-MM-DD ...]
+    synth-senate build bios
 
 `collect` downloads source files into data/raw/, `build` turns them into the
 tables in data/processed/. Uploading and downloading to/from Hugging Face is done
@@ -16,6 +18,9 @@ import argparse
 import logging
 import sys
 
+from synth_senate.bios import build as bios_build
+from synth_senate.bios import collect as bios_collect
+from synth_senate.bios.parse import NoRevision
 from synth_senate.common.checks import CheckFailed
 from synth_senate.common.config import load_settings
 from synth_senate.common.http import DownloadError
@@ -37,11 +42,25 @@ def main(argv: list[str] | None = None) -> int:
     cv.add_argument("--congress", type=int, help="only this Congress (default: config range)")
     cv.add_argument("--session", type=int, choices=[1, 2], help="only this session")
     cv.add_argument("--force", action="store_true", help="download vote files again")
+    cb = collect_parts.add_parser("bios", help="dated Wikipedia versions (needs senators)")
+    cb.add_argument(
+        "--every",
+        choices=["year", "quarter", "month"],
+        help="snapshot spacing from scope_start (default: bios.version_every in config)",
+    )
+    cb.add_argument(
+        "--dates",
+        nargs="+",
+        type=bios_collect.iso_date,
+        metavar="YYYY-MM-DD",
+        help="extra dates to collect (default: bios.version_dates in config)",
+    )
 
     build = steps.add_parser("build", help="build tables in data/processed/")
     build_parts = build.add_subparsers(dest="part", required=True)
     build_parts.add_parser("senators", help="senators + affiliations")
     build_parts.add_parser("votes", help="rollcalls + votes (needs senators)")
+    build_parts.add_parser("bios", help="bios (needs senators)")
 
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
@@ -57,7 +76,18 @@ def main(argv: list[str] | None = None) -> int:
             senators_build.build(settings)
         elif (args.step, args.part) == ("build", "votes"):
             votes_build.build(settings)
-    except (CheckFailed, FileNotFoundError, DownloadError, UnknownDocumentType) as e:
+        elif (args.step, args.part) == ("collect", "bios"):
+            bios_collect.collect(settings, args.every, args.dates)
+        elif (args.step, args.part) == ("build", "bios"):
+            bios_build.build(settings)
+    except (
+        CheckFailed,
+        FileNotFoundError,
+        DownloadError,
+        UnknownDocumentType,
+        bios_collect.BadConfig,
+        NoRevision,
+    ) as e:
         logging.error("%s", e)
         return 1
     return 0
