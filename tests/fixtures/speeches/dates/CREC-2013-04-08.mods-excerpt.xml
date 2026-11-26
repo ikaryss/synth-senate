@@ -1,0 +1,26 @@
+<mods xmlns="http://www.loc.gov/mods/v3">
+  <originInfo>
+    <publisher>U.S. Government Printing Office</publisher>
+    <dateIssued encoding="w3cdtf">2013-04-08</dateIssued>
+    <issuance>continuing</issuance>
+    <frequency authority="marcfrequency">daily</frequency>
+  </originInfo>
+  <relatedItem type="constituent">
+    <titleInfo>
+      <title>House of Representatives</title>
+      <partName>Senate</partName>
+    </titleInfo>
+    <part type="article">
+      <extent unit="pages">
+        <start>S2439</start>
+        <end>S2439</end>
+      </extent>
+    </part>
+    <extension>
+      <granuleClass>SENATE</granuleClass>
+      <accessId>CREC-2013-04-08-pt1-PgS2439</accessId>
+      <subGranuleClass>CALLTOORDER</subGranuleClass>
+      <granuleDate>2013-04-08</granuleDate>
+    </extension>
+  </relatedItem>
+</mods>

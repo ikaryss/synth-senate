@@ -28,7 +28,7 @@ and `hf download` map folders one to one. `data/` and `.env` are git-ignored.
 | `senators` | votes owner | `senators`, `affiliations` | [congress-legislators](https://github.com/unitedstates/congress-legislators) |
 | `votes` | votes owner | `rollcalls`, `votes` | senate.gov roll-call vote XML |
 | `bios` | bios owner | `bios` | to do |
-| `speeches` | speeches owner | `speeches` | to do |
+| `speeches` | speeches owner | `speeches` | GovInfo Congressional Record |
 
 ## Setup (once per machine)
 
@@ -91,6 +91,10 @@ uv run synth-senate build senators
 uv run synth-senate collect votes             # all Congresses in configs/project.yaml
 uv run synth-senate collect votes --congress 119 --session 2   # just one session
 uv run synth-senate build votes               # needs the senators tables
+
+uv run synth-senate collect speeches          # 2013-01-03 through today
+uv run synth-senate collect speeches --start 2026-01-01 --end 2026-11-25
+uv run synth-senate build speeches            # needs senators + rollcalls; discards source content
 ```
 
 - `collect` skips files that are already on disk, so after `hf download` it only
