@@ -1,0 +1,92 @@
+<mods xmlns="http://www.loc.gov/mods/v3">
+  <originInfo>
+    <publisher>U.S. Government Publishing Office</publisher>
+    <dateIssued encoding="w3cdtf">2015-01-07</dateIssued>
+    <issuance>continuing</issuance>
+    <frequency authority="marcfrequency">daily</frequency>
+  </originInfo>
+  <relatedItem type="constituent">
+    <titleInfo>
+      <title>STATEMENTS ON INTRODUCED BILLS AND JOINT RESOLUTIONS</title>
+      <partName>Senate</partName>
+    </titleInfo>
+    <part type="article">
+      <extent unit="pages">
+        <start>S60</start>
+        <end>S66</end>
+      </extent>
+    </part>
+    <extension>
+      <granuleClass>SENATE</granuleClass>
+      <accessId>CREC-2015-01-07-pt1-PgS60</accessId>
+      <subGranuleClass>SSTATEMENTS</subGranuleClass>
+      <granuleDate>2015-01-07</granuleDate>
+      <congMember bioGuideId="L000174" chamber="S" congress="114" party="D" role="SPEAKING" state="VT">
+        <name type="parsed">Mr. LEAHY</name>
+        <name type="authority-fnf">Patrick J. Leahy</name>
+      </congMember>
+      <congMember bioGuideId="F000062" chamber="S" congress="114" party="D" role="SPEAKING" state="CA">
+        <name type="parsed">Mrs. FEINSTEIN</name>
+        <name type="authority-fnf">Dianne Feinstein</name>
+      </congMember>
+      <congMember bioGuideId="A000360" chamber="S" congress="114" party="R" role="SPEAKING" state="TN">
+        <name type="parsed">Mr. ALEXANDER</name>
+        <name type="authority-fnf">Lamar Alexander</name>
+      </congMember>
+      <congMember bioGuideId="B001267" chamber="S" congress="114" party="D" role="SPEAKING" state="CO">
+        <name type="parsed">Mr. BENNET</name>
+        <name type="authority-fnf">Michael F. Bennet</name>
+      </congMember>
+      <congMember bioGuideId="B001288" chamber="S" congress="114" party="D" role="SPEAKING" state="NJ">
+        <name type="parsed">Mr. BOOKER</name>
+        <name type="authority-fnf">Cory A. Booker</name>
+      </congMember>
+      <congMember bioGuideId="B001135" chamber="S" congress="114" party="R" role="SPEAKING" state="NC">
+        <name type="parsed">Mr. BURR</name>
+        <name type="authority-fnf">Richard Burr</name>
+      </congMember>
+      <congMember bioGuideId="K000383" chamber="S" congress="114" party="I" role="SPEAKING" state="ME">
+        <name type="parsed">Mr. KING</name>
+        <name type="authority-fnf">Angus S. King Jr.</name>
+      </congMember>
+    </extension>
+  </relatedItem>
+  <relatedItem type="constituent">
+    <titleInfo>
+      <title>Introductory Statement on S. 108</title>
+      <partName>Senate</partName>
+    </titleInfo>
+    <part type="article">
+      <extent unit="pages">
+        <start>S61</start>
+        <end>S66</end>
+      </extent>
+    </part>
+    <extension>
+      <granuleClass>SENATE</granuleClass>
+      <accessId>CREC-2015-01-07-pt1-PgS61-2</accessId>
+      <subGranuleClass>SSTATEMENTSIND</subGranuleClass>
+      <granuleDate>2015-01-07</granuleDate>
+      <congMember bioGuideId="A000360" chamber="S" congress="114" party="R" role="SPEAKING" state="TN">
+        <name type="parsed">Mr. ALEXANDER</name>
+        <name type="authority-fnf">Lamar Alexander</name>
+      </congMember>
+      <congMember bioGuideId="B001267" chamber="S" congress="114" party="D" role="SPEAKING" state="CO">
+        <name type="parsed">Mr. BENNET</name>
+        <name type="authority-fnf">Michael F. Bennet</name>
+      </congMember>
+      <congMember bioGuideId="B001288" chamber="S" congress="114" party="D" role="SPEAKING" state="NJ">
+        <name type="parsed">Mr. BOOKER</name>
+        <name type="authority-fnf">Cory A. Booker</name>
+      </congMember>
+      <congMember bioGuideId="B001135" chamber="S" congress="114" party="R" role="SPEAKING" state="NC">
+        <name type="parsed">Mr. BURR</name>
+        <name type="authority-fnf">Richard Burr</name>
+      </congMember>
+      <congMember bioGuideId="K000383" chamber="S" congress="114" party="I" role="SPEAKING" state="ME">
+        <name type="parsed">Mr. KING</name>
+        <name type="authority-fnf">Angus S. King Jr.</name>
+      </congMember>
+    </extension>
+  </relatedItem>
+</mods>

@@ -214,6 +214,65 @@ version is in git history.
   - Edit-history pages are list files (D10): re-downloaded every run, and pages beyond
     the current end are removed.
 
+## D16. Speeches source cache and reproducible collection
+- 2026-11-25 · speeches owner · **Accepted**
+- Decision: speeches are rebuilt from public GovInfo issue ZIPs, never from a
+  previous CSV or processed table. Extract the unchanged MODS, Senate HTML and
+  date fallback PDFs that parsing uses; record the archive URL, member path,
+  SHA-256, size and retrieval time for each member. Discard the ZIP immediately.
+  After a validated Parquet write and read-back comparison, discard the extracted
+  speeches content too, retaining its manifests and collection metadata. This
+  supersedes D10's local retention and raw-content upload requirements for speeches
+  only, as reflected in AGENTS.md. Other parts continue to follow D10.
+- Why: keep the speeches disk footprint small while retaining precise source
+  identities and integrity checks. Source disposal trades offline rebuilds for
+  storage: `collect speeches` must fetch the sources again before another build.
+  A top-up collection rehydrates earlier disposed sources too, so the next build
+  cannot silently shrink the table. Before disposal, complete issues are skipped.
+
+## D17. Conservative dates for overnight Senate proceedings
+- 2026-11-25 · speeches owner · **Accepted**
+- Decision: use each book's printed Senate calendar date, with an opening PDF
+  fallback when the HTML date is incomplete. Advance uncertain turns to the latest
+  calendar date supported by the book's proceedings, including explicit dated
+  adjournment text and its numbered roll calls matched to the official roll-call
+  table. Apply the conservative date in `speech_date` itself.
+  An article ending before a later, officially dated roll call has that vote's
+  date as an upper bound; overlapping pages remain conservatively dated.
+- Why: the MODS issue date can be a legislative day, and even a correct printed
+  opening date can precede debate after midnight. Date-only context must not make
+  that later debate available to an earlier vote. Conservative dates sacrifice
+  some usable earlier context rather than introducing future content.
+
+## D18. One copy of each statement, excluding inserted documents
+- 2026-11-25 · speeches owner · **Accepted**
+- Decision: retain the original named-turn boundaries and their turn indices.
+  Exclude presiding-officer and clerk turns. Resolve speakers only within the
+  article's MODS speaking-member list; ambiguous or noncanonical IDs stay null.
+  Prefer the umbrella article for introduced-bill statements when MODS identifies
+  its enclosed individual copies. Parse a granule once across issue aliases,
+  preferring the shortest package ID, then lexical order. A repackaged book with
+  changed book labels is also kept once only when its complete article inventory,
+  printed-page IDs, titles, categories, speakers, conservative dates and rendered
+  text match; ignore only the generated Record header. Fail validation on any
+  remaining identical text longer than 500 characters for the same senator/date.
+  End a turn at the Record's editorial insertion formula and omit the following
+  inserted material until the next original speaker boundary.
+  When distinct inserted notices leave an identical consent introduction over
+  500 characters for the same senator and date, retain its first stable
+  source ID once. Require insertion-boundary evidence for every copy; other
+  identical long texts still fail validation. Section-title variants do not
+  change the spoken introduction.
+  Also retain one copy of an identical long procedural absence announcement for
+  the same identified senator/date only when every copy consists of an absence
+  notice in a cloture or executive-calendar/session article with a live numbered
+  roll-call result. These announcements can genuinely be repeated at separate
+  votes; their intentional collapse is logged, rather than treating the source
+  articles as duplicates. Ordinary repeated debate is not covered by this rule.
+- Why: individual bill articles and issue aliases repeat published statements;
+  spending lists, letters and similar inserted documents are not the speaker's
+  own words. Stable source-based IDs remain recoverable from the manifests.
+
 ## Open questions
 - Training and test windows: set later, in dataset configs.
 - Bill descriptions beyond the vote XML (CRS summaries or text from Congress.gov),

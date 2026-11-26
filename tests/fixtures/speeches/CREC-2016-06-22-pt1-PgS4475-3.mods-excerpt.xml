@@ -1,0 +1,30 @@
+<mods xmlns="http://www.loc.gov/mods/v3">
+  <originInfo>
+    <publisher>U.S. Government Publishing Office</publisher>
+    <dateIssued encoding="w3cdtf">2016-06-22</dateIssued>
+    <issuance>continuing</issuance>
+    <frequency authority="marcfrequency">daily</frequency>
+  </originInfo>
+  <relatedItem type="constituent">
+    <titleInfo>
+      <title>NOTICE OF ADOPTION OF REGULATIONS AND TRANSMITTAL FOR CONGRESSIONAL APPROVAL</title>
+      <partName>Senate</partName>
+    </titleInfo>
+    <part type="article">
+      <extent unit="pages">
+        <start>S4475</start>
+        <end>S4516</end>
+      </extent>
+    </part>
+    <extension>
+      <granuleClass>SENATE</granuleClass>
+      <accessId>CREC-2016-06-22-pt1-PgS4475-3</accessId>
+      <subGranuleClass>ALLOTHER</subGranuleClass>
+      <granuleDate>2016-06-22</granuleDate>
+      <congMember bioGuideId="H000338" chamber="S" congress="114" party="R" role="SPEAKING" state="UT">
+        <name type="parsed">Mr. HATCH</name>
+        <name type="authority-fnf">Orrin G. Hatch</name>
+      </congMember>
+    </extension>
+  </relatedItem>
+</mods>

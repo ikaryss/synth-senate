@@ -1,0 +1,133 @@
+<mods xmlns="http://www.loc.gov/mods/v3">
+  <originInfo>
+    <publisher>U.S. Government Publishing Office</publisher>
+    <dateIssued encoding="w3cdtf">2022-12-20</dateIssued>
+    <issuance>continuing</issuance>
+    <frequency authority="marcfrequency">daily</frequency>
+  </originInfo>
+  <relatedItem type="constituent">
+    <titleInfo>
+      <title>Senate</title>
+      <partName>Senate</partName>
+    </titleInfo>
+    <part type="article">
+      <extent unit="pages">
+        <start>S7787</start>
+        <end>S7787</end>
+      </extent>
+    </part>
+    <extension>
+      <granuleClass>SENATE</granuleClass>
+      <accessId>CREC-2022-12-20-pt1-PgS-FrontMatter</accessId>
+      <subGranuleClass>FRONTMATTER</subGranuleClass>
+      <granuleDate>2022-12-20</granuleDate>
+    </extension>
+  </relatedItem>
+  <relatedItem type="constituent">
+    <titleInfo>
+      <title>Senate</title>
+      <partName>Senate</partName>
+    </titleInfo>
+    <part type="article">
+      <extent unit="pages">
+        <start>S7787</start>
+        <end>S7787</end>
+      </extent>
+    </part>
+    <extension>
+      <granuleClass>SENATE</granuleClass>
+      <accessId>CREC-2022-12-20-pt1-PgS7787</accessId>
+      <subGranuleClass>CALLTOORDER</subGranuleClass>
+      <granuleDate>2022-12-20</granuleDate>
+    </extension>
+  </relatedItem>
+  <relatedItem type="constituent">
+    <titleInfo>
+      <title>Senate</title>
+      <partName>Senate</partName>
+    </titleInfo>
+    <part type="article">
+      <extent unit="pages">
+        <start>S8553</start>
+        <end>S8553</end>
+      </extent>
+    </part>
+    <extension>
+      <granuleClass>SENATE</granuleClass>
+      <accessId>CREC-2022-12-20-pt2-PgS-FrontMatter</accessId>
+      <subGranuleClass>FRONTMATTER</subGranuleClass>
+      <granuleDate>2022-12-20</granuleDate>
+    </extension>
+  </relatedItem>
+  <relatedItem type="constituent">
+    <titleInfo>
+      <title>EXPLANATORY STATEMENT SUBMITTED BY MR. LEAHY, CHAIR OF THE SENATE COMMITTEE ON APPROPRIATIONS, REGARDING H.R. 2617, CONSOLIDATED APPROPRIATIONS ACT, 2023</title>
+      <partName>Senate</partName>
+    </titleInfo>
+    <part type="article">
+      <extent unit="pages">
+        <start>S8553</start>
+        <end>S9323</end>
+      </extent>
+    </part>
+    <extension>
+      <granuleClass>SENATE</granuleClass>
+      <accessId>CREC-2022-12-20-pt2-PgS8553-2</accessId>
+      <subGranuleClass>ALLOTHER</subGranuleClass>
+      <granuleDate>2022-12-20</granuleDate>
+      <bill congress="117" context="OTHER" number="14" type="SCONRES" />
+      <bill congress="117" context="OTHER" number="329" type="SRES" />
+      <bill congress="117" context="OTHER" number="442" type="SRES" />
+      <bill congress="117" context="OTHER" number="443" type="SRES" />
+      <bill congress="117" context="OTHER" number="1151" type="HRES" />
+      <bill congress="117" context="TITLE" number="2617" type="HR" />
+      <bill congress="117" context="OTHER" number="7900" type="HR" />
+      <bill congress="117" context="OTHER" number="8282" type="HR" />
+    </extension>
+  </relatedItem>
+  <relatedItem type="constituent">
+    <titleInfo>
+      <title>Senate</title>
+      <partName>Senate</partName>
+    </titleInfo>
+    <part type="article">
+      <extent unit="pages">
+        <start>S9325</start>
+        <end>S9325</end>
+      </extent>
+    </part>
+    <extension>
+      <granuleClass>SENATE</granuleClass>
+      <accessId>CREC-2022-12-20-pt3-PgS-FrontMatter</accessId>
+      <subGranuleClass>FRONTMATTER</subGranuleClass>
+      <granuleDate>2022-12-20</granuleDate>
+    </extension>
+  </relatedItem>
+  <relatedItem type="constituent">
+    <titleInfo>
+      <title>EXPLANATORY STATEMENT SUBMITTED BY MR. LEAHY, CHAIR OF THE SENATE COMMITTEE ON APPROPRIATIONS, REGARDING H.R. 2617, CONSOLIDATED APPROPRIATIONS ACT, 2023</title>
+      <partName>Senate</partName>
+    </titleInfo>
+    <part type="article">
+      <extent unit="pages">
+        <start>S9325</start>
+        <end>S9591</end>
+      </extent>
+    </part>
+    <extension>
+      <granuleClass>SENATE</granuleClass>
+      <accessId>CREC-2022-12-20-pt3-PgS9325-2</accessId>
+      <subGranuleClass>ALLOTHER</subGranuleClass>
+      <granuleDate>2022-12-20</granuleDate>
+      <bill congress="117" context="TITLE" number="2617" type="HR" />
+      <congMember bioGuideId="L000174" chamber="S" congress="117" party="D" role="SPEAKING" state="VT">
+        <name type="parsed">Mr. LEAHY</name>
+        <name type="authority-fnf">Patrick J. Leahy</name>
+      </congMember>
+      <congMember bioGuideId="S000148" chamber="S" congress="117" party="D" role="SPEAKING" state="NY">
+        <name type="parsed">Mr. SCHUMER</name>
+        <name type="authority-fnf">Charles E. Schumer</name>
+      </congMember>
+    </extension>
+  </relatedItem>
+</mods>

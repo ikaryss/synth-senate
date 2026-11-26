@@ -1,0 +1,112 @@
+<mods xmlns="http://www.loc.gov/mods/v3">
+  <originInfo>
+    <publisher>U.S. Government Printing Office</publisher>
+    <dateIssued encoding="w3cdtf">2013-01-03</dateIssued>
+    <issuance>continuing</issuance>
+    <frequency authority="marcfrequency">daily</frequency>
+  </originInfo>
+  <relatedItem type="constituent">
+    <titleInfo>
+      <title>CONGRESSIONAL RECORD</title>
+      <partName>House</partName>
+    </titleInfo>
+    <part type="article">
+      <extent unit="pages">
+        <start>H1</start>
+        <end>H1</end>
+      </extent>
+    </part>
+    <extension>
+      <granuleClass>HOUSE</granuleClass>
+      <accessId>CREC-2013-01-03-pt1-PgH-FrontMatter-3</accessId>
+      <subGranuleClass>FRONTMATTER</subGranuleClass>
+      <granuleDate>2013-01-03</granuleDate>
+    </extension>
+  </relatedItem>
+  <relatedItem type="constituent">
+    <titleInfo>
+      <title>INFORMING THE PRESIDENT OF THE UNITED STATES THAT A QUORUM OF EACH HOUSE IS ASSEMBLED</title>
+      <partName>Senate</partName>
+    </titleInfo>
+    <part type="article">
+      <extent unit="pages">
+        <start>S6</start>
+        <end>S6</end>
+      </extent>
+    </part>
+    <extension>
+      <granuleClass>SENATE</granuleClass>
+      <accessId>CREC-2013-01-03-pt1-PgS6-3</accessId>
+      <subGranuleClass>ALLOTHER</subGranuleClass>
+      <granuleDate>2013-01-03</granuleDate>
+      <bill congress="113" context="HEADERLINE" number="1" type="SRES" />
+      <bill congress="113" context="OTHER" number="1" type="SRES" />
+      <congMember bioGuideId="R000146" chamber="S" congress="113" party="D" role="SPEAKING" state="NV">
+        <name type="parsed">Mr. REID</name>
+        <name type="authority-fnf">Harry Reid</name>
+      </congMember>
+      <congMember bioGuideId="M000355" chamber="S" congress="113" party="R" role="SPEAKING" state="KY">
+        <name type="parsed">Mr. McCONNELL</name>
+        <name type="authority-fnf">Mitch McConnell</name>
+      </congMember>
+    </extension>
+  </relatedItem>
+  <relatedItem type="constituent">
+    <titleInfo>
+      <title>OPENING OF THE 113TH CONGRESS</title>
+      <partName>Senate</partName>
+    </titleInfo>
+    <part type="article">
+      <extent unit="pages">
+        <start>S9</start>
+        <end>S10</end>
+      </extent>
+    </part>
+    <extension>
+      <granuleClass>SENATE</granuleClass>
+      <accessId>CREC-2013-01-03-pt1-PgS9-2</accessId>
+      <subGranuleClass>ALLOTHER</subGranuleClass>
+      <granuleDate>2013-01-03</granuleDate>
+      <congMember bioGuideId="M000355" chamber="S" congress="113" party="R" role="SPEAKING" state="KY">
+        <name type="parsed">Mr. McCONNELL</name>
+        <name type="authority-fnf">Mitch McConnell</name>
+      </congMember>
+    </extension>
+  </relatedItem>
+  <relatedItem type="constituent">
+    <titleInfo>
+      <title>Senate</title>
+      <partName>Senate</partName>
+    </titleInfo>
+    <part type="article">
+      <extent unit="pages">
+        <start>S1</start>
+        <end>S1</end>
+      </extent>
+    </part>
+    <extension>
+      <granuleClass>SENATE</granuleClass>
+      <accessId>CREC-2013-01-03-pt1-PgS1</accessId>
+      <subGranuleClass>CALLTOORDER</subGranuleClass>
+      <granuleDate>2013-01-03</granuleDate>
+    </extension>
+  </relatedItem>
+  <relatedItem type="constituent">
+    <titleInfo>
+      <title>CONGRESSIONAL RECORD</title>
+      <partName>Senate</partName>
+    </titleInfo>
+    <part type="article">
+      <extent unit="pages">
+        <start>S1</start>
+        <end>S1</end>
+      </extent>
+    </part>
+    <extension>
+      <granuleClass>SENATE</granuleClass>
+      <accessId>CREC-2013-01-03-pt1-PgS-FrontMatter-15</accessId>
+      <subGranuleClass>FRONTMATTER</subGranuleClass>
+      <granuleDate>2013-01-03</granuleDate>
+    </extension>
+  </relatedItem>
+</mods>
