@@ -1,146 +1,160 @@
 # Experiments
 
-This file lists the experiments we plan to run, so we can divide the work and track
-what is done. Each experiment has an ID, a goal, a setup, and a status. Update the
-status as you go (`idea` → `planned` → `running` → `done`) and add a link to the
-results when done. Add new ideas at the end of the right section.
+Status: `idea` → assignee (Serra / Saliha / Nikolai) → `done`. IDs are short codes by
+section (B = baselines, P = prompting, S = one senator, G = groups, C = checks / analyses,
+A = ablations, E = extra) so we can refer to experiments in chat and in results.
 
-## The task
+**Proposal mapping.** The proposal compares a party-line baseline (B) with three
+conditions: a persona prompt (P1), a persona prompt with past votes (P2), and
+fine-tuning on past votes (S, G). RQ1 = accuracy vs. the baseline; RQ2 = votes where
+senators break with their party (homogenization); RQ3 = comparing the conditions;
+RQ4 = error patterns (C). A and E go beyond the proposal.
 
-Given one senator and one Senate roll-call vote, predict whether the senator voted
-**Yea** or **Nay**. (Other positions, like Not Voting or Present, are left out.)
+**Setup.** Each example is one senator on one roll call. Input `x`: the voting matter
+from `rollcalls`, plus optional information from `affiliations`, `bios`, `speeches`
+and the senator's past `votes`, all dated before the vote (time rule). Output `y`:
+the senator's position from `votes` (Yea / Nay; see open questions). Train on votes
+from `scope_start` to the model cutoff, test on votes after it. Metric: accuracy,
+overall and on votes where the senator broke with their caucus majority.
 
-## What the model can use
+## Baselines
 
-Each example can include any of these, depending on the experiment:
+Simple rules that need no model, used as yardsticks for every other result.
+Senators vote with their party most of the time, so a rule like "vote with your
+caucus" already gets most votes right. If an AI scores 91% but this rule scores 90%,
+the AI adds only about one point, not 91. So we always report the AI's score next to
+these baselines (RQ1). The baselines matter most for the votes where a senator breaks
+with their party: the party-line rule gets every one of those wrong by definition,
+so any of them the AI gets right is real evidence that it understands the individual
+senator, not just their party (RQ2). B1 is the lowest bar; B2 is the proposal's
+party-line baseline and the main number to beat; B3 is the same idea using only what
+the senator did before, so it doesn't peek at other senators' votes that day.
 
-| Input | Table | Example |
+| ID | Experiment | Status |
 |---|---|---|
-| The vote itself | `rollcalls`, `measures`, `measure_summaries` | "Motion to invoke cloture on S. 5, the Laken Riley Act", with the bill's summary |
-| The senator's past votes | `votes` | how the senator voted on earlier roll calls |
-| Affiliations | `affiliations` | party, caucus, state on the vote date |
-| Biography | `bios` | the senator's Wikipedia article as it was before the vote |
-| Floor speeches | `speeches` | what the senator said on the floor before the vote |
+| B1 | Always Yea | idea |
+| B2 | Caucus majority on the same roll call (reference only: uses other senators' votes) | idea |
+| B3 | Senator's own pre-cutoff rate of voting with their caucus | idea |
 
-**Time rule:** every input must be dated before the vote. For example, a vote in May
-2018 uses the bio version from April 1, 2018 or earlier, never a later one.
+## Prompting, no training (proposal conditions 1 and 2)
 
-## Train and test split
+Here we use an existing model as it is, without training it, and ask it to vote
+as the senator. In P1 the prompt tells the model who the senator is (party, state,
+biography, recent speeches) and describes the vote. If P1 beats the baselines, the
+model can reason from a description of a person to how they'd vote. In P2 the prompt
+also shows how the senator voted on earlier roll calls. If P2 beats P1, seeing a
+senator's actual past behavior helps the model capture them as an individual,
+beyond their party and background. Together they answer whether prompting alone
+is enough, before we spend effort on training.
 
-- **Train:** votes from `scope_start` (2013-01-03) up to the model's training cutoff.
-- **Test:** votes after the cutoff. The model can't have read about these votes
-  during its own pre-training, so the test is fair.
+| ID | Experiment | Status |
+|---|---|---|
+| P1 | Persona prompt: voting matter + affiliations + bio + speeches | idea |
+| P2 | Persona prompt + the senator's past votes as examples | idea |
 
-## How we measure success
+## Fine-tuning on one senator (proposal condition 3)
 
-- **Accuracy:** share of test votes predicted correctly.
-- **Accuracy on "breaks":** the same, but only on votes where the senator voted
-  against the majority of their own caucus. Most votes follow the party line, so
-  these are the hard cases, and they show whether the model learned more than party.
-- Every result is compared with the baselines in section 1.
+Here we actually train the model: it learns from one senator's votes before the
+cutoff, and we test it on that senator's votes after the cutoff. Comparing S1 with
+P1 and P2 for the same senator answers RQ3: does training capture a senator better
+than just describing them in a prompt? S2 repeats S1 for several quite different
+senators, for example one who almost always votes with their party and one who often
+breaks with it. If the model only does well on the loyal ones, it is mostly learning
+party, not the person (RQ2).
 
----
+| ID | Experiment | Status |
+|---|---|---|
+| S1 | One senator, all inputs (`--bioguide_id X`) | idea |
+| S2 | S1 for several senators (loyal vs. often breaking with caucus, senior vs. new, D vs. R) | idea |
 
-## 1. Baselines
+## Fine-tuning on groups of senators
 
-Simple rules that need no model. A model is only interesting if it beats them.
+Instead of one model per senator, we train one model on many senators at once;
+each example says which senator it is about. This gives far more training data
+(about 380,000 examples for all senators, versus at most about 3,800 for one), and
+the model can learn patterns shared across senators. G1 compares this pooled model
+with the one-senator models on the same senators: does more, shared data beat
+specialization? G2 checks whether the number of senators in the group matters (10,
+50, all). G3 checks whether training on similar senators (same caucus, same state,
+same Congress) helps more than training on a random mix of the same size. G4 tests
+senators who have no Senate votes before the cutoff at all, such as those who joined
+in 2025: a one-senator model has nothing to learn from for them, but a pooled model
+may still predict them from their bio and party.
 
-**B1. Always Yea** · Status: idea
-- Goal: the score of always guessing the most common answer.
+| ID | Experiment | Status |
+|---|---|---|
+| G1 | Pooled model, senator identity in the input; compare with S1/S2 on the same senators | idea |
+| G2 | Random groups of different sizes (`--random N --seed S`) | idea |
+| G3 | Filtered groups: same caucus / state / Congress (`--filter`), vs. random groups of the same size | idea |
+| G4 | Senators with no pre-cutoff Senate votes (e.g. Moreno), pooled model only | idea |
 
-**B2. Caucus majority on the same vote** · Status: idea
-- Goal: the score of pure party-line voting.
-- Setup: predict whatever most of the senator's caucus voted on that roll call.
-- Note: uses other senators' votes on the same vote, so it is a reference point
-  only, not something a model may use.
+## Checks and analyses (run on every condition above)
 
-**B3. Past party loyalty** · Status: idea
-- Goal: party-line voting using only past information.
-- Setup: predict "votes with the caucus majority" for senators who did so often
-  before the cutoff, using each senator's own pre-cutoff record.
+These are not separate experiments but checks we run on the results of every
+condition above. A model can score high overall while making every senator vote like
+a typical member of their party, which hides exactly what the project is about. C1
+checks this (RQ2): how often the model gets party-breaking votes right, and whether
+each senator's predicted loyalty to their party matches their real loyalty or is
+pulled toward the party average. C2 looks for where the errors are (RQ4): are they
+worse for one party, for certain vote types (e.g. nominations vs. bills), or for
+certain kinds of senators? C3 repeats runs to see whether the model
+gives the same answers each time, since a model that changes its votes randomly is
+less trustworthy. C4 looks at concrete examples of right and wrong predictions, to
+explain the numbers in the report.
 
-## 2. Prompting an existing model (no training)
+| ID | Analysis | Status |
+|---|---|---|
+| C1 | Homogenization (RQ2): accuracy on party-breaking votes; does each senator's predicted party loyalty match their real one, or are senators pulled toward their party? | idea |
+| C2 | Errors by party, vote type and senator characteristics (RQ4) | idea |
+| C3 | Consistency: repeat each run a few times; do predictions change? | idea |
+| C4 | Qualitative: examples of successes and failures, e.g. topical issues and party-breaking votes | idea |
 
-**P1. Zero-shot** · Status: idea
-- Goal: can an off-the-shelf LLM predict votes from context alone?
-- Setup: one prompt per test example with the vote description, affiliations, bio
-  and recent speeches; the model answers Yea or Nay.
-- Compare with: baselines.
+## Ablations (on the best setup above)
 
-**P2. Few-shot with past votes** · Status: idea
-- Goal: do examples of the senator's past behavior help?
-- Setup: P1 plus a handful of the senator's earlier votes (vote description and how
-  they voted) in the prompt.
-- Compare with: P1.
+Take the best setup from above and remove one kind of input at a time, then
+compare with the full version. If accuracy drops a lot when an input is removed,
+that input matters; if it barely changes, the model doesn't really use it. For
+example, A4 shows whether the biographies help at all, and A5 the same for speeches.
+A1 keeps only past votes, to see whether behavior alone is enough. A2 and A3 show how
+much the model relies on party and state.
 
-## 3. Training a model on one senator
+| ID | Experiment | Status |
+|---|---|---|
+| A1 | Votes only: `--affiliations False --bios False --speeches False` | idea |
+| A2 | No affiliations | idea |
+| A3 | No state; no party/caucus (separately) | idea |
+| A4 | No bios | idea |
+| A5 | No speeches | idea |
 
-**S1. One senator, all inputs** · Status: idea
-- Goal: can a model learn one senator's voting from their past votes?
-- Setup: `make-dataset --bioguide_id X`; train on that senator's train-window votes,
-  test on their test-window votes.
-- Compare with: baselines, P1/P2 for the same senator.
+## Extra (if time allows)
 
-**S2. Several different senators** · Status: idea
-- Goal: does S1 work for different kinds of senators?
-- Setup: repeat S1 for a few senators chosen to differ: very loyal vs. often
-  breaking with their caucus, long-serving vs. recent, Democrat vs. Republican.
+Optional, if there is time. E1 tests the model on older votes it may have read
+about during its own pre-training (news, Wikipedia). If it does much better on those
+than on recent votes, part of its skill is memory rather than simulation, which
+supports our choice to test only on votes after the cutoff. E2 predicts whether the
+senator votes at all (versus "Not Voting"), which the main Yea/Nay task leaves out.
 
-## 4. Training one model on many senators
+| ID | Experiment | Status |
+|---|---|---|
+| E1 | Earlier Congresses with moving cutoffs: does seeing votes in pre-training help? | idea |
+| E2 | Predict participation too (Voted / Not Voting) | idea |
 
-**G1. Pooled model** · Status: idea
-- Goal: does one model trained on many senators beat one-senator models?
-- Setup: `make-dataset --bioguide_id s1,s2,...`; each example states which senator
-  it is about (name, affiliations, bio). About 380,000 training examples for all
-  senators vs. at most ~3,800 for one.
-- Compare with: S1/S2 on the same senators.
+## Open questions (with suggestions)
 
-**G2. Group size** · Status: idea
-- Goal: how much does the number of senators matter?
-- Setup: random groups of 10, 50 and all senators (`--random N --seed S`; the seed
-  makes the sample reproducible).
-
-**G3. Groups of similar senators** · Status: idea
-- Goal: do similar senators help each other?
-- Setup: groups filtered by caucus, state or Congress (`--filter ...`), compared
-  with random groups of the same size.
-
-**G4. New senators** · Status: idea
-- Goal: can a model predict senators it never saw vote?
-- Setup: test on senators with no Senate votes before the cutoff (e.g. Moreno,
-  Sheehy, McCormick), using a pooled model and their bio and affiliations.
-- Note: a one-senator model can't do this at all.
-
-## 5. Which inputs matter? (ablations)
-
-Run on the best setup from sections 3–4, removing one input at a time and comparing
-with the full version.
-
-**A1. Past votes only** · Status: idea
-- Setup: `--affiliations False --bios False --speeches False`.
-- Question: are past votes alone enough?
-
-**A2. No affiliations** · Status: idea
-- Setup: `--affiliations False`.
-- Question: how much does party/state information add?
-
-**A3. No state / no party and caucus** · Status: idea
-- Setup: remove only state, then only party and caucus.
-- Question: which of the two matters?
-
-**A4. No bios** · Status: idea
-- Setup: `--bios False`.
-- Question: do biographies help?
-
-**A5. No speeches** · Status: idea
-- Setup: `--speeches False`.
-- Question: do floor speeches help?
-
-## 6. If time allows
-
-**E1. Votes the model may already know** · Status: idea
-- Goal: does having read about votes during pre-training help the model predict them?
-- Setup: test on older Congresses (before the model's cutoff), moving the train/test
-  split back in time. Bios already have quarterly versions from 2013, so dated bios
-  exist for any cutoff.
-- Compare with: the same setup on post-cutoff votes.
+- **Which model?** It fixes the train/test split. Suggestion: Llama 3.1 8B Instruct.
+  Its model card gives a pretraining cutoff of December 2023, so we train on votes up
+  to 2023-12-31 (bios already include that date) and test on 2024 onward, as the
+  proposal planned. It is open, widely used, and small enough to fine-tune with LoRA
+  on a single GPU (e.g. UMich's Great Lakes cluster, or a free Colab GPU with 4-bit
+  training).
+- **Where to store results?** Suggestion: in the training repo, one folder per
+  experiment (`results/<ID>/`) with the dataset config, the metrics (a small JSON or
+  CSV) and the Hugging Face data version used. Large files (all predictions, trained
+  model weights) go to Hugging Face, e.g. a `synth-senate/results` dataset and one
+  model repo per trained model, linked from the results folder.
+- **Issue area (RQ4, check C2).** The proposal listed issue area in RQ4, but the current data
+  has no topic labels for votes, so we leave it out and analyze errors by party, vote
+  type and senator characteristics.
+- **`Not Voting`.** The main task is Yea/Nay, since Not Voting is mostly absence
+  rather than a position on the measure (and is usually treated as missing in vote
+  analysis). E2 predicts it separately.
