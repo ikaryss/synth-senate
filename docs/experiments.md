@@ -13,7 +13,8 @@ RQ4 = error patterns (C). A and E go beyond the proposal.
 **Setup.** Each example is one senator on one roll call. Input `x`: the voting matter
 from `rollcalls`, plus optional information from `affiliations`, `bios`, `speeches`
 and the senator's past `votes`, all dated before the vote (time rule). Output `y`:
-the senator's position from `votes` (Yea / Nay; see open questions). Train on votes
+the senator's position from `votes` (Yea / Nay; see open questions). `y` is the same
+in every experiment; the tables give each experiment's input `x`. Train on votes
 from `scope_start` to the model cutoff, test on votes after it. Metric: accuracy,
 overall and on votes where the senator broke with their caucus majority.
 
@@ -47,10 +48,10 @@ senator's actual past behavior helps the model capture them as an individual,
 beyond their party and background. Together they answer whether prompting alone
 is enough, before we spend effort on training.
 
-| ID | Experiment | Status |
-|---|---|---|
-| P1 | Persona prompt: voting matter + affiliations + bio + speeches | idea |
-| P2 | Persona prompt + the senator's past votes as examples | idea |
+| ID | Experiment | Input x | Status |
+|---|---|---|---|
+| P1 | Persona prompt: voting matter + affiliations + bio + speeches | rollcall + affiliations + bio + speeches | idea |
+| P2 | Persona prompt + the senator's past votes as examples | P1 + past votes (as examples in the prompt) | idea |
 
 ## Fine-tuning on one senator (proposal condition 3)
 
@@ -62,10 +63,10 @@ senators, for example one who almost always votes with their party and one who o
 breaks with it. If the model only does well on the loyal ones, it is mostly learning
 party, not the person (RQ2).
 
-| ID | Experiment | Status |
-|---|---|---|
-| S1 | One senator, all inputs (`--bioguide_id X`) | idea |
-| S2 | S1 for several senators (loyal vs. often breaking with caucus, senior vs. new, D vs. R) | idea |
+| ID | Experiment | Input x | Status |
+|---|---|---|---|
+| S1 | One senator, all inputs (`--bioguide_id X`) | rollcall + affiliations + bio + speeches + past votes (one senator) | idea |
+| S2 | S1 for several senators (loyal vs. often breaking with caucus, senior vs. new, D vs. R) | same as S1 | idea |
 
 ## Fine-tuning on groups of senators
 
@@ -81,12 +82,12 @@ senators who have no Senate votes before the cutoff at all, such as those who jo
 in 2025: a one-senator model has nothing to learn from for them, but a pooled model
 may still predict them from their bio and party.
 
-| ID | Experiment | Status |
-|---|---|---|
-| G1 | Pooled model, senator identity in the input; compare with S1/S2 on the same senators | idea |
-| G2 | Random groups of different sizes (`--random N --seed S`) | idea |
-| G3 | Filtered groups: same caucus / state / Congress (`--filter`), vs. random groups of the same size | idea |
-| G4 | Senators with no pre-cutoff Senate votes (e.g. Moreno), pooled model only | idea |
+| ID | Experiment | Input x | Status |
+|---|---|---|---|
+| G1 | Pooled model, senator identity in the input; compare with S1/S2 on the same senators | rollcall + affiliations + bio + speeches + past votes + senator identity | idea |
+| G2 | Random groups of different sizes (`--random N --seed S`) | same as G1 | idea |
+| G3 | Filtered groups: same caucus / state / Congress (`--filter`), vs. random groups of the same size | same as G1 | idea |
+| G4 | Senators with no pre-cutoff Senate votes (e.g. Moreno), pooled model only | same as G1 (no past votes exist for these senators) | idea |
 
 ## Checks and analyses (run on every condition above)
 
@@ -97,17 +98,19 @@ checks this (RQ2): how often the model gets party-breaking votes right, and whet
 each senator's predicted loyalty to their party matches their real loyalty or is
 pulled toward the party average. C2 looks for where the errors are (RQ4): are they
 worse for one party, for certain vote types (e.g. nominations vs. bills), or for
-certain kinds of senators? C3 repeats runs to see whether the model
+certain kinds of senators, especially moderates who often cross party lines? C3 repeats runs to see whether the model
 gives the same answers each time, since a model that changes its votes randomly is
 less trustworthy. C4 looks at concrete examples of right and wrong predictions, to
-explain the numbers in the report.
+explain the numbers in the report. C5 looks at close votes, where moderates often
+decide the outcome and party-line guessing is least reliable.
 
 | ID | Analysis | Status |
 |---|---|---|
 | C1 | Homogenization (RQ2): accuracy on party-breaking votes; does each senator's predicted party loyalty match their real one, or are senators pulled toward their party? | idea |
-| C2 | Errors by party, vote type and senator characteristics (RQ4) | idea |
+| C2 | Errors by party, vote type and senator characteristics (RQ4), including how often a senator breaks with their party: moderates (e.g. Collins, Murkowski, Manchin) vs. reliable partisans | idea |
 | C3 | Consistency: repeat each run a few times; do predictions change? | idea |
 | C4 | Qualitative: examples of successes and failures, e.g. topical issues and party-breaking votes | idea |
+| C5 | Close votes: results on roll calls decided by a narrow margin, where moderates often decide the outcome (uses final tallies to group results only, never as model input) | idea |
 
 ## Ablations (on the best setup above)
 
@@ -118,13 +121,13 @@ example, A4 shows whether the biographies help at all, and A5 the same for speec
 A1 keeps only past votes, to see whether behavior alone is enough. A2 and A3 show how
 much the model relies on party and state.
 
-| ID | Experiment | Status |
-|---|---|---|
-| A1 | Votes only: `--affiliations False --bios False --speeches False` | idea |
-| A2 | No affiliations | idea |
-| A3 | No state; no party/caucus (separately) | idea |
-| A4 | No bios | idea |
-| A5 | No speeches | idea |
+| ID | Experiment | Input x | Status |
+|---|---|---|---|
+| A1 | Votes only: `--affiliations False --bios False --speeches False` | rollcall + past votes | idea |
+| A2 | No affiliations | rollcall + bio + speeches + past votes | idea |
+| A3 | No state; no party/caucus (separately) | as A2, keeping either party/caucus or state | idea |
+| A4 | No bios | rollcall + affiliations + speeches + past votes | idea |
+| A5 | No speeches | rollcall + affiliations + bio + past votes | idea |
 
 ## Extra (if time allows)
 
@@ -134,10 +137,10 @@ than on recent votes, part of its skill is memory rather than simulation, which
 supports our choice to test only on votes after the cutoff. E2 predicts whether the
 senator votes at all (versus "Not Voting"), which the main Yea/Nay task leaves out.
 
-| ID | Experiment | Status |
-|---|---|---|
-| E1 | Earlier Congresses with moving cutoffs: does seeing votes in pre-training help? | idea |
-| E2 | Predict participation too (Voted / Not Voting) | idea |
+| ID | Experiment | Input x | Status |
+|---|---|---|---|
+| E1 | Earlier Congresses with moving cutoffs: does seeing votes in pre-training help? | same as the best setup, on older votes | idea |
+| E2 | Predict participation too (Voted / Not Voting) | same as the best setup; y = Voted / Not Voting | idea |
 
 ## Open questions (with suggestions)
 
