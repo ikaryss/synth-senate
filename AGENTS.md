@@ -71,14 +71,10 @@ src/synth_senate/<part>/
   If a source offers its documents only in big archives that are mostly material you
   don't use (e.g. one ZIP per Congressional Record issue), keep only the members you
   use, unchanged, as content files, each with a manifest record naming the archive URL
-  and the member's path in it. Don't keep the archive itself (D10).
-  **Speeches exception:** speeches source content is a temporary build cache.
-  Keep the unchanged extracted members through validation of `speeches.parquet`,
-  then remove only the content files recorded in the speeches manifests. Keep the
-  manifests, source URLs, checksums and collection metadata. Do not retain issue
-  ZIPs or upload speeches source content. Rebuilding after disposal requires
-  `collect speeches` again; before disposal, collection skips complete issues.
-  This exception applies only to `data/raw/speeches/` (D16).
+  and the member's path in it. Don't keep the archive itself (D10). If that leaves
+  too many files for Hugging Face (it recommends under 100,000 per repo), keep each
+  archive's members together in one `members.zip` next to its manifest (D10
+  "Bundles"; speeches does this).
 - Define the table's pyarrow schema in your `build.py`, exactly the columns in
   `docs/schema.md` (minimum columns; extra columns need a schema PR).
 - `build` writes only your part's tables (listed under "Who owns what") to
@@ -135,8 +131,6 @@ src/synth_senate/<part>/
   Then upload only the manifests (add `--include "*manifest.jsonl"`), every row of
   your tables must keep a stable ID or URL that returns exactly the same content
   again, and `docs/data_sources.md` must say so.
-- For speeches, upload only the retained `manifest.jsonl` files; see the source
-  cache exception above. Other parts' retention and upload rules are unchanged.
 
 ## Tests and commands
 

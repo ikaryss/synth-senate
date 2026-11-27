@@ -169,12 +169,17 @@ are undated current values and break the time rule (D9).
   speaker turns. The Record is an edited publication; submitted statements may
   appear alongside floor dialogue. It is not a word-for-word audio transcript.
 - **Discovery:** `https://www.govinfo.gov/sitemap/CREC_{year}_sitemap.xml`, plus
-  `https://www.senate.gov/legislative/LIS/floor_activity/all-floor-activity-files.htm`.
-  These list files are overwritten on each collection run.
+  `https://www.senate.gov/legislative/LIS/floor_activity/all-floor-activity-files.htm`
+  (the Senate floor days). These list files are overwritten on each collection run.
+  senate.gov answered HTTP 403 to every request from our network on 2026-11-27
+  (also in a browser). When it refuses, collect checks GovInfo's issues against the
+  official roll-call days instead and records `floor_days_source` in
+  `collection.json` (D16).
 - **Content:** `https://www.govinfo.gov/content/pkg/{package_id}.zip`.
-  Extract only the unchanged MODS, Senate HTML (including date front matter), and
-  opening PDFs needed when the HTML date is incomplete. House-only issues are
-  identified by public `https://www.govinfo.gov/metadata/pkg/{package_id}/mods.xml`.
+  Keep only the unchanged MODS, Senate HTML (including date front matter), and
+  opening PDFs needed when the HTML date is incomplete, in one `members.zip` per
+  issue. House-only issues are identified by public
+  `https://www.govinfo.gov/metadata/pkg/{package_id}/mods.xml`.
 - **Access:** public static URLs, no API key; shared Downloader, configured
   descriptive User-Agent and delay, one request at a time. Validate MODS and the
   ZIP central directory/CRCs before caching a response, including HTTP 200 bodies.
@@ -185,25 +190,26 @@ are undated current values and break the time rule (D9).
   official roll calls supply calendar-date anchors for numbered votes in the text.
 - **Validated snapshot: 2026-11-26.** 154,086 turns, 176 senators, 86 null speakers; 2013-01-03 through 2026-11-20. Collection checked through 2026-11-26. Parquet: 194.6 MB.
   Extracted source content before disposal: 6,063,277,428 bytes (6.063 GB); retained manifests: 60.1 MB. All 28 audited vote dates have attributed turns; no duplicate long statements remain. A second collect fetched only list files.
-- **Provenance and storage (D16):** each retained manifest identifies the source
-  archive URL, member path, bytes, SHA-256 and UTC retrieval time. An issue ZIP is
-  temporary and removed after extraction. Extracted content stays through table
-  validation and a persisted Parquet read-back comparison, then is discarded.
-  Upload only `raw/speeches/**/manifest.jsonl`, never the source content. This is
-  the speeches-specific retention exception in AGENTS.md; D10 still governs other
-  parts. A rebuild after disposal requires collection again. Manifests retain the
-  stable GovInfo package/granule IDs needed to retrieve the same source.
-- **Re-runs and top-ups:** before disposal, complete issues with matching member
-  hashes are skipped. After disposal, collection rehydrates all previously saved
-  issues, including those outside a requested top-up range. Build reads all saved
-  sources and does not filter to the most recent collection's requested range.
+- **Provenance and storage (D16, D10 "Bundles"):** each issue folder
+  `raw/speeches/govinfo/{package_id}/` holds `members.zip` (the kept members,
+  unchanged), `manifest.jsonl` (one record per member: archive URL, member path,
+  bytes, SHA-256, UTC retrieval time) and collect's `issue.json`. The issue ZIP is
+  temporary and removed after extraction. Nothing else is ever deleted, and
+  `data/raw/speeches/` is uploaded to Hugging Face like other raw files.
+- **Re-runs and top-ups:** complete issues (zip matching its manifest) are skipped,
+  so a top-up downloads only new issues and a parser change rebuilds offline. Build
+  reads all saved sources and does not filter to the most recent collection's
+  requested range. Collect needs `processed/votes/rollcalls.parquet` and stops
+  without it: the official vote dates decide which days an overnight issue covers.
 - **Dates (D17):** use the printed masthead/Senate heading rather than the generated
   rendition header or MODS legislative date. For an uncertain overnight book, use
   its latest supported calendar date directly in `speech_date`, based on explicit
   end-date evidence and the dates of numbered roll calls in the official table.
   This can delay earlier turns from that book, reducing available context safely.
   An article completed before a later, dated roll-call article can use that vote's
-  date as an upper bound; an overlapping article stays conservatively dated.
+  date as an upper bound; an overlapping article stays conservatively dated. Only
+  articles with floor procedure (a presiding-officer or clerk line) get that bound;
+  handed-in statements keep the sitting's end date.
 - **Speakers:** match only against the article's MODS `SPEAKING` members carrying
   Bioguide IDs. Labels such as an unqualified Scott remain null when ambiguous.
   Names alone never establish identity. Presiding-officer and clerk turns are
@@ -222,25 +228,31 @@ are undated current values and break the time rule (D9).
   Record header; keep the generic package's stable IDs. Any remaining identical
   text over 500 characters for one
   senator/date fails the build for investigation.
-- **Inserted material (D18):** keep the senator's introduction but stop at the
-  Record's editorial formula ordering material printed; omit that inserted content
-  until the next original speaker boundary. Turn indices are assigned before this
-  omission so IDs of later turns remain stable. A speaker's own direct quotations
-  without such an editorial insertion marker remain part of the attributed turn.
+- **Inserted material (D18):** a turn ends where material the speaker asked to print
+  starts, and that material is omitted until the next original speaker boundary:
+  at the Record's editorial formula ("There being no objection, the material was
+  ordered to be printed in the Record, as follows:"), at a "The material follows:"
+  line, or, without either, at the document printed indented right after the
+  request (Murray 2024-03-05's spending list, Cardin 2020-12-16's bill text) or at
+  the end of the turn (Wyden 2019-12-05's letters). A request to print something "at
+  the conclusion of my remarks" doesn't end the remarks (Leahy 2015-04-23), and an
+  indented quotation inside the remarks stays (Hirono 2013-06-13). Turn indices
+  are assigned before this omission so IDs of later turns remain stable. A
+  sentence continued on the next printed page stays one paragraph.
   Distinct notices sometimes share the same consent introduction, for example
   Menendez's 2022-12-15 arms-sales notices on pages S7244 and S7245. After omitting
   their different inserted letters, retain one copy of an identical introduction
-  over 500 characters for the same identified senator and date, choosing
-  the first stable speech ID. Every copy must have explicit insertion-boundary
-  evidence; titles such as `MORNING BUSINESS` and singular/plural arms-sales
-  headings can differ. Recognize attested printing-formula typos and explicit
-  requests to print attached documentation; the latter excludes the 2016-06-22
-  Office of Compliance regulations while retaining Hatch's request.
-  Unexplained long duplicates still fail the build.
+  over 500 characters for the same identified senator and date, keeping the
+  first copy in build order (issue, article, turn). Every copy must have explicit
+  insertion-boundary evidence; titles such as `MORNING BUSINESS` and
+  singular/plural arms-sales headings can differ. Recognize attested
+  printing-formula typos; the 2016-06-22 Office of Compliance regulations printed
+  after Hatch's request are excluded while his request is kept. Unexplained long
+  duplicates still fail the build.
 - **Repeated procedural notices (D18):** whip absence announcements can be spoken
   identically at different roll calls. Keep one copy of an identical notice over
-  500 characters for the same identified senator/date, choosing the first stable
-  ID, only if every copy is pure absence-notice text in a cloture or executive
+  500 characters for the same identified senator/date (the first copy in build
+  order), only if every copy is pure absence-notice text in a cloture or executive
   calendar/session article with a structural numbered roll-call result.
   The full source review found 12 such groups containing 33 turns; the 21
   repetitions are intentionally collapsed. Preserve other debate in those
