@@ -82,6 +82,7 @@ def mock_source(
     zip_body=None,
     discovery_status=200,
     archive_days=None,
+    archive_status=200,
     floor_xml=None,
 ):
     """Source mocks still exercise the shared Downloader and its validation hook."""
@@ -101,6 +102,8 @@ def mock_source(
         if "sitemap" in request.url.path:
             return httpx.Response(discovery_status, text=sitemap)
         if str(request.url) == collect.ARCHIVE_URL:
+            if archive_status != 200:
+                return httpx.Response(archive_status, text="Unauthorized")
             return httpx.Response(
                 200,
                 text="".join(
@@ -1138,6 +1141,38 @@ def test_collect_requires_official_rollcalls(settings):
     with downloader, pytest.raises(DownloadError, match="roll-call dates are missing"):
         collect.collect(settings, "2013-01-03", "2013-01-03", downloader=downloader)
     assert not calls
+
+
+@pytest.mark.parametrize("uncovered_vote_day", [False, True])
+def test_refused_senate_floor_list_falls_back_to_rollcall_days(settings, uncovered_vote_day):
+    install_lookups(settings)
+    vote_days = ["2013-01-03"] + (["2013-01-05"] if uncovered_vote_day else [])
+    pd.DataFrame(
+        {
+            "congress": [113] * len(vote_days),
+            "session": [1] * len(vote_days),
+            "roll_number": list(range(1, len(vote_days) + 1)),
+            "vote_date": vote_days,
+        }
+    ).to_parquet(settings.processed_dir("votes") / "rollcalls.parquet")
+    other = "CREC-2013-01-04"  # an issue on a day without votes
+    downloader, calls = mock_source(
+        settings, {PACKAGE: issue_zip(), other: issue_zip(other)}, archive_status=403
+    )
+    with downloader:
+        if uncovered_vote_day:
+            # A vote day with no issue of its own, and not printed in an earlier
+            # one, is still caught.
+            with pytest.raises(DownloadError, match="Incomplete"):
+                collect.collect(settings, "2013-01-03", "2013-01-05", downloader=downloader)
+            return
+        report = collect.collect(settings, "2013-01-03", "2013-01-05", downloader=downloader)
+    assert collect.ARCHIVE_URL in calls
+    assert report["floor_days_source"] == "roll-call vote days"
+    assert report["complete"]
+    # Only issues on days without votes get the metadata check before their ZIP.
+    assert any(url.endswith(f"/{other}/mods.xml") for url in calls)
+    assert not any(url.endswith(f"/{PACKAGE}/mods.xml") for url in calls)
 
 
 def test_saved_members_are_deterministic_and_never_silently_replaced(tmp_path):

@@ -567,12 +567,25 @@ def collect(
                 except NotFound as exc:
                     raise DownloadError(f"GovInfo package discovery unavailable: {exc}") from exc
                 packages.update(sitemap_packages(path.read_text(encoding="utf-8-sig")))
+            # Senate floor days: GovInfo issues are checked against them, and days
+            # without one of their own must be covered by an earlier issue.
             archive = index / "senate-floor-archive.htm"
             try:
                 downloader.fetch(ARCHIVE_URL, archive, force=True, validate=_validate_archive)
-            except NotFound as exc:
-                raise DownloadError(f"Senate floor discovery unavailable: {exc}") from exc
-            floor_days = set(archive_dates(archive.read_text(encoding="utf-8-sig")))
+                floor_days = set(archive_dates(archive.read_text(encoding="utf-8-sig")))
+                report["floor_days_source"] = "senate.gov floor archive"
+            except (NotFound, DownloadError) as exc:
+                # senate.gov can refuse scripts (HTTP 403). Don't work around it: use
+                # the official roll-call days instead, so every day with a vote is
+                # still checked. Sitting days without any vote are then not checked.
+                floor_days = set(vote_dates.values())
+                report["floor_days_source"] = "roll-call vote days"
+                log.warning(
+                    "Senate floor archive unavailable (%s); checking against the %d "
+                    "roll-call vote days instead",
+                    exc,
+                    len(floor_days),
+                )
             saved_packages = {
                 marker.parent.name
                 for marker in sources.glob("*/issue.json")
