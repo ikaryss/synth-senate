@@ -60,7 +60,7 @@ def main(argv: list[str] | None = None) -> int:
         help="extra dates to collect (default: bios.version_dates in config)",
     )
 
-    cs = collect_parts.add_parser("speeches", help="GovInfo Senate Record sources")
+    cs = collect_parts.add_parser("speeches", help="GovInfo Senate Record (needs rollcalls)")
     cs.add_argument("--start", help="inclusive ISO date (default: scope_start)")
     cs.add_argument("--end", help="inclusive ISO date (default: today)")
 
@@ -69,9 +69,7 @@ def main(argv: list[str] | None = None) -> int:
     build_parts.add_parser("senators", help="senators + affiliations")
     build_parts.add_parser("votes", help="rollcalls + votes (needs senators)")
     build_parts.add_parser("bios", help="bios (needs senators)")
-    build_parts.add_parser(
-        "speeches", help="speech turns (needs senators and rollcalls; discards source cache)"
-    )
+    build_parts.add_parser("speeches", help="speech turns (needs senators and rollcalls)")
 
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")

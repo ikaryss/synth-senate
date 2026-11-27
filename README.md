@@ -92,9 +92,9 @@ uv run synth-senate collect votes             # all Congresses in configs/projec
 uv run synth-senate collect votes --congress 119 --session 2   # just one session
 uv run synth-senate build votes               # needs the senators tables
 
-uv run synth-senate collect speeches          # 2013-01-03 through today
+uv run synth-senate collect speeches          # 2013-01-03 through today; needs rollcalls
 uv run synth-senate collect speeches --start 2026-01-01 --end 2026-11-25
-uv run synth-senate build speeches            # needs senators + rollcalls; discards source content
+uv run synth-senate build speeches            # needs senators + rollcalls
 ```
 
 - `collect` skips files that are already on disk, so after `hf download` it only

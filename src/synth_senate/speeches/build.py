@@ -1,25 +1,23 @@
-"""Build speech turns from verified GovInfo members, then discard source content."""
+"""Build speech turns from the GovInfo members saved by `collect speeches`."""
 
 from __future__ import annotations
 
-import hashlib
 import json
 import logging
 from collections import Counter
-from datetime import date, datetime, timedelta
-from pathlib import Path, PurePosixPath
+from datetime import date
+from pathlib import Path
 from xml.etree.ElementTree import ParseError
 
 import pandas as pd
 import pyarrow as pa
-import pyarrow.parquet as pq
-from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
 from synth_senate.common import checks
 from synth_senate.common.config import Settings
-from synth_senate.common.http import read_manifest, utc_now
+from synth_senate.common.http import read_manifest
 from synth_senate.common.tables import read_table, write_table
+from synth_senate.speeches import store
 from synth_senate.speeches.parse import (
     article_turns,
     book_key,
@@ -45,40 +43,6 @@ SCHEMA = pa.schema(
         pa.field("mentioned_measure_ids", pa.list_(pa.string())),
     ]
 )
-
-
-def verified_members(
-    folder: Path, *, require_mods: bool = True, allow_missing: bool = False
-) -> dict[str, dict]:
-    """Verify retained members; list-file disposal may skip already absent files."""
-    records = read_manifest(folder)
-    if folder.is_symlink():
-        raise checks.CheckFailed(f"Unsafe speech source folder: {folder}")
-    if not records or (require_mods and "mods.xml" not in records):
-        raise checks.CheckFailed(f"Source MODS has no provenance: {folder}")
-    verified = {}
-    for name, record in records.items():
-        relative = PurePosixPath(name)
-        if relative.is_absolute() or ".." in relative.parts:
-            raise checks.CheckFailed(f"Unsafe speech source path: {name}")
-        path = folder / name
-        if path.is_symlink() or not path.resolve().is_relative_to(folder.resolve()):
-            raise checks.CheckFailed(f"Unsafe speech source path: {path}")
-        if allow_missing and not path.exists():
-            continue
-        if not path.is_file():
-            raise checks.CheckFailed(f"Source missing; run collect speeches again: {path}")
-        content = path.read_bytes()
-        if (
-            len(content) != record["bytes"]
-            or hashlib.sha256(content).hexdigest() != record["sha256"]
-        ):
-            raise checks.CheckFailed(f"Source checksum changed: {path}")
-        stamp = datetime.fromisoformat(record["retrieved_at"])
-        if stamp.utcoffset() != timedelta(0):
-            raise checks.CheckFailed(f"Source retrieval timestamp must be UTC: {path}")
-        verified[name] = record
-    return verified
 
 
 def validate(
@@ -129,26 +93,17 @@ def _sources(settings: Settings, canonical: set[str], vote_dates: dict):
             continue
         package = folder.name
         marker = json.loads((folder / "issue.json").read_text())
+        members = store.read(folder)  # checked against the manifest's sizes and SHA-256
+        if set(members) != set(marker["files"]):
+            raise checks.CheckFailed(f"Speech issue member list differs: {package}")
         if marker["status"] == "no-issue":
-            verified_members(folder, require_mods=False)
             continue
         if marker["status"] not in {"ok", "no-senate"}:
             raise checks.CheckFailed(f"Incomplete speech issue: {package}")
-        records = verified_members(folder)
-        if set(records) != set(marker["files"]):
-            raise checks.CheckFailed(f"Speech issue member list differs: {package}")
-        xml = (folder / "mods.xml").read_text(encoding="utf-8-sig")
-        html = {
-            Path(name).stem: (folder / name).read_text(encoding="utf-8-sig")
-            for name in records
-            if name.startswith("html/") and name.endswith(".htm")
-        }
-        pdf_text = {}
-        for name in records:
-            if name.startswith("pdf/") and name.endswith(".pdf"):
-                reader = PdfReader(folder / name)
-                if reader.pages:
-                    pdf_text[book_key(Path(name).stem)] = reader.pages[0].extract_text()
+        if "mods.xml" not in members:
+            raise checks.CheckFailed(f"Source MODS has no provenance: {folder}")
+        records = read_manifest(folder)
+        xml, html, pdf_text = store.texts(members)
         articles = source_articles(xml, package, html, pdf_text, vote_dates=vote_dates)
         count = 0
         duplicate_granules = 0
@@ -229,30 +184,7 @@ def deduplicate_repeated_turns(df: pd.DataFrame) -> pd.DataFrame:
     return df.drop(index=candidates.index[repeated]).copy()
 
 
-def _discard_sources(settings: Settings) -> None:
-    """Dispose of verified manifest members only, retaining their provenance."""
-    root = settings.raw_dir("speeches", "govinfo")
-    # Verify the entire disposal list before deleting even the first file.
-    paths = [
-        folder / name
-        for folder in sorted(root.glob("CREC-*"))
-        if folder.is_dir()
-        for name in verified_members(folder, require_mods=False)
-    ]
-    index = settings.raw_dir("speeches", "govinfo-index")
-    if (index / "manifest.jsonl").exists():
-        paths.extend(
-            index / name for name in verified_members(index, require_mods=False, allow_missing=True)
-        )
-    size = sum(path.stat().st_size for path in paths)
-    for path in paths:
-        path.unlink()
-    log.info(
-        "Discarded %d speech source members (%.3f GB); retained manifests", len(paths), size / 1e9
-    )
-
-
-def build(settings: Settings, *, discard_sources: bool = True) -> Path:
+def build(settings: Settings) -> Path:
     """Read all collected sources, never an earlier export or the last run's range."""
     senators = read_table(settings.processed_dir("senators") / "senators.parquet")
     affiliations = read_table(settings.processed_dir("senators") / "affiliations.parquet")
@@ -303,11 +235,6 @@ def build(settings: Settings, *, discard_sources: bool = True) -> Path:
     df = df.sort_values(["speech_date", "speech_id"], kind="stable").reset_index(drop=True)
     dest = settings.processed_dir("speeches") / "speeches.parquet"
     write_table(df, SCHEMA, dest)
-    # Check the actual persisted table before discarding the only local source copy.
-    stored = pq.read_table(dest)
-    expected = pa.Table.from_pandas(df[SCHEMA.names], schema=SCHEMA, preserve_index=False)
-    if not stored.equals(expected):
-        raise checks.CheckFailed("Written speeches table differs; source cache retained")
     log.info(
         "Built %d turns, %d senators, %d null speakers, %s to %s; %.3f GB: %s",
         len(df),
@@ -318,15 +245,4 @@ def build(settings: Settings, *, discard_sources: bool = True) -> Path:
         dest.stat().st_size / 1e9,
         dest,
     )
-    if discard_sources:
-        try:
-            _discard_sources(settings)
-        except (ValueError, KeyError, TypeError) as exc:
-            raise checks.CheckFailed(
-                f"Invalid speech manifest; source cache retained: {exc}"
-            ) from exc
-        collection["sources_discarded_at"] = utc_now()
-        temporary = report_path.with_suffix(".json.part")
-        temporary.write_text(json.dumps(collection, indent=2) + "\n")
-        temporary.replace(report_path)
     return dest

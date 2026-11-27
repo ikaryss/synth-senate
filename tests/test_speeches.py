@@ -16,7 +16,7 @@ import pytest
 
 from synth_senate.common.checks import CheckFailed
 from synth_senate.common.http import Downloader, DownloadError
-from synth_senate.speeches import build, collect, parse
+from synth_senate.speeches import build, collect, parse, store
 from synth_senate.speeches.record import Article, Member, parse_speeches, record_text
 
 FIXTURE = Path(__file__).parent / "fixtures" / "speeches"
@@ -131,6 +131,15 @@ def collected(settings, packages=None, *, start="2013-01-03", end="2013-01-03"):
     install_lookups(settings)
     with mock_source(settings, packages)[0] as downloader:
         return collect.collect(settings, start, end, downloader=downloader)
+
+
+def rewrite_saved_member(folder, name, data):
+    """Change one saved member without updating the manifest (simulates corruption)."""
+    members = store.read(folder)
+    members[name] = data
+    with ZipFile(folder / store.BUNDLE, "w") as bundle:
+        for key, value in members.items():
+            bundle.writestr(key, value)
 
 
 def metadata(package):
@@ -378,21 +387,29 @@ def test_collect_extracts_only_used_members_and_records_exact_provenance(setting
     folder = settings.raw_dir("speeches", "govinfo", PACKAGE)
     records = [json.loads(line) for line in (folder / "manifest.jsonl").read_text().splitlines()]
     assert records
+    members = store.read(folder)
     with ZipFile(io.BytesIO(issue_zip())) as archive:
         for row in records:
-            data = (folder / row["file"]).read_bytes()
+            data = members[row["file"]]
             assert data == archive.read(row["member_path"])
             assert row["archive_url"] == f"https://www.govinfo.gov/content/pkg/{PACKAGE}.zip"
             assert row["bytes"] == len(data)
             assert row["sha256"] == hashlib.sha256(data).hexdigest()
             assert row["retrieved_at"].endswith("Z")
-    assert len(list(folder.glob("html/*.htm"))) == 4
-    assert not list(settings.data_dir.rglob("*.zip"))
-    assert not (folder / "html/aggregate.htm").exists()
-    assert not (folder / "pdf/unused-house-pages.pdf").exists()
+    # One members.zip per issue, next to its manifest; the GovInfo ZIP is not kept.
+    assert sorted(p.name for p in folder.iterdir()) == [
+        "issue.json",
+        "manifest.jsonl",
+        "members.zip",
+    ]
+    assert [p.name for p in settings.data_dir.rglob("*.zip")] == ["members.zip"]
+    assert len([name for name in members if name.startswith("html/")]) == 4
+    assert "html/aggregate.htm" not in members
+    assert "pdf/unused-house-pages.pdf" not in members
 
 
 def test_second_collect_refreshes_lists_without_downloading_content(settings):
+    install_lookups(settings)
     downloader, calls = mock_source(settings)
     with downloader:
         collect.collect(settings, "20130103", "20130103", downloader=downloader)
@@ -406,22 +423,23 @@ def test_second_collect_refreshes_lists_without_downloading_content(settings):
 
 @pytest.mark.parametrize("body", [b"<html>Page not found | GovInfo</html>", b"PK\x03\x04truncated"])
 def test_collect_rejects_bad_200_zip_before_caching(settings, body):
+    install_lookups(settings)
     downloader, _ = mock_source(settings, zip_body=body)
-    with downloader, pytest.raises(DownloadError):
+    with downloader, pytest.raises(DownloadError, match="Incomplete"):
         collect.collect(settings, "2013-01-03", "2013-01-03", downloader=downloader)
     assert not list(settings.data_dir.rglob("*.zip"))
-    assert not (settings.raw_dir("speeches", "govinfo", PACKAGE) / "mods.xml").exists()
 
 
 def test_discovery_404_is_a_download_error(settings):
+    install_lookups(settings)
     downloader, _ = mock_source(settings, discovery_status=404)
-    with downloader, pytest.raises(DownloadError):
+    with downloader, pytest.raises(DownloadError, match="discovery"):
         collect.collect(settings, "2013-01-03", "2013-01-03", downloader=downloader)
 
 
 def test_build_writes_only_exact_schema_with_real_nulls(settings):
     collected(settings)
-    path = build.build(settings, discard_sources=False)
+    path = build.build(settings)
     table = pq.read_table(path)
     assert table.schema.remove_metadata() == build.SCHEMA
     assert table.num_rows == 6
@@ -429,42 +447,40 @@ def test_build_writes_only_exact_schema_with_real_nulls(settings):
     assert table.column("bioguide_id").null_count == 0
     assert list(path.parent.iterdir()) == [path]
     previous = path.read_bytes()
-    assert build.build(settings, discard_sources=False).read_bytes() == previous
+    assert build.build(settings).read_bytes() == previous
 
 
 def test_unknown_canonical_ids_remain_null(settings):
     collected(settings)
     install_lookups(settings, ids={"M000355"})
-    table = pq.read_table(build.build(settings, discard_sources=False))
+    table = pq.read_table(build.build(settings))
     assert table.num_rows == 6
     assert table.column("bioguide_id").null_count == 4
 
 
 def test_failed_validation_preserves_previous_output_and_sources(settings):
     collected(settings)
-    path = build.build(settings, discard_sources=False)
+    path = build.build(settings)
     previous = path.read_bytes()
-    source = (
-        settings.raw_dir("speeches", "govinfo", PACKAGE) / "html/CREC-2013-01-03-pt1-PgS6-3.htm"
-    )
-    source.write_bytes(b"corrupted")
-    with pytest.raises(CheckFailed, match="checksum|SHA|hash"):
+    folder = settings.raw_dir("speeches", "govinfo", PACKAGE)
+    rewrite_saved_member(folder, "html/CREC-2013-01-03-pt1-PgS6-3.htm", b"corrupted")
+    with pytest.raises(CheckFailed, match="checksum"):
         build.build(settings)
     assert path.read_bytes() == previous
-    assert source.exists()
+    assert (folder / store.BUNDLE).exists()
 
 
-def test_successful_build_discards_only_manifest_listed_content(settings):
+def test_build_keeps_every_saved_source(settings):
     collected(settings)
     folder = settings.raw_dir("speeches", "govinfo", PACKAGE)
-    extra = folder / "keep-me.txt"
-    extra.write_text("not a downloaded content member")
-    path = build.build(settings)
-    assert pq.read_table(path).num_rows == 6
-    assert not (folder / "mods.xml").exists()
-    assert not list(folder.glob("html/*.htm"))
-    assert (folder / "manifest.jsonl").exists()
-    assert extra.exists()
+    index = settings.raw_dir("speeches", "govinfo-index")
+    before = {path.name: path.read_bytes() for path in folder.iterdir()}
+    lists = sorted(path.name for path in index.iterdir())
+    first = build.build(settings).read_bytes()
+    assert {path.name: path.read_bytes() for path in folder.iterdir()} == before
+    assert sorted(path.name for path in index.iterdir()) == lists
+    # The saved sources alone rebuild the same table.
+    assert build.build(settings).read_bytes() == first
 
 
 def test_future_content_fails_before_write(settings):
@@ -481,10 +497,10 @@ def test_future_content_fails_before_write(settings):
 
 def test_top_up_build_reads_all_cached_issues(settings):
     collected(settings)
-    assert pq.read_table(build.build(settings, discard_sources=False)).num_rows == 6
+    assert pq.read_table(build.build(settings)).num_rows == 6
     package = "CREC-2013-01-04"
     collected(settings, {package: issue_zip(package)}, start="2013-01-04", end="2013-01-04")
-    table = pq.read_table(build.build(settings, discard_sources=False))
+    table = pq.read_table(build.build(settings))
     assert table.num_rows == 12
     assert set(table.column("speech_date").to_pylist()) == {"2013-01-03", "2013-01-04"}
 
@@ -492,7 +508,7 @@ def test_top_up_build_reads_all_cached_issues(settings):
 def test_package_aliases_parse_each_granule_once_using_generic_package(settings):
     generic = "CREC-2013-01-03"
     collected(settings, {PACKAGE: issue_zip(), generic: issue_zip(generic)})
-    table = pq.read_table(build.build(settings, discard_sources=False))
+    table = pq.read_table(build.build(settings))
     assert table.num_rows == 6
     assert all(v.startswith(generic + ":") for v in table.column("speech_id").to_pylist())
 
@@ -539,7 +555,7 @@ def test_official_overnight_rollcall_dates_go_into_the_table_itself(settings):
         0
     ] as downloader:
         collect.collect(settings, "2013-01-03", "2013-01-03", downloader=downloader)
-    table = pq.read_table(build.build(settings, discard_sources=False))
+    table = pq.read_table(build.build(settings))
     assert table.num_rows == 6
     assert set(table.column("speech_date").to_pylist()) == {"2013-01-04"}
     assert all(PACKAGE in value for value in table.column("speech_id").to_pylist())
@@ -573,14 +589,14 @@ def test_pdf_fallback_member_is_saved_unchanged_and_verified(settings, tmp_path)
     folder = settings.raw_dir("speeches", "govinfo", package)
     collect.extract_issue(source, package, folder, RETRIEVED)
     name = "pdf/" + granule + ".pdf"
-    assert (folder / name).read_bytes() == pdf
+    assert store.read(folder)[name] == pdf
     records = [json.loads(line) for line in (folder / "manifest.jsonl").read_text().splitlines()]
     assert (
         next(row for row in records if row["file"] == name)["sha256"]
         == hashlib.sha256(pdf).hexdigest()
     )
     assert collect.source_complete(folder)
-    (folder / name).write_bytes(b"corrupted PDF")
+    rewrite_saved_member(folder, name, b"corrupted PDF")
     assert not collect.source_complete(folder)
 
 
@@ -594,7 +610,7 @@ def test_unproven_duplicate_long_speeches_fail_before_write(settings):
     with pytest.raises(CheckFailed, match="Duplicate long speech"):
         build.build(settings)
     assert not (settings.processed_dir("speeches") / "speeches.parquet").exists()
-    assert (settings.raw_dir("speeches", "govinfo", PACKAGE) / "mods.xml").exists()
+    assert (settings.raw_dir("speeches", "govinfo", PACKAGE) / store.BUNDLE).exists()
 
 
 def test_speech_outside_published_senate_service_fails(settings):
@@ -617,6 +633,7 @@ def test_real_mods_proves_umbrella_and_individual_statement_share_printed_pages(
 
 
 def test_archive_day_already_printed_in_prior_book_needs_no_fallback_request(settings):
+    install_lookups(settings)
     changes = {
         f"html/{path.name}": path.read_bytes()
         .replace(b"Thursday, January 3, 2013", b"Friday, January 4, 2013")
@@ -634,7 +651,7 @@ def test_archive_day_already_printed_in_prior_book_needs_no_fallback_request(set
     assert report["complete"]
 
 
-def test_top_up_recollects_discarded_prior_sources_before_rebuilding(settings):
+def test_top_up_downloads_only_new_issues_and_rebuilds_from_all_saved_sources(settings):
     collected(settings)
     # The existing Parquet must never become input to the next build.
     build.build(settings)
@@ -642,8 +659,10 @@ def test_top_up_recollects_discarded_prior_sources_before_rebuilding(settings):
     downloader, calls = mock_source(settings, {PACKAGE: issue_zip(), package: issue_zip(package)})
     with downloader:
         collect.collect(settings, "2013-01-04", "2013-01-04", downloader=downloader)
-    assert f"https://www.govinfo.gov/content/pkg/{PACKAGE}.zip" in calls
-    table = pq.read_table(build.build(settings, discard_sources=False))
+    assert [url for url in calls if url.endswith(".zip")] == [
+        f"https://www.govinfo.gov/content/pkg/{package}.zip"
+    ]
+    table = pq.read_table(build.build(settings))
     assert table.num_rows == 12
     assert set(table.column("speech_date").to_pylist()) == {"2013-01-03", "2013-01-04"}
 
@@ -660,10 +679,10 @@ def test_senate_issue_with_speaker_metadata_but_zero_turns_cannot_pass(settings,
     with pytest.raises(CheckFailed, match="speakers but zero turns"):
         build.build(settings)
     assert "ZERO turns" in caplog.text
-    assert (settings.raw_dir("speeches", "govinfo", PACKAGE) / "mods.xml").exists()
+    assert (settings.raw_dir("speeches", "govinfo", PACKAGE) / store.BUNDLE).exists()
 
 
-def test_manifest_path_traversal_cannot_delete_or_parse_an_unrelated_file(settings, tmp_path):
+def test_manifest_path_traversal_is_rejected(settings, tmp_path):
     collected(settings)
     target = tmp_path / "must-keep.txt"
     target.write_text("unrelated contents")
@@ -733,6 +752,7 @@ def test_missing_archive_issue_requires_two_sources_proving_no_sitting(
         + extra
         + "</floor_activity>"
     )
+    install_lookups(settings)
     downloader, _ = mock_source(
         settings,
         {PACKAGE: issue_zip(changes={name: html.encode(), "mods.xml": adjournment_mods()})},
@@ -748,9 +768,8 @@ def test_missing_archive_issue_requires_two_sources_proving_no_sitting(
     entry = next(row for row in report["packages"] if row["package_id"] == "CREC-2013-01-04")
     assert entry["status"] == "no-issue"
     assert len(entry["evidence"]) == 2
-    assert (
-        settings.raw_dir("speeches", "govinfo", "CREC-2013-01-04") / "floor.xml"
-    ).read_text() == floor
+    saved = store.read(settings.raw_dir("speeches", "govinfo", "CREC-2013-01-04"))
+    assert saved == {"floor.xml": floor.encode()}
 
 
 def test_later_rollcall_in_one_book_dates_all_books_in_the_same_sitting_conservatively():
@@ -793,6 +812,7 @@ def test_quoted_or_nonterminal_sine_die_lines_do_not_prove_no_later_sitting(
     changes = {name: html.encode()}
     if classified:
         changes["mods.xml"] = adjournment_mods()
+    install_lookups(settings)
     floor = (
         "<floor_activity><date_iso_8601>2013-01-04</date_iso_8601>"
         "<convsched>The Senate is scheduled to reconvene January 5, 2013.</convsched>"
@@ -959,7 +979,7 @@ def test_only_proven_repeated_document_introductions_are_collapsed(
         with pytest.raises(CheckFailed, match="Duplicate long speech"):
             build.build(settings)
         return
-    table = pq.read_table(build.build(settings, discard_sources=False))
+    table = pq.read_table(build.build(settings))
     assert table.num_rows == 1
     assert table.column("text").to_pylist() == [introduction]
     assert table.column("speech_id").to_pylist() == [PACKAGE + ":CREC-2013-01-03-pt1-PgS6-3:1"]
@@ -987,7 +1007,7 @@ def test_authored_amendment_documents_without_floor_turns_do_not_fail_other_spee
         {PACKAGE: issue_zip(), package: issue_zip(package, changes=changes)},
         end="2013-01-04",
     )
-    table = pq.read_table(build.build(settings, discard_sources=False))
+    table = pq.read_table(build.build(settings))
     assert table.num_rows == 6
     assert set(table.column("speech_date").to_pylist()) == {"2013-01-03"}
     assert package in caplog.text and "ZERO turns" in caplog.text
@@ -1005,6 +1025,7 @@ def human_date_archive_source(settings, floor):
         "  There being no objection, the Senate, at 11:25 p.m., adjourned sine\ndie.\n</pre>",
     )
     mods = adjournment_mods().replace(b"2013-01-03", b"2014-12-16")
+    install_lookups(settings)
     return mock_source(
         settings,
         {prior: issue_zip(prior, changes={name: html.encode(), "mods.xml": mods})},
@@ -1049,9 +1070,8 @@ def test_actual_human_date_floor_xml_requires_consistent_dates_and_no_actions(
         report = collect.collect(settings, "2014-12-16", "2014-12-24", downloader=downloader)
     issue = next(entry for entry in report["packages"] if entry["package_id"] == "CREC-2014-12-24")
     assert issue["status"] == "no-issue"
-    assert (
-        settings.raw_dir("speeches", "govinfo", "CREC-2014-12-24") / "floor.xml"
-    ).read_text() == floor
+    saved = store.read(settings.raw_dir("speeches", "govinfo", "CREC-2014-12-24"))
+    assert saved == {"floor.xml": floor.encode()}
 
 
 def test_missing_issue_proof_reuses_cached_historical_floor_xml(settings):
@@ -1081,23 +1101,16 @@ def test_invalid_cached_floor_xml_is_a_clean_download_failure(settings):
     assert not marker.exists()
 
 
-def test_narrow_year_top_up_can_dispose_sources_with_old_index_history(settings):
+def test_narrow_year_top_up_keeps_older_sources_and_list_files(settings):
     second = "CREC-2014-01-03"
     collected(
         settings,
         {PACKAGE: issue_zip(), second: issue_zip(second)},
         end="2014-01-03",
     )
-    first = build.build(settings)
-    assert pq.read_table(first).num_rows == 12
+    assert pq.read_table(build.build(settings)).num_rows == 12
     index = settings.raw_dir("speeches", "govinfo-index")
-    manifest = index / "manifest.jsonl"
-    historical = next(
-        line
-        for line in manifest.read_text().splitlines()
-        if json.loads(line)["file"] == "CREC_2013_sitemap.xml"
-    )
-    assert not (index / "CREC_2013_sitemap.xml").exists()
+    assert (index / "CREC_2013_sitemap.xml").exists()
     added = "CREC-2014-02-03"
     downloader, calls = mock_source(
         settings, {PACKAGE: issue_zip(), second: issue_zip(second), added: issue_zip(added)}
@@ -1105,40 +1118,39 @@ def test_narrow_year_top_up_can_dispose_sources_with_old_index_history(settings)
     with downloader:
         collect.collect(settings, "2014-02-03", "2014-02-03", downloader=downloader)
     assert not any("CREC_2013_sitemap.xml" in url for url in calls)
-    assert not (index / "CREC_2013_sitemap.xml").exists()
-    path = build.build(settings)
-    assert pq.read_table(path).num_rows == 18
-    assert historical in manifest.read_text().splitlines()
-    assert not list(settings.raw_dir("speeches", "govinfo").glob("*/mods.xml"))
-    assert not list(index.glob("*.xml"))
+    assert [url for url in calls if url.endswith(".zip")] == [
+        f"https://www.govinfo.gov/content/pkg/{added}.zip"
+    ]
+    assert (index / "CREC_2013_sitemap.xml").exists()
+    assert pq.read_table(build.build(settings)).num_rows == 18
 
 
-def test_corrupt_present_index_blocks_every_source_deletion(settings):
+def test_missing_saved_source_fails_the_build(settings):
     collected(settings)
-    folder = settings.raw_dir("speeches", "govinfo", PACKAGE)
-    members = {
-        row["file"]: (folder / row["file"]).read_bytes()
-        for row in (
-            json.loads(line) for line in (folder / "manifest.jsonl").read_text().splitlines()
-        )
-    }
-    index = settings.raw_dir("speeches", "govinfo-index") / "CREC_2013_sitemap.xml"
-    index.write_bytes(b"corrupted discovery content")
-    with pytest.raises(CheckFailed, match="checksum"):
-        build.build(settings)
-    assert all((folder / name).read_bytes() == data for name, data in members.items())
-    assert index.read_bytes() == b"corrupted discovery content"
-    assert pq.read_table(settings.processed_dir("speeches") / "speeches.parquet").num_rows == 6
-
-
-def test_missing_issue_content_remains_a_hard_failure_before_disposal(settings):
-    collected(settings)
-    folder = settings.raw_dir("speeches", "govinfo", PACKAGE)
-    (folder / "mods.xml").unlink()
+    (settings.raw_dir("speeches", "govinfo", PACKAGE) / store.BUNDLE).unlink()
     with pytest.raises(CheckFailed, match="Source missing"):
         build.build(settings)
-    assert list(folder.glob("html/*.htm"))
     assert not (settings.processed_dir("speeches") / "speeches.parquet").exists()
+
+
+def test_collect_requires_official_rollcalls(settings):
+    downloader, calls = mock_source(settings)
+    with downloader, pytest.raises(DownloadError, match="roll-call dates are missing"):
+        collect.collect(settings, "2013-01-03", "2013-01-03", downloader=downloader)
+    assert not calls
+
+
+def test_saved_members_are_deterministic_and_never_silently_replaced(tmp_path):
+    folder = tmp_path / "CREC-2013-01-03"
+    entry = {"url": "https://www.govinfo.gov/metadata/pkg/x/mods.xml", "retrieved_at": RETRIEVED}
+    store.save(folder, {"mods.xml": b"<mods/>"}, {"mods.xml": entry})
+    first = (folder / store.BUNDLE).read_bytes()
+    store.save(folder, {"mods.xml": b"<mods/>"}, {"mods.xml": entry})
+    assert (folder / store.BUNDLE).read_bytes() == first
+    assert len((folder / "manifest.jsonl").read_text().splitlines()) == 1
+    with pytest.raises(store.StoreError, match="changed"):
+        store.save(folder, {"mods.xml": b"<mods>different</mods>"}, {"mods.xml": entry})
+    assert store.read(folder) == {"mods.xml": b"<mods/>"}
 
 
 @pytest.mark.parametrize(
@@ -1343,7 +1355,7 @@ def test_full_build_parses_a_renumbered_identical_book_once(settings):
         }
     )
     collected(settings, {generic: issue_zip(generic), PACKAGE: issue_zip(changes=changes)})
-    table = pq.read_table(build.build(settings, discard_sources=False))
+    table = pq.read_table(build.build(settings))
     assert table.num_rows == 6
     assert all(value.startswith(generic + ":") for value in table.column("speech_id").to_pylist())
 
@@ -1399,7 +1411,7 @@ def test_build_collapses_only_proven_repeated_absence_notices_preserving_debate(
         with pytest.raises(CheckFailed, match="Duplicate long speech"):
             build.build(settings)
         return
-    table = pq.read_table(build.build(settings, discard_sources=False))
+    table = pq.read_table(build.build(settings))
     assert table.num_rows == 2
     assert set(table.column("text").to_pylist()) == {
         notice,

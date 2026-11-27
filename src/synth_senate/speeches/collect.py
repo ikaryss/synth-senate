@@ -1,8 +1,11 @@
-"""Collect the unchanged Senate members of public Congressional Record issues."""
+"""Collect the unchanged Senate members of public Congressional Record issues.
+
+Each issue's kept members are saved in one `members.zip` next to its manifest
+(see `store.py`); they are never deleted, so a re-run downloads only new issues.
+"""
 
 from __future__ import annotations
 
-import hashlib
 import json
 import logging
 import re
@@ -29,12 +32,12 @@ from synth_senate.common.http import (
     read_manifest,
     utc_now,
 )
+from synth_senate.speeches import store
 from synth_senate.speeches.parse import (
     CALENDAR_DATE,
     CLOCK,
     MONTHS,
     WEEKDAYS,
-    book_key,
     calendar_dates,
     date_candidates,
     metadata_articles,
@@ -57,7 +60,8 @@ from synth_senate.speeches.record import (
 log = logging.getLogger(__name__)
 ARCHIVE_URL = "https://www.senate.gov/legislative/LIS/floor_activity/all-floor-activity-files.htm"
 GOVINFO_URL = "https://www.govinfo.gov"
-ISSUE_VERSION = 1
+# Version 2: members are kept in one members.zip per issue (store.py).
+ISSUE_VERSION = 2
 # Bump when parser changes require recalculating cached counts/calendar coverage.
 # This never invalidates the unchanged source members or requires another ZIP.
 PARSER_VERSION = 4
@@ -122,13 +126,6 @@ def _validate_archive(response: httpx.Response) -> None:
         raise InvalidResponse("Senate archive has no Congressional Record links")
 
 
-def _source_path(folder: Path, filename: str) -> Path:
-    relative = Path(filename)
-    if relative.is_absolute() or ".." in relative.parts:
-        raise DownloadError(f"Unsafe source member path: {filename}")
-    return folder / relative
-
-
 def source_complete(folder: Path) -> bool:
     """A completion marker counts only while every recorded source still matches."""
     try:
@@ -139,43 +136,9 @@ def source_complete(folder: Path) -> bool:
             "no-issue",
         }:
             return False
-        records = read_manifest(folder)
-        if not records or set(records) != set(issue["files"]):
-            return False
-        for filename, entry in records.items():
-            path = _source_path(folder, filename)
-            if not path.is_file() or path.stat().st_size != entry["bytes"]:
-                return False
-            if hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
-                return False
-        return True
-    except (OSError, ValueError, KeyError, TypeError, DownloadError):
+        return set(store.read(folder)) == set(issue["files"])
+    except (OSError, ValueError, KeyError, TypeError):
         return False
-
-
-def _save_content(folder: Path, filename: str, content: bytes, entry: dict) -> None:
-    """Save source bytes without rewriting existing, valid content files."""
-    path = _source_path(folder, filename)
-    digest = hashlib.sha256(content).hexdigest()
-    previous = read_manifest(folder).get(filename)
-    if previous and previous["sha256"] != digest:
-        raise DownloadError(f"Previously collected source changed: {path}")
-    if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = path.with_name(path.name + ".part")
-        temporary.write_bytes(content)
-        temporary.replace(path)
-    record = {
-        **entry,
-        "file": filename,
-        "bytes": len(content),
-        "sha256": digest,
-        "status": 200,
-    }
-    if previous != record:
-        folder.mkdir(parents=True, exist_ok=True)
-        with (folder / "manifest.jsonl").open("a", encoding="utf-8") as stream:
-            stream.write(json.dumps(record) + "\n")
 
 
 def _parse_summary(
@@ -214,16 +177,7 @@ def _refresh_summary(folder: Path, vote_dates: Mapping[tuple[int, int, int], str
     issue = json.loads(marker.read_text())
     if issue.get("parser_version") == PARSER_VERSION or issue["status"] == "no-issue":
         return issue
-    xml = (folder / "mods.xml").read_text(encoding="utf-8-sig")
-    html, pdf_text = {}, {}
-    for name in issue["files"]:
-        path = _source_path(folder, name)
-        if name.startswith("html/") and name.endswith(".htm"):
-            html[path.stem] = path.read_text(encoding="utf-8-sig")
-        elif name.startswith("pdf/") and name.endswith(".pdf"):
-            reader = PdfReader(path)
-            if reader.pages:
-                pdf_text[book_key(path.stem)] = reader.pages[0].extract_text()
+    xml, html, pdf_text = store.texts(store.read(folder))
     issue.update(_parse_summary(issue["package_id"], xml, html, pdf_text, vote_dates))
     save_report(marker, issue)
     log.info("Refreshed cached speech parsing for %s", issue["package_id"])
@@ -240,8 +194,9 @@ def extract_issue(
 ) -> dict:
     """Save only Senate HTML, MODS, and any PDF actually needed to read a date.
 
-    Every kept member is byte-for-byte identical to the issue ZIP. The caller
-    owns the temporary ZIP and removes it after extraction, including on errors.
+    Every kept member is byte-for-byte identical to the issue ZIP and is saved
+    in the issue's members.zip. The caller owns the temporary issue ZIP and
+    removes it after extraction, including on errors.
     """
     archive_url = f"{GOVINFO_URL}/content/pkg/{package}.zip"
     with ZipFile(archive_path) as archive:
@@ -273,18 +228,19 @@ def extract_issue(
                     pdf_text[book] = text
                     break
         summary = _parse_summary(package, xml, html, pdf_text, vote_dates)
-    for filename, content in sorted(members.items()):
-        _save_content(
-            target,
-            filename,
-            content,
-            {
+    store.save(
+        target,
+        members,
+        {
+            filename: {
                 "url": archive_url,
                 "archive_url": archive_url,
                 "member_path": f"{package}/{filename}",
                 "retrieved_at": retrieved_at,
-            },
-        )
+            }
+            for filename in members
+        },
+    )
     issue = {
         "version": ISSUE_VERSION,
         "package_id": package,
@@ -299,11 +255,10 @@ def extract_issue(
 
 def _save_no_senate(package: str, metadata: Path, folder: Path) -> dict:
     entry = read_manifest(metadata.parent)[metadata.name]
-    _save_content(
+    store.save(
         folder,
-        "mods.xml",
-        metadata.read_bytes(),
-        {"url": entry["url"], "retrieved_at": entry["retrieved_at"]},
+        {"mods.xml": metadata.read_bytes()},
+        {"mods.xml": {"url": entry["url"], "retrieved_at": entry["retrieved_at"]}},
     )
     issue = {
         "version": ISSUE_VERSION,
@@ -332,20 +287,27 @@ def _metadata(downloader: Downloader, package: str, temporary: Path) -> Path:
     return path
 
 
-def _vote_dates(settings: Settings) -> dict[tuple[int, int, int], str] | None:
+def _vote_dates(settings: Settings) -> dict[tuple[int, int, int], str]:
+    """Official roll-call dates. Collect needs them to tell which days an issue's
+    overnight sitting covers, and caches that in issue.json, so it never runs without."""
     path = settings.processed_dir("votes") / "rollcalls.parquet"
     if not path.is_file():
-        return None
+        raise DownloadError(
+            f"Official roll-call dates are missing ({path}): run `build votes` or download "
+            "processed/votes from Hugging Face before `collect speeches`"
+        )
     try:
         votes = pd.read_parquet(path, columns=["congress", "session", "roll_number", "vote_date"])
-        return {
-            (int(row.congress), int(row.session), int(row.roll_number)): row.vote_date
-            for row in votes.itertuples(index=False)
-        }
     except (OSError, ValueError, KeyError) as exc:
         raise DownloadError(
             f"Cannot read official speech-calendar vote dates from {path}: {exc}"
         ) from exc
+    if votes.empty:
+        raise DownloadError(f"Official roll-call table is empty: {path}")
+    return {
+        (int(row.congress), int(row.session), int(row.roll_number)): row.vote_date
+        for row in votes.itertuples(index=False)
+    }
 
 
 def _collect_issue(
@@ -395,7 +357,11 @@ def _no_issue_after_sine_die(
     _, previous, issue = max(earlier, key=lambda item: item[0])
     if (date.fromisoformat(day) - date.fromisoformat(issue["date"])).days > 31:
         return None
-    xml = (previous / "mods.xml").read_text(encoding="utf-8-sig")
+    try:
+        saved = store.read(previous)
+    except store.StoreError:
+        return None  # The earlier issue isn't fully saved yet, so it can't be evidence.
+    xml = saved["mods.xml"].decode("utf-8-sig")
     closings = [
         article
         for article in metadata_articles(xml, issue["package_id"])
@@ -407,8 +373,8 @@ def _no_issue_after_sine_die(
     # Earlier speeches, quoted historical prose, and earlier adjournments in a
     # multi-book issue do not establish the close of the latest Senate sitting.
     closing = max(closings, key=lambda article: page_order(article.granule_id))
-    evidence = previous / "html" / f"{closing.granule_id}.htm"
-    text = record_text(evidence.read_text(encoding="utf-8-sig"))
+    evidence = f"html/{closing.granule_id}.htm"
+    text = record_text(saved[evidence].decode("utf-8-sig"))
     statement = SINE_DIE_CLOSING.search(text)
     if statement is None:
         return None
@@ -497,14 +463,12 @@ def _no_issue_after_sine_die(
         return None
     folder = sources / package
     record = read_manifest(floor.parent)[floor.name]
-    _save_content(
+    store.save(
         folder,
-        "floor.xml",
-        floor.read_bytes(),
-        {"url": url, "retrieved_at": record["retrieved_at"]},
+        {"floor.xml": floor.read_bytes()},
+        {"floor.xml": {"url": url, "retrieved_at": record["retrieved_at"]}},
     )
-    previous_manifest = read_manifest(previous)
-    evidence_record = previous_manifest[evidence.relative_to(previous).as_posix()]
+    evidence_record = read_manifest(previous)[evidence]
     result = {
         "version": ISSUE_VERSION,
         "package_id": package,
@@ -521,7 +485,7 @@ def _no_issue_after_sine_die(
         ),
         "evidence": [
             {
-                "file": str(evidence.relative_to(sources)),
+                "file": f"{previous.name}/{evidence}",
                 "sha256": evidence_record["sha256"],
                 "url": evidence_record["url"],
                 "member_path": evidence_record.get("member_path"),
@@ -532,7 +496,9 @@ def _no_issue_after_sine_die(
         ],
     }
     save_report(folder / "issue.json", result)
-    log.warning("%s: no issue after documented sine-die adjournment (%s)", package, evidence.name)
+    log.warning(
+        "%s: no issue after documented sine-die adjournment (%s)", package, closing.granule_id
+    )
     return result
 
 
@@ -553,9 +519,9 @@ def collect(
     if first > last or last > today:
         raise DownloadError("Speech range must be ordered and cannot end in the future")
     start, end = first.isoformat(), last.isoformat()
+    vote_dates = _vote_dates(settings)
     owned = downloader is None
     downloader = downloader or Downloader(settings.user_agent, settings.delay_seconds, timeout=180)
-    vote_dates = _vote_dates(settings)
     base = settings.data_dir / "raw" / "speeches"
     index = settings.raw_dir("speeches", "govinfo-index")
     sources = settings.raw_dir("speeches", "govinfo")
@@ -635,8 +601,8 @@ def collect(
             selected = {
                 p for p in packages if discovery_first.isoformat() <= package_date(p) <= end
             }
-            # Build uses all saved sources. Rehydrate earlier sources too if the last
-            # successful build removed content under the speeches retention exception.
+            # Build uses all saved sources: recheck every issue saved before (complete
+            # ones are skipped without a download) and retry earlier failures.
             selected.update(
                 package
                 for package, entry in entries.items()
