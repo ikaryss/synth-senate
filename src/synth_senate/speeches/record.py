@@ -228,30 +228,102 @@ INSERTION_FORMULA = re.compile(
 )
 INSERTION_REQUEST = re.compile(
     r"\b(?:I ask|I request|ask unanimous consent|request unanimous consent)\b"
-    r"(?=[\s\S]*\b(?:print|printed|insert|inserted|include|included)\b)"
+    r"(?=[\s\S]*\b(?:print|printed|insert|inserted|include|included|appear|made a part)\b)"
     r"(?=[\s\S]*\bRecord\b)"
-    r"(?=[\s\S]*\b(?:following|article|letter|statement|material|table|list|text|document|documentation)\b)",
+    r"(?=[\s\S]*\b(?:following|articles?|letters?|statements?|material|tables?|lists?|text|"
+    r"documents?|documentation|notifications?|reports?|editorials?)\b)",
     re.IGNORECASE,
 )
+# Like the editorial formula, "The material follows:" introduces requested material.
+MATERIAL_FOLLOWS = re.compile(
+    r"^  The (?:material|text|letters?|statements?|articles?|documents?|list|reports?|"
+    r"editorials?|information)\b[^.:\n]{0,60}\bfollows?:"
+)
+# "...printed in the Record at the conclusion of my remarks": the material comes
+# after the remarks, not right after the request.
+DEFERRED = re.compile(
+    r"\b(?:at|to) the (?:end|close|conclusion|completion) of (?:my|these|the) "
+    r"(?:remarks|statement|comments|speech)\b"
+    r"|\b(?:following|after) (?:my|these|the) (?:remarks|statement|comments|speech)\b",
+    re.IGNORECASE,
+)
+INDENTED = re.compile(r"^ {5,}\S")
+PARAGRAPH_START = re.compile(r"^  \S")
 
 
 def spoken_text(text: str) -> str:
-    """Stop at explicit insertion evidence rather than attributing documents.
+    """Stop at the Record's editorial insertion formula inside a turn's text.
 
-    A consent formula can wrap across print lines or follow a speaker label on
-    the same paragraph. Some articles instead begin with the senator's request
-    and immediately print the requested document, without an editorial formula.
-    In that case retain the request paragraph and omit the following material.
-    This intentionally does not resume an old speaker after an inserted block;
-    only a new printed speaker label establishes another turn.
+    The formula can wrap across print lines or follow a speaker label in the
+    same paragraph. Material printed without a formula is cut earlier, from
+    the turn's printed lines, by `requested_material`.
     """
     if match := INSERTION_FORMULA.search(text):
         text = text[: match.start()].rstrip()
-    paragraphs = text.split("\n\n")
-    for index, paragraph in enumerate(paragraphs):
-        if INSERTION_REQUEST.search(paragraph):
-            return "\n\n".join(paragraphs[: index + 1]).strip()
     return text
+
+
+def _paragraphs(lines: list[str]) -> list[tuple[int, int]]:
+    """Line ranges of printed paragraphs: a blank line ends one, and a two-column
+    paragraph start or the first line of an indented block begins one."""
+    ranges: list[tuple[int, int]] = []
+    start = None
+    for index, line in enumerate(lines):
+        if not line.strip():
+            if start is not None:
+                ranges.append((start, index))
+                start = None
+        elif start is None:
+            start = index
+        elif PARAGRAPH_START.match(line) or (
+            INDENTED.match(line) and not INDENTED.match(lines[index - 1])
+        ):
+            ranges.append((start, index))
+            start = index
+    if start is not None:
+        ranges.append((start, len(lines)))
+    return ranges
+
+
+def requested_material(lines: list[str]) -> int | None:
+    """The line where material the speaker asked to print starts, when the Record
+    prints it inside the turn without an editorial formula; otherwise None.
+
+    Such material is printed as a document, indented five or more columns (a
+    heading, a letterhead, bill text): right after the request, unless the request
+    puts it "at the conclusion of my remarks"; otherwise after the remarks, at the
+    end of the turn. An indented quotation followed by more of the speaker's own
+    paragraphs stays.
+    """
+    paragraphs = _paragraphs(lines)
+    request = None
+    for position, (start, end) in enumerate(paragraphs):
+        if INDENTED.match(lines[start]):
+            continue
+        text = " ".join(line.strip() for line in lines[start:end])
+        if INSERTION_REQUEST.search(text):
+            request = position if request is None else request
+            following = position + 1
+            if (
+                not DEFERRED.search(text)
+                and following < len(paragraphs)
+                and INDENTED.match(lines[paragraphs[following][0]])
+            ):
+                return paragraphs[following][0]  # printed right after the request
+    if request is None:
+        return None
+    # The speaker's own paragraphs: the first one and those starting two columns in.
+    spoken = [
+        position
+        for position, (start, _) in enumerate(paragraphs)
+        if position == 0 or PARAGRAPH_START.match(lines[start])
+    ]
+    tail = spoken[-1] + 1
+    if request <= spoken[-1] and tail < len(paragraphs):
+        start = paragraphs[tail][0]
+        if INDENTED.match(lines[start]):
+            return start  # printed after the remarks, to the end of the turn
+    return None
 
 
 def clean_speech(lines: list[str]) -> str:
@@ -298,7 +370,8 @@ def parse_speeches(
         original_speech = clean_speech(lines)
         if label and original_speech:
             turn += 1
-            speech = spoken_text(original_speech)
+            material = requested_material(lines)
+            speech = spoken_text(clean_speech(lines if material is None else lines[:material]))
             # Increment using the original segmentation even when clipping
             # removes an entire turn, so following source IDs remain stable.
             if not speech:
@@ -332,9 +405,18 @@ def parse_speeches(
         lines, label, has_inserted = [], "", False
 
     text_lines = text.splitlines()
+    after_page = False
     for index, line in enumerate(text_lines):
         if PAGE_MARKER.match(line):
+            # A page break is not a paragraph break: drop the blank lines around the
+            # marker, so a sentence continued on the next page stays one paragraph.
+            while lines and not lines[-1].strip():
+                lines.pop()
+            after_page = True
             continue
+        if after_page and not line.strip():
+            continue
+        after_page = False
         if SEPARATOR.match(line) or line.strip() == "f":
             finish()
             continue
@@ -345,10 +427,11 @@ def parse_speeches(
             submitted = line.startswith("\x01")
             lines = [match["text"]]
             continue
-        if ROLE_SPEAKER.match(line) or EDITORIAL.match(line):
+        if ROLE_SPEAKER.match(line) or EDITORIAL.match(line) or MATERIAL_FOLLOWS.match(line):
             finish(
                 insertion_boundary=bool(
-                    INSERTION_FORMULA.search(
+                    MATERIAL_FOLLOWS.match(line)
+                    or INSERTION_FORMULA.search(
                         " ".join(" ".join(text_lines[index : index + 4]).split())
                     )
                 )

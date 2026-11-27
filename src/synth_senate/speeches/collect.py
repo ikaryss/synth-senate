@@ -64,7 +64,7 @@ GOVINFO_URL = "https://www.govinfo.gov"
 ISSUE_VERSION = 2
 # Bump when parser changes require recalculating cached counts/calendar coverage.
 # This never invalidates the unchanged source members or requires another ZIP.
-PARSER_VERSION = 4
+PARSER_VERSION = 5
 SINE_DIE_CLOSING = re.compile(
     r"^ {0,2}(?:There being no objection,[ \t\n]+)?the Senate"
     rf"(?:,[ \t\n]+at[ \t\n]+{CLOCK},|[ \t\n]+\(at[ \t\n]+{CLOCK}\))?"

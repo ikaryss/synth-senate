@@ -93,3 +93,27 @@ HTML source URLs are
 `https://www.govinfo.gov/content/pkg/{package_id}/html/{granule_id}.htm`.
 These calendar fixtures prove printed book dates; later sitting end dates are
 established separately by closing narratives or dated official roll-call votes.
+
+## `insertions/`
+
+Eight real Senate pages, retrieved November 27, 2026 and cut down to the lines the
+tests need. Every kept line is unchanged; the page header is kept and lines in
+between are left out. Each shows where material that a senator asked to print in
+the Record starts, and that the senator's own words around it are kept:
+
+- [Leahy, April 23, 2015, S2363](https://www.govinfo.gov/content/pkg/CREC-2015-04-23/html/CREC-2015-04-23-pt1-PgS2363-2.htm):
+  asks to print an article "at the conclusion of my remarks" and keeps speaking;
+  the editorial formula comes after "I yield the floor."
+- [Hirono, June 13, 2013, S4450](https://www.govinfo.gov/content/pkg/CREC-2013-06-13/html/CREC-2013-06-13-pt1-PgS4450-2.htm):
+  the same, with an indented quotation inside the remarks that stays.
+- [Wyden, December 5, 2019, S6890](https://www.govinfo.gov/content/pkg/CREC-2019-12-05/html/CREC-2019-12-05-pt1-PgS6890.htm)
+  and [Leahy, November 6, 2013, S7871](https://www.govinfo.gov/content/pkg/CREC-2013-11-06/html/CREC-2013-11-06-pt1-PgS7871.htm):
+  letters and an article printed indented after the remarks, without a formula.
+- [Murray, March 5, 2024, S1104](https://www.govinfo.gov/content/pkg/CREC-2024-03-05/html/CREC-2024-03-05-pt1-PgS1104-2.htm)
+  and [Cardin, December 16, 2020, S7544](https://www.govinfo.gov/content/pkg/CREC-2020-12-16/html/CREC-2020-12-16-pt1-PgS7544.htm):
+  the document (spending list, bill text) is printed indented right after the
+  request. Cardin asks that the text "appear in the Record".
+- [Nelson, June 21, 2018, S4340](https://www.govinfo.gov/content/pkg/CREC-2018-06-21/html/CREC-2018-06-21-pt1-PgS4340-2.htm):
+  "The material follows:" starts the material.
+- [Risch, November 18, 2025, S8198](https://www.govinfo.gov/content/pkg/CREC-2025-11-18/html/CREC-2025-11-18-pt1-PgS8198-2.htm):
+  a sentence continues across the page break `[[Page S8199]]`.

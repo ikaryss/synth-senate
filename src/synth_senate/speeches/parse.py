@@ -8,14 +8,11 @@ import xml.etree.ElementTree as ET
 from collections.abc import Iterable, Mapping
 from dataclasses import replace
 from datetime import date, timedelta
-from io import BytesIO
-from zipfile import ZipFile
-
-from pypdf import PdfReader
 
 from synth_senate.speeches.record import (
     NS,
     PAGE_MARKER,
+    ROLE_SPEAKER,
     Article,
     parse_metadata,
     parse_speeches,
@@ -489,10 +486,22 @@ def source_articles(
             # Overlapping pages and turns inside the tally article stay at the
             # conservative sitting end date; no per-turn timestamps are guessed.
             earlier = [bound for page, bound in bounds if span[1] < page]
-            if earlier:
-                day = min(day, min(earlier))
+            if (
+                earlier
+                and min(earlier) < day
+                and shows_floor_procedure(record_text(html_by_granule[article.granule_id]))
+            ):
+                day = min(earlier)
         result.append(replace(article, date=day))
     return result
+
+
+def shows_floor_procedure(text: str) -> bool:
+    """A presiding-officer or clerk line: the article records floor proceedings,
+    printed in the order they happened. Statements handed in for printing
+    (tributes, statements on introduced bills, notices) have none, and their
+    place in the Record doesn't show when they were handed in."""
+    return any(ROLE_SPEAKER.match(line) for line in text.splitlines())
 
 
 def article_turns(html: str, article: Article):
@@ -598,38 +607,3 @@ def metadata_articles(xml: str, package: str):
             raise ValueError(f"Invalid or missing article date: {article.granule_id}")
         result.append(replace(article, date=day))
     return result
-
-
-def zip_articles(archive: ZipFile, package: str, vote_dates: VoteDates | None = None):
-    """Select unique Senate articles from the package's authoritative MODS."""
-    xml = archive.read(f"{package}/mods.xml").decode("utf-8-sig")
-    articles = metadata_articles(xml, package)
-    candidates = date_candidates(xml, package)
-    granules = {article.granule_id for article in articles}
-    granules.update(granule for entries in candidates.values() for granule in entries)
-    html = {
-        granule: archive.read(f"{package}/html/{granule}.htm").decode("utf-8-sig")
-        for granule in granules
-    }
-    pdf_text = {}
-    for book, granules in candidates.items():
-        if any(printed_calendar_date(html[gid]) for gid in granules):
-            continue
-        for granule in granules:
-            name = f"{package}/pdf/{granule}.pdf"
-            if name not in archive.namelist():
-                continue
-            reader = PdfReader(BytesIO(archive.read(name)))
-            if reader.pages:
-                text = reader.pages[0].extract_text()
-                if printed_date_from_text(text):
-                    pdf_text[book] = text
-                    break
-    return source_articles(xml, package, html, pdf_text, vote_dates)
-
-
-def zip_turns(archive: ZipFile, package: str, vote_dates: VoteDates | None = None):
-    """Yield original-parser rows without extracting or repacking source files."""
-    for article in sorted(zip_articles(archive, package, vote_dates), key=lambda a: a.granule_id):
-        html = archive.read(f"{package}/html/{article.granule_id}.htm").decode("utf-8-sig")
-        yield from article_turns(html, article)

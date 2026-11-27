@@ -17,7 +17,13 @@ import pytest
 from synth_senate.common.checks import CheckFailed
 from synth_senate.common.http import Downloader, DownloadError
 from synth_senate.speeches import build, collect, parse, store
-from synth_senate.speeches.record import Article, Member, parse_speeches, record_text
+from synth_senate.speeches.record import (
+    Article,
+    Member,
+    parse_speeches,
+    record_text,
+    requested_material,
+)
 
 FIXTURE = Path(__file__).parent / "fixtures" / "speeches"
 DATES = FIXTURE / "dates"
@@ -136,6 +142,23 @@ def collected(settings, packages=None, *, start="2013-01-03", end="2013-01-03"):
         return collect.collect(settings, start, end, downloader=downloader)
 
 
+def zip_articles(archive, package, vote_dates=None):
+    """Dated articles of a synthetic issue ZIP, parsed the way build does."""
+    xml = archive.read(f"{package}/mods.xml").decode("utf-8-sig")
+    html = {
+        name.rsplit("/", 1)[1].removesuffix(".htm"): archive.read(name).decode("utf-8-sig")
+        for name in archive.namelist()
+        if name.startswith(f"{package}/html/CREC-")
+    }
+    return parse.source_articles(xml, package, html, None, vote_dates)
+
+
+def zip_turns(archive, package, vote_dates=None):
+    for article in sorted(zip_articles(archive, package, vote_dates), key=lambda a: a.granule_id):
+        html = archive.read(f"{package}/html/{article.granule_id}.htm").decode("utf-8-sig")
+        yield from parse.article_turns(html, article)
+
+
 def rewrite_saved_member(folder, name, data):
     """Change one saved member without updating the manifest (simulates corruption)."""
     members = store.read(folder)
@@ -194,10 +217,10 @@ def small_pdf(text):
 
 def test_real_members_parse_deterministically_and_exclude_roles():
     with ZipFile(io.BytesIO(issue_zip())) as archive:
-        assert len(parse.zip_articles(archive, PACKAGE)) == 3
-        rows = list(parse.zip_turns(archive, PACKAGE))
+        assert len(zip_articles(archive, PACKAGE)) == 3
+        rows = list(zip_turns(archive, PACKAGE))
     with ZipFile(io.BytesIO(issue_zip(reverse=True))) as archive:
-        assert list(parse.zip_turns(archive, PACKAGE)) == rows
+        assert list(zip_turns(archive, PACKAGE)) == rows
     assert len(rows) == 6
     assert rows[0]["bioguide_id"] == "R000146"
     assert rows[-1]["bioguide_id"] == "M000355"
@@ -207,7 +230,7 @@ def test_real_members_parse_deterministically_and_exclude_roles():
 
 def test_identity_and_calendar_corrections_preserve_stable_source_ids():
     with ZipFile(io.BytesIO(issue_zip())) as archive:
-        row = next(parse.zip_turns(archive, PACKAGE))
+        row = next(zip_turns(archive, PACKAGE))
     known = parse.table_row(row, CANONICAL, RETRIEVED)
     changed = parse.table_row({**row, "date": "2013-01-04"}, set(), RETRIEVED)
     assert known["speech_id"] == changed["speech_id"]
@@ -287,7 +310,7 @@ def test_printed_calendar_date_overrides_metadata():
         .replace("<granuleDate>2013-01-03</granuleDate>", "<granuleDate>2013-01-04</granuleDate>")
     )
     with ZipFile(io.BytesIO(issue_zip(changes={"mods.xml": xml.encode()}))) as archive:
-        rows = list(parse.zip_turns(archive, PACKAGE))
+        rows = list(zip_turns(archive, PACKAGE))
     assert {r["date"] for r in rows} == {"2013-01-03"}
     assert all(r["package_id"] == PACKAGE for r in rows)
 
@@ -716,6 +739,131 @@ def test_requested_insertion_without_editorial_formula_keeps_request_only():
         article,
     )
     assert [row["speech"] for row in rows] == [request]
+
+
+INSERTIONS = FIXTURE / "insertions"
+
+
+@pytest.mark.parametrize(
+    ("granule", "label", "bioguide", "kept", "dropped", "ending"),
+    [
+        # Material to be printed "at the conclusion of my remarks": the remarks go on.
+        (
+            "CREC-2015-04-23-pt1-PgS2363-2",
+            "Mr. LEAHY",
+            "L000174",
+            "We all know that Loretta Lynch is eminently qualified",
+            "From the Guardian",
+            "I yield the floor.",
+        ),
+        # An indented quotation inside the remarks stays.
+        (
+            "CREC-2013-06-13-pt1-PgS4450-2",
+            "Ms. HIRONO",
+            "H001042",
+            "I don't want to punish these immigrants.",
+            "Fact Sheet about Immigrant Taxpayers",
+            "with dignity and forgiveness.",
+        ),
+        # Letters or an article printed indented after the remarks, without a formula.
+        (
+            "CREC-2019-12-05-pt1-PgS6890",
+            "Mr. WYDEN",
+            "W000779",
+            "I hope my colleagues in the Senate will join us",
+            "Dear Ranking Member",
+            "retirement outcomes for all Americans.",
+        ),
+        (
+            "CREC-2013-11-06-pt1-PgS7871",
+            "Mr. LEAHY",
+            "L000174",
+            "The intelligence community faces a trust deficit",
+            "From the Washington Post",
+            "holding its own accountable.",
+        ),
+        # The document is printed indented right after the request.
+        (
+            "CREC-2024-03-05-pt1-PgS1104-2",
+            "Mrs. MURRAY",
+            "M001111",
+            "at the appropriate place the following statement",
+            "I certify",
+            "of the Standing Rules of the Senate.",
+        ),
+        (
+            "CREC-2020-12-16-pt1-PgS7544",
+            "Mr. CARDIN",
+            "C000141",
+            "today I introduced the Progressive",
+            "Be it enacted",
+            "appear in the Record following these remarks.",
+        ),
+        # "The material follows:" starts the material.
+        (
+            "CREC-2018-06-21-pt1-PgS4340-2",
+            "Mr. NELSON",
+            "N000032",
+            "from Mona Wadsworth, a Florida constituent",
+            "Until my memory begins to fail me",
+            "be printed in the Record.",
+        ),
+        # A sentence continued on the next printed page stays one paragraph.
+        (
+            "CREC-2025-11-18-pt1-PgS8198-2",
+            "Mr. RISCH",
+            "R000584",
+            "is available to all Senators in the office of the Foreign Relations",
+            "Defense Security",
+            "room SD-423.",
+        ),
+    ],
+)
+def test_requested_material_is_cut_where_it_starts(granule, label, bioguide, kept, dropped, ending):
+    member = Member(label, "Name", bioguide, "XX", "X")
+    article = Article(
+        parse.package_date(granule.split("-pt")[0]), granule, "", "", "url", (member,)
+    )
+    rows, _ = parse_speeches((INSERTIONS / f"{granule}.htm").read_text(), article)
+    (row,) = [row for row in rows if kept in row["speech"]]
+    assert row["bioguide_id"] == bioguide
+    assert dropped not in row["speech"]
+    assert row["speech"].endswith(ending)
+
+
+def test_requested_material_lines():
+    request = "I ask that the letter be printed in the Record at the end of my remarks."
+    quote = ["       A quoted passage the senator reads", "     aloud during the speech."]
+    letter = ["                                   Senate Office,", "     Dear Senator:"]
+    # Remarks continue after an indented quotation: nothing is cut.
+    assert requested_material([request, *quote, "  More remarks."]) is None
+    # The letter printed after the remarks is cut; the remarks stay.
+    lines = [request, "  More remarks.", "", *letter]
+    assert requested_material(lines) == 3
+    # Without "at the end of my remarks", the document follows the request at once.
+    assert requested_material(["I ask that the letter be printed in the Record.", *letter]) == 1
+    # Without a request, indented text at the end is the speaker's quotation.
+    assert requested_material(["My remarks.", *quote]) is None
+
+
+def test_handed_in_statements_keep_the_sittings_end_date():
+    xml = (FIXTURE / "mods-excerpt.xml").read_text()
+    html = {path.stem: path.read_text() for path in FIXTURE.glob("CREC-2013-01-03-*.htm")}
+    opening = "CREC-2013-01-03-pt1-PgS1"
+    html[opening] = html[opening].replace("</pre>", "  The Senate met at noon.\n</pre>")
+    later = "CREC-2013-01-03-pt1-PgS9-2"
+    html[later] = html[later].replace(
+        "</pre>",
+        "  The result was announced--yeas 60, nays 40, as follows:\n"
+        "[Rollcall Vote No. 2 Leg.]\nYEAS--60\n"
+        "  The Senate (at 2:05 a.m.) adjourned until tomorrow.\n</pre>",
+    )
+    # A tribute printed before the vote has no presiding-officer or clerk line:
+    # its place in the Record doesn't show that it was handed in before the vote.
+    tribute = "CREC-2013-01-03-pt1-PgS6-3"
+    html[tribute] = transcript("  Mr. REID. Mr. President, today I recognize a retiring aide.\n")
+    articles = parse.source_articles(xml, PACKAGE, html, vote_dates={(113, 1, 2): "2013-01-03"})
+    assert {a.granule_id: a.date for a in articles}[tribute] == "2013-01-04"
 
 
 def test_rollcall_lookup_handles_early_january_in_the_previous_congress():
