@@ -96,7 +96,7 @@ established separately by closing narratives or dated official roll-call votes.
 
 ## `insertions/`
 
-Eight real Senate pages, retrieved November 27, 2026 and cut down to the lines the
+Nine real Senate pages, retrieved November 27–28, 2026 and cut down to the lines the
 tests need. Every kept line is unchanged; the page header is kept and lines in
 between are left out. Each shows where material that a senator asked to print in
 the Record starts, and that the senator's own words around it are kept:
@@ -115,5 +115,8 @@ the Record starts, and that the senator's own words around it are kept:
   request. Cardin asks that the text "appear in the Record".
 - [Nelson, June 21, 2018, S4340](https://www.govinfo.gov/content/pkg/CREC-2018-06-21/html/CREC-2018-06-21-pt1-PgS4340-2.htm):
   "The material follows:" starts the material.
+- [Menendez, April 19, 2021, S2013](https://www.govinfo.gov/content/pkg/CREC-2021-04-19/html/CREC-2021-04-19-pt1-PgS2013.htm):
+  the request ends the remarks; "So ordered." and the bill text (`S. 1201`, the
+  enacting clause) follow.
 - [Risch, November 18, 2025, S8198](https://www.govinfo.gov/content/pkg/CREC-2025-11-18/html/CREC-2025-11-18-pt1-PgS8198-2.htm):
   a sentence continues across the page break `[[Page S8199]]`.

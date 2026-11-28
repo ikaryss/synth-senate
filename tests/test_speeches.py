@@ -808,6 +808,15 @@ INSERTIONS = FIXTURE / "insertions"
             "Until my memory begins to fail me",
             "be printed in the Record.",
         ),
+        # The request ends the remarks; "So ordered." and then the bill text follow.
+        (
+            "CREC-2021-04-19-pt1-PgS2013",
+            "Mr. MENENDEZ",
+            "M000639",
+            "I rise today to speak on the United",
+            "Be it enacted",
+            "I yield the floor and note the absence of a quorum.",
+        ),
         # A sentence continued on the next printed page stays one paragraph.
         (
             "CREC-2025-11-18-pt1-PgS8198-2",
@@ -829,6 +838,32 @@ def test_requested_material_is_cut_where_it_starts(granule, label, bioguide, kep
     assert row["bioguide_id"] == bioguide
     assert dropped not in row["speech"]
     assert row["speech"].endswith(ending)
+
+
+@pytest.mark.parametrize(
+    "boundary",
+    [
+        "  There being no objection the text of the bill was ordered to be printed in\n"
+        "the Record, as follows:",
+        "  The bill (S. 717) was ordered to be engrossed for a third reading, was read\n"
+        "the third time, and passed, as follows:",
+        "  So ordered.",
+    ],
+)
+def test_record_wordings_that_end_a_turn(boundary):
+    member = Member("Mr. THUNE", "John Thune", "T000250", "SD", "R")
+    article = Article("2016-11-16", "CREC-2016-11-16-pt1-PgS1", "Test", "", "url", (member,))
+    rows, _ = parse_speeches(
+        transcript(
+            "  Mr. THUNE. I ask unanimous consent that the text of the bill be printed.\n"
+            + boundary
+            + "\n  S. 717\n  Be it enacted by the Senate and House of Representatives.\n"
+        ),
+        article,
+    )
+    assert [row["speech"] for row in rows] == [
+        "I ask unanimous consent that the text of the bill be printed."
+    ]
 
 
 def test_requested_material_lines():

@@ -198,9 +198,10 @@ ROLE_SPEAKER = re.compile(
 )
 EDITORIAL = re.compile(
     r"^  (?:(?:Mr|Mrs|Ms|Dr)\. (?:Mc)?[A-Z][A-Z '\-]+ addressed the Chair\.|"
-    r"There being no objection,|Without objection, it was so ordered|"
+    r"There being no objection\b|Without objection, it was so ordered|So ordered\.?\s*$|"
     r"The (?:bill|resolution|amendment|motion|nomination|question|clerk|"
-    r"assistant|legislative|senior assistant|executive clerk|Presiding Officer) "
+    r"assistant|legislative|senior assistant|executive clerk|Presiding Officer)"
+    r"(?: \([^)]*\))?(?:, as amended,)? "
     r"(?:was |were |is |being |read |proceeded |called |announced |put |stated )|"
     r"The Senate (?:proceeded|resumed|adjourned|recessed)|"
     r"The result was announced|The yeas and nays|The roll was called|"
@@ -218,6 +219,7 @@ PROCEDURAL = re.compile(
 INSERTION_FORMULA = re.compile(
     r"\b(?:There being no objection,\s*)?(?:the |a )?"
     r"(?:material|article|letter|statement|table|list|text|document|report|amendment)"
+    r"(?:\s+of\s+(?:the|my|this)\s+(?:bill|joint resolution|resolution|amendment|legislation))?"
     # Published renditions occasionally omit "be"/"in", print "was be", or
     # spell Record "Reord". The complete printing formula still identifies
     # inserted material; a missing colon after "as follows" is also attested.
@@ -248,6 +250,12 @@ DEFERRED = re.compile(
     re.IGNORECASE,
 )
 INDENTED = re.compile(r"^ {5,}\S")
+# Printed legislative text: a bill or resolution number on its own line, or the
+# enacting clause. A senator's own remarks never look like this.
+BILL_TEXT = re.compile(
+    r"^ {5,}(?:(?:S|H\.R|S\. ?(?:J\. ?|Con\. ?)?Res|H\. ?(?:J\. ?|Con\. ?)?Res)\. ?\d+\s*$"
+    r"|Be it enacted by the Senate and House of Representatives)"
+)
 PARAGRAPH_START = re.compile(r"^  \S")
 
 
@@ -292,8 +300,9 @@ def requested_material(lines: list[str]) -> int | None:
     Such material is printed as a document, indented five or more columns (a
     heading, a letterhead, bill text): right after the request, unless the request
     puts it "at the conclusion of my remarks"; otherwise after the remarks, at the
-    end of the turn. An indented quotation followed by more of the speaker's own
-    paragraphs stays.
+    end of the turn. Printed bill text (a bill number on its own line, the enacting
+    clause) starts the material wherever it comes after the request. An indented
+    quotation followed by more of the speaker's own paragraphs stays.
     """
     paragraphs = _paragraphs(lines)
     request = None
@@ -312,6 +321,10 @@ def requested_material(lines: list[str]) -> int | None:
                 return paragraphs[following][0]  # printed right after the request
     if request is None:
         return None
+    # Bill text printed later in the turn, e.g. after "So ordered." or more remarks.
+    for index in range(paragraphs[request][1], len(lines)):
+        if BILL_TEXT.match(lines[index]):
+            return index
     # The speaker's own paragraphs: the first one and those starting two columns in.
     spoken = [
         position
