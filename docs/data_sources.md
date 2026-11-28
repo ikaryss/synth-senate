@@ -188,8 +188,16 @@ are undated current values and break the time rule (D9).
   columns. All rows come from source members downloaded by `collect speeches`.
   Canonical senator and affiliation tables validate identities and service dates;
   official roll calls supply calendar-date anchors for numbered votes in the text.
-- **Validated snapshot: 2026-11-26.** 154,086 turns, 176 senators, 86 null speakers; 2013-01-03 through 2026-11-20. Collection checked through 2026-11-26. Parquet: 194.6 MB.
-  Extracted source content before disposal: 6,063,277,428 bytes (6.063 GB); retained manifests: 60.1 MB. All 28 audited vote dates have attributed turns; no duplicate long statements remain. A second collect fetched only list files.
+- **Validated snapshot: 2026-11-28.** 154,040 turns, 176 senators, 86 null speakers;
+  2013-01-03 through 2026-11-20, collected with `--end 2026-11-20` (the last vote day
+  in `rollcalls`, since senate.gov refused the vote refresh). Parquet: 194.7 MB.
+  Raw: 2,808 issues (2,442 with Senate articles, 365 House-only, and 2014-12-24
+  with no sitting), 146,703 kept members (6.06 GB unzipped) in 0.69 GB of
+  `members.zip`, 8,442 files. Checked against senate.gov's floor-day list: 20 floor
+  days are printed in an earlier issue. All 28 audited vote dates have attributed
+  turns; no duplicate long statements remain (502 repeated introductions to
+  inserted documents and 23 repeated absence announcements are collapsed). A
+  second collect downloaded only list files.
 - **Provenance and storage (D16, D10 "Bundles"):** each issue folder
   `raw/speeches/govinfo/{package_id}/` holds `members.zip` (the kept members,
   unchanged), `manifest.jsonl` (one record per member: archive URL, member path,
