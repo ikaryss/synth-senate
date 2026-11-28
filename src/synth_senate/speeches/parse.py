@@ -263,25 +263,25 @@ def is_vote_announcement(text: str, category: str, source_text: str) -> bool:
     if category not in {"SCLOTURE", "SEXECCAL", "SEXECSESSION"}:
         return False
     paragraphs = [" ".join(part.split()) for part in text.strip().split("\n\n")]
-    if not 1 <= len(paragraphs) <= 2:
-        return False
     person = (
         r"the Senator from [A-Z][a-z]+(?: [A-Z][a-z]+)* "
         r"\((?:Mr|Mrs|Ms|Miss|Dr)\. [A-Z][A-Za-z.'’\-]*(?: [A-Z][A-Za-z.'’\-]*)*\)"
     )
-    people = person + rf"(?:(?:,\s*|,?\s+and\s+){person})*"
+    separator = r"(?:,\s*|,?\s+and\s+)"
+    people = person + rf"(?:{separator}{person})*"
     notice = (
         rf"(?:The following Senators are necessarily absent:\s*{people}\."
         rf"|I announce that\s+{people},?\s+(?:is|are) necessarily absent\.)"
     )
+    vote = r"(?:``(?:yea|nay|yes|no)\.?''|[\"“](?:yea|nay|yes|no)\.?[\"”])"
+    intention = rf"{person} would have (?:voted|noted) {vote}"
+    further = rf"Further, if present and voting[,:]\s*{intention}(?:{separator}{intention})*\.?"
+    # One or more absence lists, each optionally followed by how the absent
+    # senators would have voted ("Further, if present and voting, ..."); nothing else.
     if not re.fullmatch(notice, paragraphs[0]):
         return False
-    if len(paragraphs) == 2:
-        vote = r"(?:``(?:yea|nay|yes|no)\.?''|[\"“](?:yea|nay|yes|no)\.?[\"”])"
-        intention = rf"{person} would have (?:voted|noted) {vote}"
-        further = rf"Further, if present and voting, {intention}(?: and {intention})*\.?"
-        if not re.fullmatch(further, paragraphs[1]):
-            return False
+    if not all(re.fullmatch(notice, part) or re.fullmatch(further, part) for part in paragraphs):
+        return False
     for match in ROLLCALL.finditer(source_text):
         before = "\n".join(
             line

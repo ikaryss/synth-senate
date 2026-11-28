@@ -1465,6 +1465,24 @@ def absence_notice():
             False,
         ),
         (
+            # Several absence lists with "Further, if present and voting:" lines.
+            "SCLOTURE",
+            absence_notice()
+            + "\n\nFurther, if present and voting: the Senator from Texas (Mr. Cruz) would "
+            "have voted ``nay'', and the Senator from Ohio (Mr. Portman) would have voted "
+            "``nay.''\n\n" + absence_notice(),
+            "  The result was announced--yeas 60, nays 40, as follows:\n"
+            "[Rollcall Vote No. 2 Leg.]\nYEAS--60\n",
+            True,
+        ),
+        (
+            "SCLOTURE",
+            absence_notice() + "\n\n" + absence_notice() + "\n\nThis policy deserves our support.",
+            "  The result was announced--yeas 60, nays 40, as follows:\n"
+            "[Rollcall Vote No. 2 Leg.]\nYEAS--60\n",
+            False,
+        ),
+        (
             "SCLOTURE",
             '"' + absence_notice() + '"',
             "  The result was announced--yeas 60, nays 40, as follows:\n"
