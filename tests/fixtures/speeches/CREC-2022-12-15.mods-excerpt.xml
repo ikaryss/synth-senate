@@ -1,0 +1,52 @@
+<mods xmlns="http://www.loc.gov/mods/v3">
+  <originInfo>
+    <publisher>U.S. Government Publishing Office</publisher>
+    <dateIssued encoding="w3cdtf">2022-12-15</dateIssued>
+    <issuance>continuing</issuance>
+    <frequency authority="marcfrequency">daily</frequency>
+  </originInfo>
+  <relatedItem type="constituent">
+    <titleInfo>
+      <title>ARMS SALES NOTIFICATION</title>
+      <partName>Senate</partName>
+    </titleInfo>
+    <part type="article">
+      <extent unit="pages">
+        <start>S7244</start>
+        <end>S7245</end>
+      </extent>
+    </part>
+    <extension>
+      <granuleClass>SENATE</granuleClass>
+      <accessId>CREC-2022-12-15-pt1-PgS7244</accessId>
+      <subGranuleClass>ALLOTHER</subGranuleClass>
+      <granuleDate>2022-12-15</granuleDate>
+      <congMember bioGuideId="M000639" chamber="S" congress="117" party="D" role="SPEAKING" state="NJ">
+        <name type="parsed">Mr. MENENDEZ</name>
+        <name type="authority-fnf">Robert Menendez</name>
+      </congMember>
+    </extension>
+  </relatedItem>
+  <relatedItem type="constituent">
+    <titleInfo>
+      <title>ARMS SALES NOTIFICATION</title>
+      <partName>Senate</partName>
+    </titleInfo>
+    <part type="article">
+      <extent unit="pages">
+        <start>S7245</start>
+        <end>S7246</end>
+      </extent>
+    </part>
+    <extension>
+      <granuleClass>SENATE</granuleClass>
+      <accessId>CREC-2022-12-15-pt1-PgS7245</accessId>
+      <subGranuleClass>ALLOTHER</subGranuleClass>
+      <granuleDate>2022-12-15</granuleDate>
+      <congMember bioGuideId="M000639" chamber="S" congress="117" party="D" role="SPEAKING" state="NJ">
+        <name type="parsed">Mr. MENENDEZ</name>
+        <name type="authority-fnf">Robert Menendez</name>
+      </congMember>
+    </extension>
+  </relatedItem>
+</mods>

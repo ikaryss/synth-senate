@@ -6,6 +6,8 @@
     synth-senate build votes
     synth-senate collect bios [--every year|quarter|month] [--dates YYYY-MM-DD ...]
     synth-senate build bios
+    synth-senate collect speeches [--start YYYY-MM-DD] [--end YYYY-MM-DD]
+    synth-senate build speeches
 
 `collect` downloads source files into data/raw/, `build` turns them into the
 tables in data/processed/. Uploading and downloading to/from Hugging Face is done
@@ -27,6 +29,8 @@ from synth_senate.common.http import DownloadError
 from synth_senate.common.ids import UnknownDocumentType
 from synth_senate.senators import build as senators_build
 from synth_senate.senators import collect as senators_collect
+from synth_senate.speeches import build as speeches_build
+from synth_senate.speeches import collect as speeches_collect
 from synth_senate.votes import build as votes_build
 from synth_senate.votes import collect as votes_collect
 
@@ -56,11 +60,16 @@ def main(argv: list[str] | None = None) -> int:
         help="extra dates to collect (default: bios.version_dates in config)",
     )
 
+    cs = collect_parts.add_parser("speeches", help="GovInfo Senate Record (needs rollcalls)")
+    cs.add_argument("--start", help="inclusive ISO date (default: scope_start)")
+    cs.add_argument("--end", help="inclusive ISO date (default: today)")
+
     build = steps.add_parser("build", help="build tables in data/processed/")
     build_parts = build.add_subparsers(dest="part", required=True)
     build_parts.add_parser("senators", help="senators + affiliations")
     build_parts.add_parser("votes", help="rollcalls + votes (needs senators)")
     build_parts.add_parser("bios", help="bios (needs senators)")
+    build_parts.add_parser("speeches", help="speech turns (needs senators and rollcalls)")
 
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
@@ -80,6 +89,10 @@ def main(argv: list[str] | None = None) -> int:
             bios_collect.collect(settings, args.every, args.dates)
         elif (args.step, args.part) == ("build", "bios"):
             bios_build.build(settings)
+        elif (args.step, args.part) == ("collect", "speeches"):
+            speeches_collect.collect(settings, args.start, args.end)
+        elif (args.step, args.part) == ("build", "speeches"):
+            speeches_build.build(settings)
     except (
         CheckFailed,
         FileNotFoundError,

@@ -71,7 +71,10 @@ src/synth_senate/<part>/
   If a source offers its documents only in big archives that are mostly material you
   don't use (e.g. one ZIP per Congressional Record issue), keep only the members you
   use, unchanged, as content files, each with a manifest record naming the archive URL
-  and the member's path in it. Don't keep the archive itself (D10).
+  and the member's path in it. Don't keep the archive itself (D10). If that leaves
+  too many files for Hugging Face (it recommends under 100,000 per repo), keep each
+  archive's members together in one `members.zip` next to its manifest (D10
+  "Bundles"; speeches does this).
 - Define the table's pyarrow schema in your `build.py`, exactly the columns in
   `docs/schema.md` (minimum columns; extra columns need a schema PR).
 - `build` writes only your part's tables (listed under "Who owns what") to

@@ -1,0 +1,98 @@
+<mods xmlns="http://www.loc.gov/mods/v3">
+  <originInfo>
+    <publisher>U.S. Government Publishing Office</publisher>
+    <dateIssued encoding="w3cdtf">2017-02-06</dateIssued>
+    <issuance>continuing</issuance>
+    <frequency authority="marcfrequency">daily</frequency>
+  </originInfo>
+  <relatedItem type="constituent">
+    <titleInfo>
+      <title>CONGRESSIONAL RECORD</title>
+      <partName>Senate</partName>
+    </titleInfo>
+    <part type="article">
+      <extent unit="pages">
+        <start>S685</start>
+        <end>S685</end>
+      </extent>
+    </part>
+    <extension>
+      <granuleClass>SENATE</granuleClass>
+      <accessId>CREC-2017-02-06-pt1-PgS-FrontMatter</accessId>
+      <subGranuleClass>FRONTMATTER</subGranuleClass>
+      <granuleDate>2017-02-06</granuleDate>
+    </extension>
+  </relatedItem>
+  <relatedItem type="constituent">
+    <titleInfo>
+      <title>Senate</title>
+      <partName>Senate</partName>
+    </titleInfo>
+    <part type="article">
+      <extent unit="pages">
+        <start>S685</start>
+        <end>S685</end>
+      </extent>
+    </part>
+    <extension>
+      <granuleClass>SENATE</granuleClass>
+      <accessId>CREC-2017-02-06-pt1-PgS685</accessId>
+      <subGranuleClass>CALLTOORDER</subGranuleClass>
+      <granuleDate>2017-02-06</granuleDate>
+    </extension>
+  </relatedItem>
+  <relatedItem type="constituent">
+    <titleInfo>
+      <title>CONGRESSIONAL RECORD</title>
+      <partName>Senate</partName>
+    </titleInfo>
+    <part type="article">
+      <extent unit="pages">
+        <start>S763</start>
+        <end>S763</end>
+      </extent>
+    </part>
+    <extension>
+      <granuleClass>SENATE</granuleClass>
+      <accessId>CREC-2017-02-06-pt2-PgS-FrontMatter</accessId>
+      <subGranuleClass>FRONTMATTER</subGranuleClass>
+      <granuleDate>2017-02-07</granuleDate>
+    </extension>
+  </relatedItem>
+  <relatedItem type="constituent">
+    <titleInfo>
+      <title>Senate</title>
+      <partName>Senate</partName>
+    </titleInfo>
+    <part type="article">
+      <extent unit="pages">
+        <start>S763</start>
+        <end>S763</end>
+      </extent>
+    </part>
+    <extension>
+      <granuleClass>SENATE</granuleClass>
+      <accessId>CREC-2017-02-06-pt2-PgS763</accessId>
+      <subGranuleClass>ALLOTHER</subGranuleClass>
+      <granuleDate>2017-02-06</granuleDate>
+    </extension>
+  </relatedItem>
+  <relatedItem type="constituent">
+    <titleInfo>
+      <title>House of Representatives</title>
+      <partName>Senate</partName>
+    </titleInfo>
+    <part type="article">
+      <extent unit="pages">
+        <start>S873</start>
+        <end>S873</end>
+      </extent>
+    </part>
+    <extension>
+      <granuleClass>SENATE</granuleClass>
+      <accessId>CREC-2017-02-06-pt3-PgS873</accessId>
+      <subGranuleClass>ALLOTHER</subGranuleClass>
+      <granuleDate>2017-02-06</granuleDate>
+    </extension>
+  </relatedItem>
+</mods>

@@ -14,7 +14,7 @@ Quick map:
 | Senator IDs, terms, party history, caucus | congress-legislators | votes | ✅ implemented |
 | Senate roll-call votes | senate.gov vote XML | votes | ✅ implemented (only vote source, D3) |
 | Bills, summaries, cosponsors, nominations, amendments | Congress.gov API | votes | deferred (not in core, D11) |
-| Floor speeches | GovInfo Congressional Record API | speeches | ✅ candidate |
+| Floor speeches | GovInfo Congressional Record issue ZIPs | speeches | ✅ collector/parser implemented |
 | Biographies | Wikipedia (MediaWiki API), Congress.gov member API | bios | ✅ candidate |
 | Biographies | Bioguide (bioguide.congress.gov) | bios | ⚠️ blocks scripts (403) |
 | Biographies | Senate "Featured Biographies" | — | ❌ no current senators |
@@ -163,34 +163,124 @@ are undated current values and break the time rule (D9).
     printed on the senate.gov vote (`document_title`) is enough for prompts.
   - Amendments: `purpose`/`description` can be empty (e.g. `119-samdt-1`).
 
-## GovInfo API, Congressional Record (floor speeches)
+## GovInfo Congressional Record (floor speeches)
 
-- **What:** the daily Congressional Record, split into "granules" (articles),
-  each with HTML text and metadata including speakers.
-- **URLs:** `https://api.govinfo.gov/packages/CREC-{YYYY-MM-DD}/granules?offsetMark=*&pageSize=200`,
-  then per granule `.../granules/{granuleId}/summary` (metadata) and `.../htm` (text).
-- **Access:** same api.data.gov key.
+- **What:** Senate articles in the daily Congressional Record, split into named
+  speaker turns. The Record is an edited publication; submitted statements may
+  appear alongside floor dialogue. It is not a word-for-word audio transcript.
+- **Discovery:** `https://www.govinfo.gov/sitemap/CREC_{year}_sitemap.xml`, plus
+  `https://www.senate.gov/legislative/LIS/floor_activity/all-floor-activity-files.htm`
+  (the Senate floor days). These list files are overwritten on each collection run.
+  senate.gov answered HTTP 403 to every request from our network on 2026-11-27
+  (also in a browser). When it refuses, collect checks GovInfo's issues against the
+  official roll-call days instead and records `floor_days_source` in
+  `collection.json` (D16).
+- **Content:** `https://www.govinfo.gov/content/pkg/{package_id}.zip`.
+  Keep only the unchanged MODS, Senate HTML (including date front matter), and
+  opening PDFs needed when the HTML date is incomplete, in one `members.zip` per
+  issue. House-only issues are identified by public
+  `https://www.govinfo.gov/metadata/pkg/{package_id}/mods.xml`.
+- **Access:** public static URLs, no API key; shared Downloader, configured
+  descriptive User-Agent and delay, one request at a time. Validate MODS and the
+  ZIP central directory/CRCs before caching a response, including HTTP 200 bodies.
 - **License:** U.S. government work, public domain.
-- **Builds:** `speeches`.
-- **Quirks found (2025-01-08 issue):**
-  - 37 granules, 29 with `granuleClass = SENATE`. Many are procedural (one
-    titled "House of Representatives" is a Senate-section notice), and they have
-    an empty `members` list.
-  - A substantive granule (`LAKEN RILEY ACT--Motion To Proceed`) lists its
-    speakers in `members[]` with `bioGuideId`, `memberName`, `role: SPEAKING`.
-  - **Speakers are per granule, not per paragraph.** The text has turn markers
-    like `Mr. SCHUMER.` / `Mrs. BLACKBURN.`; split on those and match each last
-    name to the granule's `members[]` to get the bioguide ID.
-  - Per GovInfo, `bioGuideId` is only present when they could match the name,
-    so it can be missing (especially for newly seated members).
-- **Alternatives to check before writing a parser:**
-  - unitedstates/congressional-record parser (<https://github.com/unitedstates/congressional-record>)
-    splits the Record into speaker turns with bioguide IDs "wherever possible".
-  - *You Have the Floor* corpus (ICWSM 2025, <https://ojs.aaai.org/index.php/ICWSM/article/view/35941>).
-  - Iowa Congressional Speech Project (<https://congressionalspeech.lib.uiowa.edu/>).
-  - Stanford Gentzkow–Shapiro–Taddy corpus (<https://data.stanford.edu/congress_text>)
-    ends at the 114th Congress (2017): too old for our test period.
-  - Coverage of 2013–2026 Senate speeches has **not** been verified for any of these.
+- **Builds:** only `processed/speeches/speeches.parquet`, exactly the six schema
+  columns. All rows come from source members downloaded by `collect speeches`.
+  Canonical senator and affiliation tables validate identities and service dates;
+  official roll calls supply calendar-date anchors for numbered votes in the text.
+- **Validated snapshot: 2026-11-28.** 154,040 turns, 176 senators, 86 null speakers;
+  2013-01-03 through 2026-11-20, collected with `--end 2026-11-20` (the last vote day
+  in `rollcalls`, since senate.gov refused the vote refresh). Parquet: 194.7 MB.
+  Raw: 2,808 issues (2,442 with Senate articles, 365 House-only, and 2014-12-24
+  with no sitting), 146,703 kept members (6.06 GB unzipped) in 0.69 GB of
+  `members.zip`, 8,442 files. Checked against senate.gov's floor-day list: 20 floor
+  days are printed in an earlier issue. All 28 audited vote dates have attributed
+  turns; no duplicate long statements remain (502 repeated introductions to
+  inserted documents and 23 repeated absence announcements are collapsed). A
+  second collect downloaded only list files.
+- **Provenance and storage (D16, D10 "Bundles"):** each issue folder
+  `raw/speeches/govinfo/{package_id}/` holds `members.zip` (the kept members,
+  unchanged), `manifest.jsonl` (one record per member: archive URL, member path,
+  bytes, SHA-256, UTC retrieval time) and collect's `issue.json`. The issue ZIP is
+  temporary and removed after extraction. Nothing else is ever deleted, and
+  `data/raw/speeches/` is uploaded to Hugging Face like other raw files.
+- **Re-runs and top-ups:** complete issues (zip matching its manifest) are skipped,
+  so a top-up downloads only new issues and a parser change rebuilds offline. Build
+  reads all saved sources and does not filter to the most recent collection's
+  requested range. Collect needs `processed/votes/rollcalls.parquet` and stops
+  without it: the official vote dates decide which days an overnight issue covers.
+- **Dates (D17):** use the printed masthead/Senate heading rather than the generated
+  rendition header or MODS legislative date. For an uncertain overnight book, use
+  its latest supported calendar date directly in `speech_date`, based on explicit
+  end-date evidence and the dates of numbered roll calls in the official table.
+  This can delay earlier turns from that book, reducing available context safely.
+  An article completed before a later, dated roll-call article can use that vote's
+  date as an upper bound; an overlapping article stays conservatively dated. Only
+  articles with floor procedure (a presiding-officer or clerk line) get that bound;
+  handed-in statements keep the sitting's end date.
+- **Speakers:** match only against the article's MODS `SPEAKING` members carrying
+  Bioguide IDs. Labels such as an unqualified Scott remain null when ambiguous.
+  Names alone never establish identity. Presiding-officer and clerk turns are
+  excluded; `mentioned_measure_ids` is null until measure extraction is added.
+  Some GovInfo renditions, including 2022-12-21, indent the entire body five
+  additional spaces. Normalize that common margin before identifying turns,
+  preserving the relative indentation that separates quoted material.
+- **Repeated statements (D18):** MODS identifies the introduced-bill umbrella as
+  `SSTATEMENTS` and individual bill copies as `SSTATEMENTSIND`. Keep the umbrella
+  copy when the individual article is enclosed within its pages. Across issue
+  aliases, parse each granule once, preferring the shortest package ID and then
+  lexical order. A book may also be repackaged with a different book number:
+  2025-03-11's generic package book 2 and issue-46 book 1 repeat all 14 articles.
+  Match the complete article inventory, printed-page IDs, titles, categories,
+  speakers, conservative dates and rendered text, ignoring only the generated
+  Record header; keep the generic package's stable IDs. Any remaining identical
+  text over 500 characters for one
+  senator/date fails the build for investigation.
+- **Inserted material (D18):** a turn ends where material the speaker asked to print
+  starts, and that material is omitted until the next original speaker boundary:
+  at the Record's editorial formula ("There being no objection, the material was
+  ordered to be printed in the Record, as follows:"), at a "The material follows:"
+  line, or, without either, at the document printed indented right after the
+  request (Murray 2024-03-05's spending list, Cardin 2020-12-16's bill text) or at
+  the end of the turn (Wyden 2019-12-05's letters). A request to print something "at
+  the conclusion of my remarks" doesn't end the remarks (Leahy 2015-04-23), and an
+  indented quotation inside the remarks stays (Hirono 2013-06-13). Turn indices
+  are assigned before this omission so IDs of later turns remain stable. A
+  sentence continued on the next printed page stays one paragraph.
+  Distinct notices sometimes share the same consent introduction, for example
+  Menendez's 2022-12-15 arms-sales notices on pages S7244 and S7245. After omitting
+  their different inserted letters, retain one copy of an identical introduction
+  over 500 characters for the same identified senator and date, keeping the
+  first copy in build order (issue, article, turn). Every copy must have explicit
+  insertion-boundary evidence; titles such as `MORNING BUSINESS` and
+  singular/plural arms-sales headings can differ. Recognize attested
+  printing-formula typos; the 2016-06-22 Office of Compliance regulations printed
+  after Hatch's request are excluded while his request is kept. Unexplained long
+  duplicates still fail the build.
+- **Repeated procedural notices (D18):** whip absence announcements can be spoken
+  identically at different roll calls. Keep one copy of an identical notice over
+  500 characters for the same identified senator/date (the first copy in build
+  order), only if every copy is pure absence-notice text in a cloture or executive
+  calendar/session article with a structural numbered roll-call result.
+  The full source review found 12 such groups containing 33 turns; the 21
+  repetitions are intentionally collapsed. Preserve other debate in those
+  articles, and fail on ordinary repeated speeches without this evidence.
+- **Known discovery quirk:** some Senate floor archive dates refer to an earlier
+  issue's overnight proceedings. Check the parsed calendar coverage before trying
+  a fallback package URL. A dead link is not proof of a missing sitting or of
+  completeness; a non-sitting classification requires saved official evidence.
+  For 2014-12-24, the preceding Senate issue records adjournment sine die, and
+  the dated Senate floor XML contains only a later reconvening notice. Save both
+  sources as evidence. Older floor XML may use a written weekday/date without an
+  ISO field; validate that date and require any ISO field to agree.
+  Zero-turn warnings require review. The 2013-04-26, 2013-04-30 and 2013-05-03
+  issues were checked: their dialogue uses only presiding-officer roles, which
+  this table intentionally excludes, and MODS lists no speaking-member IDs.
+  The 2013-06-05 issue contains amendments submitted during adjournment, with no
+  floor dialogue or roll calls. Its `SAMENDMENTTEXTIND` entries tag amendment
+  authors as speaking members; those document categories may legitimately yield
+  zero turns. An unexplained zero-turn issue with other speaking-member entries
+  still fails the build.
 
 ## Wikipedia, MediaWiki API (biographies)
 

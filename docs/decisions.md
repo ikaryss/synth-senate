@@ -132,6 +132,16 @@ version is in git history.
     re-downloading ~1,700 files). Keeping only the archive members we use keeps raw
     data small enough to keep and share, while every file is still exactly what the
     source published.
+- Amended 2026-11-27 (votes owner), **Proposed**:
+  - **Bundles.** When the members kept from archives are too many files for Hugging
+    Face (it recommends under 100,000 files per repo; speeches keeps about 147,000),
+    a part stores each archive's kept members together in one `members.zip` next to
+    that archive's manifest: unchanged, under the names the manifest lists. The zip
+    is a content file: written once, never changed, and uploaded like other raw files.
+  - Why: speeches' kept files are about 6 GB unzipped but about 1 GB as one zip per
+    issue (about 2,800 files), small enough to keep and share. Without them, any
+    rebuild or top-up means downloading every issue ZIP from GovInfo again (about
+    91 GB).
 
 ## D11. Minimal core schema
 - 2026-11-23 · votes owner · **Proposed**
@@ -213,6 +223,78 @@ version is in git history.
     stay (content files are never deleted, D10).
   - Edit-history pages are list files (D10): re-downloaded every run, and pages beyond
     the current end are removed.
+
+## D16. Speeches raw files: one members.zip per issue, kept and shared
+- 2026-11-27 · votes owner (review of the speeches part) · **Proposed**
+- Decision: speech rows come only from GovInfo issue ZIPs that `collect speeches`
+  downloads, never from an earlier export. Collect keeps the members the build
+  reads (MODS, Senate HTML, an opening PDF when the HTML date is incomplete)
+  unchanged in one `members.zip` per issue, with a manifest record per member
+  (archive URL, member path, size, SHA-256, retrieval time). The issue ZIP itself
+  is not kept (D10 "Archives" and "Bundles"). Nothing is deleted:
+  `data/raw/speeches/` (zips, manifests, and collect's `issue.json` and
+  `collection.json`) is uploaded to Hugging Face like other raw files.
+- Senate floor days, used to find days that have no GovInfo issue of their own,
+  come from senate.gov's floor archive. When senate.gov refuses (it answered
+  HTTP 403 on 2026-11-27), collect uses the official roll-call days instead and
+  records which list it used in `collection.json`. Days without votes are then
+  not checked.
+- Why: the first version deleted the extracted sources after each build, so any
+  rebuild or top-up meant downloading every issue ZIP again (about 91 GB). Kept
+  and shared, a top-up downloads only new issues and a parser fix rebuilds offline.
+
+## D17. Conservative dates for overnight Senate proceedings
+- 2026-11-25 · speeches owner · **Proposed**
+- Decision: use each book's printed Senate calendar date, with an opening PDF
+  fallback when the HTML date is incomplete. Advance uncertain turns to the latest
+  calendar date supported by the book's proceedings, including explicit dated
+  adjournment text and its numbered roll calls matched to the official roll-call
+  table. Apply the conservative date in `speech_date` itself.
+  An article ending before a later, officially dated roll call has that vote's
+  date as an upper bound; overlapping pages remain conservatively dated.
+  The bound applies only to articles that show floor procedure (a presiding-officer
+  or clerk line). Statements handed in for printing (tributes, statements on
+  introduced bills, notices) keep the sitting's end date: their place in the Record
+  doesn't show when they were handed in (added 2026-11-27, votes owner).
+- Why: the MODS issue date can be a legislative day, and even a correct printed
+  opening date can precede debate after midnight. Date-only context must not make
+  that later debate available to an earlier vote. Conservative dates sacrifice
+  some usable earlier context rather than introducing future content.
+
+## D18. One copy of each statement, excluding inserted documents
+- 2026-11-25 · speeches owner · **Proposed**
+- Decision: retain the original named-turn boundaries and their turn indices.
+  Exclude presiding-officer and clerk turns. Resolve speakers only within the
+  article's MODS speaking-member list; ambiguous or noncanonical IDs stay null.
+  Prefer the umbrella article for introduced-bill statements when MODS identifies
+  its enclosed individual copies. Parse a granule once across issue aliases,
+  preferring the shortest package ID, then lexical order. A repackaged book with
+  changed book labels is also kept once only when its complete article inventory,
+  printed-page IDs, titles, categories, speakers, conservative dates and rendered
+  text match; ignore only the generated Record header. Fail validation on any
+  remaining identical text longer than 500 characters for the same senator/date.
+  End a turn where material the speaker asked to print starts, and omit that
+  material until the next original speaker boundary: at the Record's editorial
+  insertion formula, at a "The material follows:" line, or, without either, at the
+  document printed indented right after the request or at the end of the turn. A
+  request to print something "at the conclusion of my remarks" does not end the
+  remarks, and an indented quotation inside the remarks stays (changed 2026-11-27,
+  votes owner: the first version dropped everything after any such request).
+  When distinct inserted notices leave an identical consent introduction over
+  500 characters for the same senator and date, keep the copy that comes first in
+  build order (issue, article, turn). Require insertion-boundary evidence for
+  every copy; other identical long texts still fail validation. Section-title
+  variants do not change the spoken introduction.
+  Also keep one copy (the first in build order) of an identical long procedural
+  absence announcement for the same identified senator/date only when every copy
+  consists of an absence
+  notice in a cloture or executive-calendar/session article with a live numbered
+  roll-call result. These announcements can genuinely be repeated at separate
+  votes; their intentional collapse is logged, rather than treating the source
+  articles as duplicates. Ordinary repeated debate is not covered by this rule.
+- Why: individual bill articles and issue aliases repeat published statements;
+  spending lists, letters and similar inserted documents are not the speaker's
+  own words. Stable source-based IDs remain recoverable from the manifests.
 
 ## Open questions
 - Training and test windows: set later, in dataset configs.

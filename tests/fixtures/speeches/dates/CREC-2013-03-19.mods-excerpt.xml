@@ -1,0 +1,44 @@
+<mods xmlns="http://www.loc.gov/mods/v3">
+  <originInfo>
+    <publisher>U.S. Government Printing Office</publisher>
+    <dateIssued encoding="w3cdtf">2013-03-19</dateIssued>
+    <issuance>continuing</issuance>
+    <frequency authority="marcfrequency">daily</frequency>
+  </originInfo>
+  <relatedItem type="constituent">
+    <titleInfo>
+      <title>To be commander</title>
+      <partName>Senate</partName>
+    </titleInfo>
+    <part type="article">
+      <extent unit="pages">
+        <start>S1965</start>
+        <end>S1965</end>
+      </extent>
+    </part>
+    <extension>
+      <granuleClass>SENATE</granuleClass>
+      <accessId>CREC-2013-03-19-pt1-PgS1965</accessId>
+      <subGranuleClass>ALLOTHER</subGranuleClass>
+      <granuleDate>2013-03-19</granuleDate>
+    </extension>
+  </relatedItem>
+  <relatedItem type="constituent">
+    <titleInfo>
+      <title>CONGRESSIONAL RECORD</title>
+      <partName>Senate</partName>
+    </titleInfo>
+    <part type="article">
+      <extent unit="pages">
+        <start>S1913</start>
+        <end>S1913</end>
+      </extent>
+    </part>
+    <extension>
+      <granuleClass>SENATE</granuleClass>
+      <accessId>CREC-2013-03-19-pt1-PgS1913</accessId>
+      <subGranuleClass>ALLOTHER</subGranuleClass>
+      <granuleDate>2013-03-19</granuleDate>
+    </extension>
+  </relatedItem>
+</mods>
