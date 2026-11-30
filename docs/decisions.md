@@ -296,8 +296,91 @@ version is in git history.
   spending lists, letters and similar inserted documents are not the speaker's
   own words. Stable source-based IDs remain recoverable from the manifests.
 
+## D19. `make-dataset`: one command, settings from configs
+- 2026-11-30 · votes owner (datasets owner) · **Accepted** (team)
+- Decision: `synth-senate make-dataset --name N` with exactly one of `--bioguide-id`,
+  `--random N --seed S` or `--all` writes `data/datasets/N/` (schema.md "Generated
+  datasets"). Settings apply in this order, each overriding the one before: the
+  `datasets:` section of `configs/project.yaml`, `--config FILE`, the dedicated flags
+  (`--cutoff`, `--no-<block>`, `--drop block.field`, …), then `--set key=value`.
+  Unknown keys and wrong types fail. The resolved config (chosen senators, dates) is
+  saved with the dataset, so `--config` with it rebuilds the same examples. Limits use
+  -1 for "no limit" and 0 for "none". `--dry-run` writes nothing; an existing folder is
+  replaced only with `--overwrite`. Uploads stay with the `hf` CLI (D13).
+- Why: D12 asks for one script driven by configs; flags make the planned experiments
+  one-liners, and the saved config keeps every run reproducible.
+
+## D20. Windows, and what a prompt may show
+- 2026-11-30 · votes owner · **Accepted** (team)
+- Decision: cutoff 2024-01-01 (Llama 3.1 8B's pretraining data ends in December
+  2023). Train = votes in [scope_start, cutoff), or [scope_start, val_start) with an
+  optional validation window [val_start, cutoff); test = [cutoff, test_end], where
+  test_end defaults to the last vote date. The speeches table must reach the last
+  vote day before the dataset's last example (the newest day a prompt can use),
+  otherwise the build fails. A test prompt may use every row dated before its
+  vote (time rule 2), including earlier test-period votes and speeches; training
+  examples are all before the cutoff, so nothing after it reaches training.
+- Why: test prompts are then built the same way as training prompts. Freezing test
+  prompts at the cutoff would show a 2026 vote with 2023 context; using only
+  test-period rows would leave early-2024 prompts almost empty. Consequence for G4:
+  new senators' later test prompts show their own earlier votes; use `--no-past-votes`
+  if G4 should have none.
+
+## D21. Choosing senators
+- 2026-11-30 · votes owner · **Accepted** (team)
+- Decision: the pool is every senator with an example in [scope_start, test_end].
+  `--filter` (only with `--random`/`--all`): several filters must all hold, commas
+  inside one mean any value. party, caucus and state match any affiliations period
+  overlapping the window (a party switcher matches both parties). `break_rate` (share
+  of votes against the majority of the other caucus members, ties not counted) uses
+  only the training window. Filters choose senators, not votes. `--random N` shuffles
+  the pool, sorted by bioguide_id, with the seed and takes the first N. A senator
+  listed with `--bioguide-id` must have test examples (otherwise the build stops); a
+  group fails only if the whole test split is empty.
+- Why: choosing senators by their test-period behavior would bias the results; a
+  fixed set of filter fields lets each one state its time rule; the same pool and seed
+  always give the same group.
+
+## D22. Prompt inputs and their limits
+- 2026-11-30 · votes owner · **Accepted** (team)
+- Decision: besides the vote itself, the prompt has five blocks that can be switched
+  off, with fields that can be dropped: `senator` (name, gender, age), `affiliations`
+  (party, caucus, state, senate_since), `bios` (newest version before the vote's date,
+  first 2,000 characters cut at a paragraph or sentence end), `speeches` (the
+  senator's 3 newest speeches of at least 500 characters from the 365 days before the
+  vote's date, each cut to 1,500 characters) and `past_votes` (up to 5 earlier votes on
+  the same measure, then the 20 newest others; Yea/Nay only). A switched-off field is
+  left out, never shown as "unknown". Wording comes from a versioned template
+  (`persona_v1`); messages are model-neutral chat messages. Limits count characters,
+  so no tokenizer is needed.
+- Why: about 2,600 tokens per prompt. Whole bios average 18,700 characters; 59% of
+  examples have an earlier vote by the same senator on the same measure; speech turns
+  under 500 characters are mostly procedure (the median turn has 345 characters). Speeches about the voted measure need
+  `mentioned_measure_ids`, which is empty (docs/todo.md).
+- Note for ablations: dropping a field doesn't remove the information. The bio's first
+  sentence names party and state, and the name lets a model recall the party.
+
+## D23. Evaluation facts go in `meta`, never in prompts
+- 2026-11-30 · votes owner · **Accepted** (team)
+- Decision: each example carries the facts listed in schema.md ("One example"),
+  including `caucus_majority` from the *other* members of the senator's caucus,
+  `breaks_with_caucus` (null on a tie), `party_line` and `margin`, and the IDs and
+  dates of everything in its prompt. Whether a vote passed is not stored. Per-senator
+  statistics are computed during evaluation from `train.jsonl`.
+- Why: RQ2, the B2 baseline and checks C1/C5 need these, and they come from other
+  senators' votes (time rule 4). Counting the senator's own vote would pull the
+  majority toward agreement. Recorded prompt contents let anyone re-check the time
+  rule from the files alone. Passing depends on rules the tables don't store (D11).
+
+## D24. Optional cap on training examples
+- 2026-11-30 · votes owner · **Accepted** (team)
+- Decision: `--max-train-per-senator N` keeps N random training examples per senator,
+  seeded by the seed and the senator, so adding senators doesn't change the others.
+  Validation and test are never cut; dropped examples still appear as past votes.
+- Why: all senators give 362,966 training examples, about 1 billion tokens per epoch
+  (5.9 GB of JSONL), too much to train on one GPU in our time.
+
 ## Open questions
-- Training and test windows: set later, in dataset configs.
 - Bill descriptions beyond the vote XML (CRS summaries or text from Congress.gov),
   added later as dated rows only. Known case: for "shell" bills the title printed
   on the vote is the original one. senate.gov describes the 2024-02-13 passage of

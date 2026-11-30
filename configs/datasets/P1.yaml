@@ -1,0 +1,3 @@
+# P1: persona prompt without past votes (rollcall + senator + affiliations + bio + speeches).
+past_votes:
+  enabled: false

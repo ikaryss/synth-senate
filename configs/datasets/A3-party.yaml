@@ -1,0 +1,4 @@
+# A3: no party and no caucus (they differ only for independents, so both go).
+affiliations:
+  party: false
+  caucus: false

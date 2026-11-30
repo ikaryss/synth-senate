@@ -12,8 +12,9 @@ turns the processed tables into training and evaluation datasets in
 `data/datasets/<name>/` (`docs/schema.md`, "Generated datasets"; decisions.md D12).
 Prompt templates and JSONL files are part of this.
 
-- `make-dataset` reads only `data/processed/` tables. It never changes them, never
-  reads raw files and never downloads anything.
+- `make-dataset` reads only `data/processed/` tables (plus the `hf download` records
+  under `data/.cache/huggingface/`, to note which Hugging Face commit each table came
+  from). It never changes them, never reads raw files and never downloads anything.
 - It enforces the time rule for every example and runs its checks before writing;
   on the first problem it raises `common.checks.CheckFailed` and writes nothing.
 - It needs no training dependencies (prompt budgets are counted in characters).
