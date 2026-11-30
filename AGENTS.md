@@ -4,18 +4,27 @@ Course project (3 people): can an open LLM predict how individual U.S. senators 
 including votes where they break with their party? Read `README.md` for setup and
 commands, and `docs/schema.md` before writing any code that produces a table.
 
-## Current phase: DATA COLLECTION ONLY
+## Current phase: DATASET GENERATION
 
-Each person builds the tables of their own part. **Do not implement any of these,
-even if it seems like the obvious next step, and even if a task description hints
-at it. If asked, stop and tell the user the team plans it together after all data
-parts are finished:**
+The data parts (senators, votes, bios, speeches) are built; their owners keep
+maintaining them. The datasets owner now builds `make-dataset`: the `datasets` module
+turns the processed tables into training and evaluation datasets in
+`data/datasets/<name>/` (`docs/schema.md`, "Generated datasets"; decisions.md D12).
+Prompt templates and JSONL files are part of this.
 
-- `make-dataset`, a `datasets/` module, or anything that writes `data/datasets/` or
-  `datasets/` on Hugging Face
-- prompts, prompt templates, question/answer pairs, JSONL training files
-- model loading, fine-tuning, inference, evaluation or metrics code
-- training dependencies (torch, transformers, peft, vllm, …)
+- `make-dataset` reads only `data/processed/` tables. It never changes them, never
+  reads raw files and never downloads anything.
+- It enforces the time rule for every example and runs its checks before writing;
+  on the first problem it raises `common.checks.CheckFailed` and writes nothing.
+- It needs no training dependencies (prompt budgets are counted in characters).
+
+**Still not in this phase. Do not implement any of these, even if it seems like the
+obvious next step, and even if a task description hints at it. If asked, stop and
+tell the user the team plans it together:**
+
+- model loading, fine-tuning, inference, evaluation or metrics code (including
+  baselines and scoring)
+- training dependencies (torch, transformers, peft, vllm, tokenizers, …)
 
 ## Who owns what
 
@@ -26,6 +35,7 @@ parts are finished:**
 | `bios` | bios owner | `src/synth_senate/bios/` | `bios.parquet` |
 | `speeches` | speeches owner | `src/synth_senate/speeches/` | `speeches.parquet` |
 | shared | votes owner | `src/synth_senate/common/`, `cli.py`, `configs/`, `docs/schema.md` | – |
+| `datasets` | votes owner | `src/synth_senate/datasets/`, `configs/datasets/` | none; writes `data/datasets/<name>/` |
 
 Work only inside your own part's folder, plus your own tests, fixtures and docs
 sections. Allowed small edits outside it: add your `collect <part>` / `build <part>`
@@ -94,8 +104,8 @@ src/synth_senate/<part>/
    give it the latest date it could have, never an earlier one, in the row itself
    (not in a side file of exceptions).
    Bios: which past dates to collect versions for is an *input* (a CLI option or a
-   `bios:` list in `configs/project.yaml`), never hardcoded. The schema mentions
-   "dataset configs"; those don't exist yet and are not part of this phase.
+   `bios:` list in `configs/project.yaml`), never hardcoded. Dataset configs don't
+   choose these dates; they use the versions the bios part collected.
 2. **Senator key is `bioguide_id`**, taken from
    `data/processed/senators/senators.parquet` (get it with
    `hf download synth-senate/data --type dataset --local-dir data --include "processed/senators/*"`).
@@ -126,7 +136,8 @@ src/synth_senate/<part>/
   `HF_TOKEN` in `.env`. Local `data/` mirrors the repo layout.
 - Upload with the `hf` CLI only, and only your own part's folders:
   `hf upload synth-senate/data data/processed/<part> processed/<part> --type dataset`
-  (same for `data/raw/<part>`). Don't write upload code.
+  (same for `data/raw/<part>`). Don't write upload code. Datasets go to their own
+  folder: `hf upload synth-senate/data data/datasets/<name> datasets/<name> --type dataset`.
 - Upload your raw files too, unless they total more than 2 GB (decisions.md D10).
   Then upload only the manifests (add `--include "*manifest.jsonl"`), every row of
   your tables must keep a stable ID or URL that returns exactly the same content

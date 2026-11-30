@@ -3,7 +3,7 @@
 Can an open LLM predict how individual U.S. senators vote, including the votes in
 which they break with their party? (Course project; see `texts/proposal/`.)
 
-**Current phase: data.** This repo holds the data pipeline. The data itself lives in
+This repo holds the data pipeline. The data itself lives in
 the private Hugging Face dataset repo
 [`synth-senate/data`](https://huggingface.co/datasets/synth-senate/data), never in git.
 
