@@ -5,7 +5,7 @@ This file is the contract between the three data owners. Every table in
 match it. Change it only through a pull request that the other owners review,
 and log the reason in [`decisions.md`](decisions.md).
 
-Status: **v0.2 (2026-11-23)**, minimal core; the votes part is implemented (`src/synth_senate/`). It holds only what post-training
+Status: **v0.3 (2026-11-30)**, minimal core plus the generated-dataset format; all parts and `make-dataset` are implemented (`src/synth_senate/`). It holds only what post-training
 and first evaluations need. Raw downloads are kept unchanged (D10), so a column
 can be added later without downloading again.
 
@@ -201,16 +201,54 @@ The repo is `synth-senate/data` (private, dataset type). Everyone authenticates 
 mirrors the repo layout (`data/raw/…`, `data/processed/…`, `data/datasets/…`).
 
 Datasets for training and evaluation are generated from the processed tables by
-one script, from a config file. They are pushed to `datasets/{name}/`, and
-training machines load them from Hugging Face. Each dataset folder contains:
+`synth-senate make-dataset` (`src/synth_senate/datasets/`, README "Make a dataset"),
+from a config. They are pushed to `datasets/{name}/` with `hf upload`, and training
+machines load them from Hugging Face. Each dataset folder contains:
 
-- `config.yaml`: the exact config used (senators, windows, label rule, format).
-- `meta.json`: the processed-data revision (Hugging Face commit) and code commit
-  it was built from, and the creation time.
-- `train.jsonl` / `test.jsonl` (or as the config says).
+- `config.yaml`: every setting used, including the chosen senators (`senators`), the
+  resolved windows (`scope_start`, `val_start`, `cutoff`, `test_end`), the seed, the
+  label rule, the template and each input block. `make-dataset --config <file>`
+  rebuilds the same examples from it.
+- `meta.json`: creation time; code commit and whether there were uncommitted
+  changes; for each input table its path, SHA-256, row count and Hugging Face commit
+  (null when the table was built locally rather than downloaded); counts per split and
+  per senator; examples without a bio / speeches / past votes; prompt sizes.
+- `train.jsonl`, `test.jsonl`, and `val.jsonl` when `val_start` is set.
 
-Label rule (default, set in the config): `Yea`/`Guilty` → Yea, `Nay`/`Not Guilty`
-→ Nay, other positions are not used as examples.
+Windows: train = votes dated [scope_start, val_start or cutoff), val = [val_start,
+cutoff), test = [cutoff, test_end]. `test_end` defaults to the last vote date.
+
+Label rule (default `yea_nay`, set in the config): `Yea`/`Guilty` → Yea, `Nay`/`Not
+Guilty` → Nay, other positions are not used as examples.
+
+### One example (one line of a `.jsonl` file)
+
+One senator on one roll call:
+
+| Field | Meaning |
+|---|---|
+| `id` | `<vote_id>:<bioguide_id>`, unique in the dataset. |
+| `messages` | Chat messages `[{role, content}]`: system (instruction), user (the inputs), assistant (the label). **The only field a model sees.** Model-neutral: each model's chat template turns them into tokens. |
+| `label` | `Yea` or `Nay`. |
+| `meta` | Facts for evaluation and auditing, below. **Never shown to a model**: some come from other senators' votes on the same roll call (time rule 4). |
+
+`meta` fields:
+
+| Group | Fields |
+|---|---|
+| Example | `split` |
+| Vote | `vote_id`, `congress`, `session`, `roll_number`, `vote_datetime_et`, `vote_date`, `question`, `measure_id`, `measure_type` (the type part of `measure_id`), `amendment_id`, `majority_requirement` |
+| Senator on the vote date | `bioguide_id`, `party`, `caucus`, `state`, `gender`, `age`, `years_in_senate` (full years since the first day in the Senate) |
+| Answer | `position` (as published, e.g. `Guilty`) |
+| Other senators' votes | `caucus_yea`, `caucus_nay`: Yea/Nay votes of the *other* members of the senator's caucus; `caucus_majority`: `Yea`, `Nay` or `tie` from those counts; `breaks_with_caucus`: label ≠ `caucus_majority` (null on a tie); `other_caucus_majority`: the other caucus's majority; `party_line`: the two caucus majorities are opposite; `yea_total`, `nay_total`, `margin` = \|yea_total − nay_total\| for the whole Senate |
+| Prompt contents | `bio_version_date`, `bio_url`, `speech_ids`, `past_vote_ids`, `same_measure_vote_ids` (newest first), `prompt_chars` |
+
+Counts use the label rule: Yea + Guilty and Nay + Not Guilty.
+
+The prompt template is versioned (`template` in the config, now `persona_v1`):
+changing its wording means a new template name, so older datasets can be rebuilt
+exactly. A block or field switched off in the config doesn't appear in the prompt at
+all, and neither does a section with nothing in it (e.g. no bio version before the vote).
 
 ## Checks every build must pass
 

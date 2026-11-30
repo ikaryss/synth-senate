@@ -142,9 +142,24 @@ senator votes at all (versus "Not Voting"), which the main Yea/Nay task leaves o
 | E1 | Earlier Congresses with moving cutoffs: does seeing votes in pre-training help? | same as the best setup, on older votes | idea |
 | E2 | Predict participation too (Voted / Not Voting) | same as the best setup; y = Voted / Not Voting | idea |
 
+## Building the datasets
+
+`make-dataset` (README "Make a dataset") builds the inputs of each experiment; X is a
+senator's bioguide ID. Prompting runs (P) use only `test.jsonl`.
+
+| ID | Command |
+|---|---|
+| P1 | `make-dataset --name P1-X --bioguide-id X --config configs/datasets/P1.yaml` |
+| P2, S1 | `make-dataset --name S1-X --bioguide-id X` |
+| S2 | `make-dataset --name S2-panel --bioguide-id X Y Z` |
+| G1, G4 | `make-dataset --name G1-all --all --max-train-per-senator N`; G4 scores the senators with `has_train=false` |
+| G2 | `make-dataset --name G2-r10-s0 --random 10 --seed 0` (also 50 and `--all`) |
+| G3 | `make-dataset --name G3-D --random 10 --seed 0 --filter caucus=D` (or `state=…`, `congress=…`) |
+| A1–A5 | `make-dataset --name A1-X --bioguide-id X --config configs/datasets/A1.yaml` (A2, A3-state, A3-party, A4, A5 alike) |
+
 ## Open questions (with suggestions)
 
-- **Which model?** It fixes the train/test split. Suggestion: Llama 3.1 8B Instruct.
+- **Which model?** (Cutoff agreed: 2024-01-01, decisions.md D20.) It fixes the train/test split. Suggestion: Llama 3.1 8B Instruct.
   Its model card gives a pretraining cutoff of December 2023, so we train on votes up
   to 2023-12-31 (bios already include that date) and test on 2024 onward, as the
   proposal planned. It is open, widely used, and small enough to fine-tune with LoRA

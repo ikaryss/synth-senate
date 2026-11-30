@@ -3,7 +3,7 @@
 Can an open LLM predict how individual U.S. senators vote, including the votes in
 which they break with their party? (Course project; see `texts/proposal/`.)
 
-**Current phase: data.** This repo holds the data pipeline. The data itself lives in
+This repo holds the data pipeline. The data itself lives in
 the private Hugging Face dataset repo
 [`synth-senate/data`](https://huggingface.co/datasets/synth-senate/data), never in git.
 
@@ -18,7 +18,7 @@ the private Hugging Face dataset repo
 |---|---|---|---|
 | raw | Source files exactly as downloaded, plus `manifest.jsonl` per folder (URL, time, SHA-256) | `synth-senate collect <part>` | `data/raw/<part>/<source>/` |
 | processed | The tables in `docs/schema.md` (Parquet) | `synth-senate build <part>` | `data/processed/<part>/` |
-| datasets | Training/evaluation examples for one experiment | later: `make-dataset` | `data/datasets/<name>/` |
+| datasets | Training/evaluation examples for one experiment | `synth-senate make-dataset` | `data/datasets/<name>/` |
 
 The local `data/` folder has the same layout as the Hugging Face repo, so `hf upload`
 and `hf download` map folders one to one. `data/` and `.env` are git-ignored.
@@ -106,6 +106,172 @@ uv run synth-senate build speeches            # needs senators + rollcalls
 - `build` fails with a clear message if any check in `docs/schema.md` fails, and then
   writes nothing.
 
+## Make a dataset
+
+`make-dataset` turns the processed tables into training and evaluation examples for
+one experiment (`docs/experiments.md`). It needs only the tables
+(`hf download … --include "processed/*"`, see above) and takes seconds for one
+senator, about 1.5 minutes (3 GB of memory, 6 GB of JSONL) for all of them.
+
+```bash
+# S1: one senator, all inputs
+uv run synth-senate make-dataset --name S1-C001035 --bioguide-id C001035
+
+# Ablations: switch off a block, or drop one field (or use configs/datasets/<ID>.yaml)
+uv run synth-senate make-dataset --name A2-C001035 --bioguide-id C001035 --no-affiliations
+uv run synth-senate make-dataset --name A3-C001035 --bioguide-id C001035 --drop affiliations.state
+uv run synth-senate make-dataset --name A1-C001035 --bioguide-id C001035 --no-affiliations --no-bios --no-speeches
+uv run synth-senate make-dataset --name A1-C001035 --bioguide-id C001035 --config configs/datasets/A1.yaml
+
+# P1: persona prompt without past votes (prompting only needs test.jsonl)
+uv run synth-senate make-dataset --name P1-C001035 --bioguide-id C001035 --no-past-votes
+
+# Several senators; random or filtered groups
+uv run synth-senate make-dataset --name S2-panel --bioguide-id C001035 M001153 S000148
+uv run synth-senate make-dataset --name G2-r10-s0 --random 10 --seed 0
+uv run synth-senate make-dataset --name G3-D-118 --random 10 --seed 0 --filter caucus=D --filter congress=118
+uv run synth-senate make-dataset --name G1-all --all --max-train-per-senator 500
+
+# Check before writing: chosen senators, counts, prompt sizes and one full example
+uv run synth-senate make-dataset --name G3-D-118 --random 10 --filter caucus=D --dry-run
+
+# Rebuild exactly (the saved config lists the chosen senators and dates)
+uv run synth-senate make-dataset --name S1-C001035-again --config data/datasets/S1-C001035/config.yaml
+```
+
+`uv run synth-senate make-dataset --help` lists every flag.
+
+### Windows and labels
+
+| Split | Votes dated | Notes |
+|---|---|---|
+| train | `scope_start` (2013-01-03) ≤ date < `cutoff` (or `--val-start`) | |
+| val | `--val-start` ≤ date < `cutoff` | only with `--val-start`; for choosing training settings without looking at test |
+| test | `cutoff` (2024-01-01) ≤ date ≤ `test_end` | `test_end` defaults to the last vote date |
+
+One example is one senator on one roll call. Labels: `Yea`/`Guilty` → `Yea`,
+`Nay`/`Not Guilty` → `Nay`; `Not Voting` and `Present` are not examples. A prompt only
+contains rows dated before its vote (the time rule in `docs/schema.md`): earlier votes
+by timestamp (an earlier vote the same day counts; a vote in the same minute doesn't),
+bios and speeches from earlier *days*. Test prompts may use everything before their
+vote, including earlier test-period votes; nothing after the cutoff reaches training.
+
+### Choosing senators
+
+Use exactly one of:
+
+- `--bioguide-id ID [ID …]` (also `--bioguide_id`, space- or comma-separated): these
+  senators. Each must have test examples; otherwise the command stops and says why
+  (e.g. Shelby, `S000320`, left in 2023: 3,318 train and 0 test examples).
+- `--random N [--seed S]`: N senators from the pool. The pool is sorted by
+  `bioguide_id`, shuffled with the seed (default 0) and the first N are taken, so the
+  same pool and seed always give the same group.
+- `--all`: the whole pool.
+
+The pool is every senator with at least one example in [scope_start, test_end]
+(176 today). `--filter` narrows it, for `--random` and `--all` only:
+
+- several `--filter` flags must **all** hold (AND);
+- commas inside one filter mean **any** of the values (OR).
+
+| Field | Operators | Matches a senator who… |
+|---|---|---|
+| `party` | `=` `!=` | had this party (`D`, `R`, `I`) in any period overlapping the window. Party switchers match both: Manchin matches `party=D` and `party=I`. |
+| `caucus` | `=` `!=` | caucused with `D` or `R` in any period overlapping the window. |
+| `state` | `=` `!=` | represented this state (two-letter code) in the window. |
+| `congress` | `=` `!=` | has an example (a Yea/Nay vote) in that Congress, e.g. `congress=118`. |
+| `gender` | `=` `!=` | is `M` / `F` in `senators`. |
+| `has_train`, `has_test` | `=` | has (`true`) or has no (`false`) examples in that window. |
+| `n_train`, `n_test` | `=` `!=` `>` `>=` `<` `<=` | has that many examples in that window. |
+| `break_rate` | `=` `!=` `>` `>=` `<` `<=` | voted against the caucus majority that often in the training window (below). |
+
+```bash
+--filter state=MI,OH                                     # Michigan or Ohio
+--filter state=MI,OH --filter caucus=D                   # (MI or OH) and caucus D
+--filter caucus=D --filter congress=118,119              # caucus D and voted in the 118th or 119th
+--filter has_train=true --filter has_test=true           # usable for train and test (100 today)
+--filter "break_rate>=0.1" --filter "n_train>=500"       # often breaks with the caucus (quote < and >!)
+```
+
+Write `<` and `>` filters **in quotes**: unquoted, the shell reads `>` as "write output
+to a file" (`--filter break_rate>=0.1` creates a file named `=0.1`). A senator without a
+value for a field (no `break_rate`, unknown gender) is left out by any filter on that field.
+
+**`break_rate`** is the share of the senator's training-window votes (before
+`--val-start`, else before the cutoff) in which they voted against the majority of the
+*other* members of their caucus on that roll call. Roll calls where the rest of the
+caucus tied are not counted. Validation and test votes are never used: choosing
+senators by how they vote in the test period would bias the results. Senators with no
+training votes have no `break_rate`. Values with the 2024-01-01 cutoff:
+
+| | break_rate |
+|---|---|
+| median senator | 0.06 |
+| 10% / 90% of senators | 0.025 / 0.13 |
+| highest | Collins 0.32, Murkowski 0.27, Doug Jones 0.22, Manchin 0.19 |
+| `"break_rate>=0.1"` | 33 senators (15 of them with test votes) |
+| `"break_rate<0.03"` | 20 senators |
+
+Combine it with `"n_train>=500"`: a senator with a few votes can have an extreme rate
+by chance (John Kerry: 4 training votes, rate 0).
+
+### Prompt inputs and settings
+
+The prompt has a fixed part (the vote: date, question, title, document, required
+majority) and five blocks. `--no-<block>` leaves out a block, `--drop block.field` one
+field; a left-out field is not shown at all (never as "unknown").
+
+| Block | Fields and limits (default) | What an example dated t uses |
+|---|---|---|
+| `senator` | `name`, `gender`, `age` | age on the vote date |
+| `affiliations` | `party`, `caucus`, `state`, `senate_since` | the period covering the vote date; `senate_since` is the first day in the Senate |
+| `bios` | `max_chars` (2000) | the newest Wikipedia version dated before the vote's date, cut at a paragraph or sentence end |
+| `speeches` | `k` (3), `min_chars` (500), `max_chars` (1500), `lookback_days` (365) | the senator's newest `k` speeches of at least `min_chars` characters, dated before the vote's date and within `lookback_days`; each cut to `max_chars` |
+| `past_votes` | `recent` (20), `same_measure` (5) | the senator's earlier votes on the same `measure_id`, then other recent votes (Yea/Nay), newest first |
+
+Limits: `-1` = no limit, `0` = none. Watch the size: `past_votes.recent=-1` puts every
+earlier vote into the prompt (up to ~3,800 lines); `--dry-run` shows prompt sizes.
+With the defaults a prompt is ~10,000 characters (~2,600 tokens).
+
+Settings are applied in this order, each overriding the one before:
+
+1. the `datasets:` section of `configs/project.yaml` (defaults);
+2. `--config FILE` (e.g. `configs/datasets/A1.yaml` or a saved `config.yaml`);
+3. the flags: `--cutoff`, `--val-start`, `--test-end`, `--seed`, `--max-train-per-senator`,
+   `--no-<block>`, `--drop`;
+4. `--set key=value` for any other setting, e.g. `--set bios.max_chars=1000`,
+   `--set speeches.k=5`, `--set past_votes.recent=-1`.
+
+A misspelled key or a wrong type stops the command. `--max-train-per-senator N` keeps N
+random training examples per senator (seeded); validation and test are never cut, and
+dropped examples still appear as past votes in other prompts.
+
+### Output
+
+```
+data/datasets/<name>/
+├── config.yaml   every setting, the chosen senators and the resolved dates
+├── meta.json     code commit, input tables (SHA-256, rows, HF commit), counts, prompt sizes
+├── train.jsonl   one example per line
+├── val.jsonl     only with --val-start
+└── test.jsonl
+```
+
+Each line is `{"id": "<vote_id>:<bioguide_id>", "messages": [...], "label": "Yea"|"Nay",
+"meta": {...}}`. `messages` (system, user, assistant) is the only thing a model sees;
+`meta` holds the facts for evaluation (the vote, the senator on that date, the caucus
+majority, `breaks_with_caucus`, `margin`, and the IDs of everything in the prompt). See
+`docs/schema.md`, "Generated datasets", for every field.
+
+Before anything is written, every example is checked against the tables (context
+dated before the vote, split, label); on any problem nothing is written. Upload and
+download with the `hf` CLI (the command prints the upload line):
+
+```bash
+hf upload synth-senate/data data/datasets/S1-C001035 datasets/S1-C001035 --type dataset --commit-message "datasets: S1-C001035"
+hf download synth-senate/data --type dataset --local-dir data --include "datasets/S1-C001035/*"
+```
+
 ## Upload (only your own part's folders)
 
 ```bash
@@ -150,8 +316,9 @@ and a schema change goes through a PR that the other owners review.
 ## Repository layout
 
 ```
-configs/project.yaml     shared settings (HF repo, scope, Congress range, User-Agent)
-src/synth_senate/        pipeline code (cli.py, common/, senators/, votes/)
+configs/project.yaml     shared settings (HF repo, scope, Congress range, User-Agent, dataset defaults)
+configs/datasets/        dataset configs per experiment (prompt inputs)
+src/synth_senate/        pipeline code (cli.py, common/, senators/, votes/, bios/, speeches/, datasets/)
 tests/                   pytest; fixtures are small real source files
 docs/                    schema, decisions, data sources
 texts/proposal/          project proposal (LaTeX)

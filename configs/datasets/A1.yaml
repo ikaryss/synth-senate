@@ -1,0 +1,7 @@
+# A1: votes only (rollcall + past votes; the senator block, with the name, stays).
+affiliations:
+  enabled: false
+bios:
+  enabled: false
+speeches:
+  enabled: false

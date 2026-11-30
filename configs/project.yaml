@@ -23,3 +23,43 @@ bios:
   version_every: quarter
   # Extra dates to include, e.g. a model's training cutoff.
   version_dates: ["2023-12-31"]
+
+datasets:
+  # Defaults for `make-dataset` (README "Make a dataset"; decisions.md D19-D24). A
+  # dataset's own config.yaml records the values it was built with. Limits: -1 = no
+  # limit, 0 = none.
+  # Train: [scope_start, cutoff). Validation (optional): [val_start, cutoff).
+  # Test: [cutoff, test_end]; test_end null = the last vote date in rollcalls.
+  cutoff: "2024-01-01"      # Llama 3.1 8B: pretraining data up to December 2023
+  val_start: null
+  test_end: null
+  seed: 0                   # random senators and the training cap
+  max_train_per_senator: -1
+  label_rule: yea_nay       # Yea/Guilty -> Yea, Nay/Not Guilty -> Nay, others dropped
+  template: persona_v1
+  # Prompt inputs. Each block can be switched off (--no-<block>), each field
+  # dropped (--drop block.field).
+  senator:
+    enabled: true
+    name: true
+    gender: true
+    age: true
+  affiliations:
+    enabled: true
+    party: true
+    caucus: true
+    state: true
+    senate_since: true
+  bios:
+    enabled: true
+    max_chars: 2000         # cut at a paragraph or sentence end
+  speeches:
+    enabled: true
+    k: 3                    # the newest k speeches before the vote's date
+    min_chars: 500          # shorter turns are mostly procedure
+    max_chars: 1500         # per speech
+    lookback_days: 365
+  past_votes:
+    enabled: true
+    recent: 20              # the senator's newest votes before the vote
+    same_measure: 5         # earlier votes on the same measure_id
