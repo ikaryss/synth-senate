@@ -145,9 +145,14 @@ uv run synth-senate make-dataset --name S1-C001035-again --config data/datasets/
 
 | Split | Votes dated | Notes |
 |---|---|---|
-| train | `scope_start` (2013-01-03) ≤ date < `cutoff` (or `--val-start`) | |
-| val | `--val-start` ≤ date < `cutoff` | only with `--val-start`; for choosing training settings without looking at test |
+| train | `scope_start` (2013-01-03) ≤ date < `val_start` (2023-07-01) | without a validation window: date < `cutoff` |
+| val | `val_start` (2023-07-01) ≤ date < `cutoff` | for choosing training settings without looking at test |
 | test | `cutoff` (2024-01-01) ≤ date ≤ `test_end` | `test_end` defaults to the last vote date |
+
+The validation window is on by default: the last 6 months before the cutoff. `val_start`
+is a fixed date, not an offset, so when you move the cutoff, move it too
+(`--cutoff 2025-01-01 --val-start 2024-07-01`); a `val_start` that isn't before the
+cutoff stops the command. `--set val_start=null` turns validation off (no `val.jsonl`).
 
 One example is one senator on one roll call. Labels: `Yea`/`Guilty` → `Yea`,
 `Nay`/`Not Guilty` → `Nay`; `Not Voting` and `Present` are not examples. A prompt only
@@ -189,7 +194,7 @@ The pool is every senator with at least one example in [scope_start, test_end]
 --filter state=MI,OH                                     # Michigan or Ohio
 --filter state=MI,OH --filter caucus=D                   # (MI or OH) and caucus D
 --filter caucus=D --filter congress=118,119              # caucus D and voted in the 118th or 119th
---filter has_train=true --filter has_test=true           # usable for train and test (100 today)
+--filter has_train=true --filter has_test=true           # usable for train and test (99 today)
 --filter "break_rate>=0.1" --filter "n_train>=500"       # often breaks with the caucus (quote < and >!)
 ```
 
@@ -198,11 +203,11 @@ to a file" (`--filter break_rate>=0.1` creates a file named `=0.1`). A senator w
 value for a field (no `break_rate`, unknown gender) is left out by any filter on that field.
 
 **`break_rate`** is the share of the senator's training-window votes (before
-`--val-start`, else before the cutoff) in which they voted against the majority of the
+`val_start`, else before the cutoff) in which they voted against the majority of the
 *other* members of their caucus on that roll call. Roll calls where the rest of the
 caucus tied are not counted. Validation and test votes are never used: choosing
 senators by how they vote in the test period would bias the results. Senators with no
-training votes have no `break_rate`. Values with the 2024-01-01 cutoff:
+training votes have no `break_rate`. Values with the defaults (training before 2023-07-01):
 
 | | break_rate |
 |---|---|
@@ -210,7 +215,7 @@ training votes have no `break_rate`. Values with the 2024-01-01 cutoff:
 | 10% / 90% of senators | 0.025 / 0.13 |
 | highest | Collins 0.32, Murkowski 0.27, Doug Jones 0.22, Manchin 0.19 |
 | `"break_rate>=0.1"` | 33 senators (15 of them with test votes) |
-| `"break_rate<0.03"` | 20 senators |
+| `"break_rate<0.03"` | 21 senators |
 
 Combine it with `"n_train>=500"`: a senator with a few votes can have an extreme rate
 by chance (John Kerry: 4 training votes, rate 0).
@@ -225,13 +230,13 @@ field; a left-out field is not shown at all (never as "unknown").
 |---|---|---|
 | `senator` | `name`, `gender`, `age` | age on the vote date |
 | `affiliations` | `party`, `caucus`, `state`, `senate_since` | the period covering the vote date; `senate_since` is the first day in the Senate |
-| `bios` | `max_chars` (2000) | the newest Wikipedia version dated before the vote's date, cut at a paragraph or sentence end |
-| `speeches` | `k` (3), `min_chars` (500), `max_chars` (1500), `lookback_days` (365) | the senator's newest `k` speeches of at least `min_chars` characters, dated before the vote's date and within `lookback_days`; each cut to `max_chars` |
-| `past_votes` | `recent` (20), `same_measure` (5) | the senator's earlier votes on the same `measure_id`, then other recent votes (Yea/Nay), newest first |
+| `bios` | `max_chars` (10000) | the newest Wikipedia version dated before the vote's date, cut at a paragraph or sentence end |
+| `speeches` | `k` (10), `min_chars` (500), `max_chars` (1500), `lookback_days` (365) | the senator's newest `k` speeches of at least `min_chars` characters, dated before the vote's date and within `lookback_days`; each cut to `max_chars` |
+| `past_votes` | `recent` (50), `same_measure` (5) | the senator's earlier votes on the same `measure_id`, then other recent votes (Yea/Nay), newest first |
 
 Limits: `-1` = no limit, `0` = none. Watch the size: `past_votes.recent=-1` puts every
 earlier vote into the prompt (up to ~3,800 lines); `--dry-run` shows prompt sizes.
-With the defaults a prompt is ~10,000 characters (~2,600 tokens).
+With the defaults a prompt is ~33,000 characters (~8,300 tokens; Collins, median).
 
 Settings are applied in this order, each overriding the one before:
 
@@ -253,7 +258,7 @@ data/datasets/<name>/
 ├── config.yaml   every setting, the chosen senators and the resolved dates
 ├── meta.json     code commit, input tables (SHA-256, rows, HF commit), counts, prompt sizes
 ├── train.jsonl   one example per line
-├── val.jsonl     only with --val-start
+├── val.jsonl     unless val_start is null
 └── test.jsonl
 ```
 

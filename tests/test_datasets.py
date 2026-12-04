@@ -161,6 +161,9 @@ def data(settings):
 
 def config(settings, name="t", **kw) -> dict:
     kw.setdefault("bioguide_ids", [A])
+    # The tables' dates don't fit the val_start default in configs/project.yaml;
+    # tests that want a validation window set it themselves.
+    kw["overrides"] = [("val_start", None), *kw.get("overrides", ())]
     return dsconfig.resolve(settings, name, **kw)
 
 
